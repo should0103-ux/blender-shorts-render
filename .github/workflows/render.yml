@@ -2,8 +2,12 @@ name: render
 on:
   workflow_dispatch:
     inputs:
-      samples: {description: "Cycles samples", default: "48"}
-      width: {description: "Frame width (height = 16/9)", default: "1080"}
+      samples:
+        description: "Cycles samples"
+        default: "48"
+      width:
+        description: "Frame width"
+        default: "1080"
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -15,12 +19,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Blender
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 xz-utils
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 xz-utils
           curl -sL https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz | tar xJ
           echo "$PWD/blender-5.2.5-linux-x64" >> $GITHUB_PATH
       - name: Render chunk
         run: |
-          S=$(( ${{ matrix.chunk }} * 54 + 1 )); E=$(( S + 53 )); [ $E -gt 1080 ] && E=1080
+          S=$(( ${{ matrix.chunk }} * 54 + 1 ))
+          E=$(( S + 53 ))
+          if [ $E -gt 1080 ]; then E=1080; fi
           ENGINE=CYCLES blender -b anim.blend -P scripts/render_frames.py -- frames ${{ inputs.samples }} ${{ inputs.width }} $S $E
       - uses: actions/upload-artifact@v4
-        with: {name: frames-${{ matrix.chunk }}, path: frames/*.png, retention-days: 3}
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: frames/*.png
+          retention-days: 3
