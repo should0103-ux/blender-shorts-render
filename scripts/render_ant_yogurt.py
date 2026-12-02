@@ -13,3 +13,5 @@ for f in range(f0,f1+1):
  S.frame_set(f); S.render.filepath=p
  bpy.ops.render.render(write_still=True)
  print("FRAME",f,flush=True)
+
+# Pipeline trigger commit: rebuild and render the first-reference short.
