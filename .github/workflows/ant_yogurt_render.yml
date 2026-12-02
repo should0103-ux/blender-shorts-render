@@ -1,4 +1,7 @@
 name: First reference - ant yogurt short
+concurrency:
+  group: first-reference-ant-yogurt
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
