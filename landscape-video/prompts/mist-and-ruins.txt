@@ -1,0 +1,11 @@
+STYLE: MIST & RUINS — original cinematic environmental footage, vertical 9:16.
+
+A remote, lush countryside beneath a heavy blue-teal storm front. A narrow footpath and old wet stone steps lead through dense moss, ivy and wind-stirred trees. Layers of cool mist drift through a distant valley; clouds move slowly with believable depth and scale. A weathered isolated stone monument stands on a rocky green ridge. Natural overcast light, realistic wet surfaces, subtle highlights, deep but readable shadows, rich forest greens, restrained teal shadows, atmospheric perspective, photorealistic texture.
+
+CAMERA: slow stabilized forward dolly at human eye height, with subtle natural parallax and no abrupt zooms. Let the environment move naturally: grass and leaves respond to gusts, fog flows independently, clouds evolve slowly. Cinematic wide-lens environmental composition adapted for a vertical frame. Realistic physical motion, no artificial speed ramps.
+
+EDITING INTENT: generate distinct original shots that can be cut together: (1) tree-lined misty path, (2) close forward move up rain-darkened stone steps, (3) railway disappearing into a green misty valley, (4) isolated stone marker on a windy ridge. Each generation should contain only one coherent shot.
+
+AUDIO: do not generate music or imitate any existing soundtrack. The final edit adds original wind, distant low thunder and subtle foliage ambience.
+
+AVOID: people, text, logos, watermarks, fantasy castles, oversaturated greens, neon teal, impossible architecture, unstable geometry, excessive camera shake, fast cuts, copied compositions or recognizable elements from the supplied videos.
