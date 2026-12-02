@@ -133,11 +133,7 @@ shots=[
  (792,(0,-7,4.4),(0,0,1.4),36)]
 for fr,loc,tgt,lens in shots:
  aim(cam,loc,tgt); cam.keyframe_insert("location",frame=fr); cam.keyframe_insert("rotation_euler",frame=fr); camdata.lens=lens; camdata.keyframe_insert("lens",frame=fr)
-# smooth camera curves, object actions ease
-for datab in [cam,camdata,root,jarroot,clothpiece,head]+legs+arms+ants:
- if datab.animation_data and datab.animation_data.action:
-  for fc in datab.animation_data.action.fcurves:
-   for kp in fc.keyframe_points: kp.interpolation="BEZIER"; kp.handle_left_type="AUTO_CLAMPED"; kp.handle_right_type="AUTO_CLAMPED"
+# Blender 5.2 layered Actions: keep default Bezier interpolation.
 S.render.filepath="//frames/ant_yogurt_"
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("BUILT ANT/YOGURT REFERENCE SHORT",OUT,"frames",END)
