@@ -1,7 +1,4 @@
 name: First reference - ant yogurt short
-concurrency:
-  group: first-reference-ant-yogurt
-  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
@@ -9,17 +6,35 @@ on:
       - "scripts/build_ant_yogurt_reference.py"
       - "scripts/render_ant_yogurt.py"
       - ".github/workflows/ant_yogurt_render.yml"
+concurrency:
+  group: first-reference-ant-yogurt
+  cancel-in-progress: true
+
+env:
+  BLENDER_DIR: blender-5.2.5-linux-x64
+  BLENDER_CACHE_KEY: blender-5.2.5-linux-x64-v1
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender 5.2
+      - name: Restore Blender 5.2 cache
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: blender-5.2.5-linux-x64
+          key: ${{ env.BLENDER_CACHE_KEY }}
+      - name: Install Blender only on cache miss
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 xz-utils
-          curl -sL https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz | tar xJ
-          echo "$PWD/blender-5.2.5-linux-x64" >> "$GITHUB_PATH"
+          curl -fL --retry 3 --retry-delay 5 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o blender.tar.xz
+          tar -xJf blender.tar.xz
+          rm blender.tar.xz
+      - name: Add cached Blender to PATH
+        run: echo "$PWD/$BLENDER_DIR" >> "$GITHUB_PATH"
       - name: Build animated scene
         run: blender -b -P scripts/build_ant_yogurt_reference.py -- ant_yogurt.blend
       - uses: actions/upload-artifact@v4
@@ -27,6 +42,7 @@ jobs:
           name: ant-yogurt-scene
           path: ant_yogurt.blend
           retention-days: 3
+
   render:
     needs: build
     runs-on: ubuntu-latest
@@ -39,14 +55,25 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ant-yogurt-scene
-      - name: Install Blender 5.2
+      - name: Restore Blender 5.2 cache
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: blender-5.2.5-linux-x64
+          key: ${{ env.BLENDER_CACHE_KEY }}
+      - name: Install Blender only on cache miss
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 xz-utils
-          curl -sL https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz | tar xJ
-          echo "$PWD/blender-5.2.5-linux-x64" >> "$GITHUB_PATH"
+          curl -fL --retry 3 --retry-delay 5 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o blender.tar.xz
+          tar -xJf blender.tar.xz
+          rm blender.tar.xz
+      - name: Add cached Blender to PATH
+        run: echo "$PWD/$BLENDER_DIR" >> "$GITHUB_PATH"
       - name: Render frames
         run: |
+          mkdir -p frames
           S=$(( ${{ matrix.chunk }} * 66 + 1 ))
           E=$(( S + 65 ))
           ENGINE=BLENDER_EEVEE_NEXT blender -b ant_yogurt.blend -P scripts/render_ant_yogurt.py -- frames $S $E 24
@@ -55,6 +82,7 @@ jobs:
           name: ant-yogurt-frames-${{ matrix.chunk }}
           path: frames/*.png
           retention-days: 3
+
   encode:
     needs: render
     runs-on: ubuntu-latest
