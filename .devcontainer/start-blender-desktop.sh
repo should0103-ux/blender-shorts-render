@@ -32,3 +32,6 @@ if ! pgrep -af "websockify.*6080" >/dev/null 2>&1; then
 fi
 
 echo "Blender desktop is starting. Open forwarded port 6080 and select Connect."
+if [ -n "${CODESPACE_NAME:-}" ]; then
+  echo "Blender browser URL: https://${CODESPACE_NAME}-6080.app.github.dev"
+fi
