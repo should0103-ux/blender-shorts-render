@@ -1,0 +1,11 @@
+STYLE: STORMFIELD — original cinematic environmental footage, vertical 9:16.
+
+A broad, vivid green countryside field under enormous layered storm clouds. A narrow muddy footpath runs through tall crops and wild grasses toward scattered trees on the horizon. A powerful but natural gust travels across the field in visible waves: crop heads bend and recover, branches flex, leaves and a few small natural particles lift and pass through the air. The storm ceiling shifts with slow volumetric cloud movement; a distant rain shaft may be visible beneath the clouds. Deep teal-blue storm shadows contrast with natural green vegetation. Photorealistic, atmospheric, cinematic realism, detailed natural textures, believable scale and physics.
+
+CAMERA: slow forward tracking along the path, occasionally revealing the trees and cloud shelf. Stabilized camera with very subtle environmental movement; no random orbiting or abrupt zoom. Keep the horizon and path direction coherent. Vertical 9:16 composition with a clear foreground, middle ground and distant storm.
+
+EDITING INTENT: generate distinct original shots that can be assembled: (1) establishing view of the storm front over the field, (2) gust moving through tall crops, (3) trees flexing in the wind with a few leaves passing, (4) forward move along the muddy path toward a lone tree. One coherent action and camera move per generation.
+
+AUDIO: do not generate music or imitate any existing soundtrack. The final edit adds original layered wind, distant thunder and foliage movement.
+
+AVOID: people, buildings as focal subjects, text, logos, watermarks, tornadoes, destructive disaster imagery, flying large objects, oversaturated greens, neon teal, impossible plant motion, excessive camera shake, copied compositions or recognizable elements from the supplied videos.
