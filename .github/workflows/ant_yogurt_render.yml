@@ -37,10 +37,13 @@ jobs:
         run: echo "$PWD/$BLENDER_DIR" >> "$GITHUB_PATH"
       - name: Build animated scene
         run: blender -b -P scripts/build_ant_yogurt_reference.py -- ant_yogurt.blend
+      - name: Verify scene file exists
+        run: test -s ant_yogurt.blend
       - uses: actions/upload-artifact@v4
         with:
           name: ant-yogurt-scene
           path: ant_yogurt.blend
+          if-no-files-found: error
           retention-days: 3
 
   render:
