@@ -9,7 +9,7 @@ FPS=24; DURATION=33; END=FPS*DURATION
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; S.render.fps=FPS; S.frame_start=1; S.frame_end=END
 S.render.resolution_x=720; S.render.resolution_y=1280; S.render.resolution_percentage=100
-S.render.engine="BLENDER_EEVEE_NEXT"; S.eevee.taa_render_samples=32
+S.render.engine="BLENDER_EEVEE"; S.eevee.taa_render_samples=32
 S.render.image_settings.file_format="PNG"
 S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Medium High Contrast"
 def material(n,c,r=.55,metal=0,em=None,es=0):
