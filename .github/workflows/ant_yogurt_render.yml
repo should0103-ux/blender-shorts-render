@@ -26,7 +26,7 @@ jobs:
           path: blender-5.2.5-linux-x64
           key: ${{ env.BLENDER_CACHE_KEY }}
       - name: Install Blender runtime libraries
-        run: sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libglx-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 xz-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libglx-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 xz-utils && ldconfig -p | grep -E 'libEGL.so.1'
       - name: Download Blender only on cache miss
         if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
@@ -65,7 +65,7 @@ jobs:
           path: blender-5.2.5-linux-x64
           key: ${{ env.BLENDER_CACHE_KEY }}
       - name: Install Blender runtime libraries
-        run: sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 xz-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libglx-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 xz-utils && ldconfig -p | grep -E 'libEGL.so.1'
       - name: Download Blender only on cache miss
         if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
