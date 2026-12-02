@@ -47,12 +47,12 @@ for x in (-2.8,2.8):
  for y in (-.75,.75): cube("Workbench leg",(x,y,.48),(.16,.16,1.0),wood,.04)
 # jar group, center at bench
 jarroot=bpy.data.objects.new("Glass jar root",None); S.collection.objects.link(jarroot); jarroot.location=(-.65,0,1.13)
-jar=cylinder("Clear glass jar", (0,0,.48),.52,.95,glass); jar.parent=jarroot; jar.matrix_parent_inverse=jarroot.matrix_world.inverted()
+jar=cylinder("Clear glass jar", (-.65,0,1.61),.52,.95,glass); jar.parent=jarroot; jar.matrix_parent_inverse=jarroot.matrix_world.inverted()
 # rim + contents + cloth
-rim=cylinder("Jar rim",(0,0,.98),.55,.09,glass); rim.parent=jarroot; rim.matrix_parent_inverse=jarroot.matrix_world.inverted()
-contents=cylinder("Yogurt in jar",(0,0,.27),.45,.48,yog); contents.parent=jarroot; contents.matrix_parent_inverse=jarroot.matrix_world.inverted()
-lid=cylinder("Jar lid",(0,0,1.08),.54,.12,cloth); lid.parent=jarroot; lid.matrix_parent_inverse=jarroot.matrix_world.inverted()
-clothpiece=sphere("Folded cloth",(0,0,1.2),(.66,.58,.12),cloth); clothpiece.parent=jarroot; clothpiece.matrix_parent_inverse=jarroot.matrix_world.inverted()
+rim=cylinder("Jar rim",(-.65,0,2.11),.55,.09,glass); rim.parent=jarroot; rim.matrix_parent_inverse=jarroot.matrix_world.inverted()
+contents=cylinder("Yogurt in jar",(-.65,0,1.40),.45,.48,yog); contents.parent=jarroot; contents.matrix_parent_inverse=jarroot.matrix_world.inverted()
+lid=cylinder("Jar lid",(-.65,0,2.21),.54,.12,cloth); lid.parent=jarroot; lid.matrix_parent_inverse=jarroot.matrix_world.inverted()
+clothpiece=sphere("Folded cloth",(-.65,0,2.33),(.66,.58,.12),cloth); clothpiece.parent=jarroot; clothpiece.matrix_parent_inverse=jarroot.matrix_world.inverted()
 # researcher stylized articulated figure at right, root controls body
 root=bpy.data.objects.new("Researcher root",None); S.collection.objects.link(root); root.location=(1.65,-.15,1.1)
 torso=cube("Coat torso",(1.65,-.15,1.95),(.7,.42,.95),coat,.12)
@@ -111,7 +111,7 @@ for i,arm in enumerate(arms):
  for fr,ang in seq: key(arm,fr,rot=(ang,0,side*.12))
 # jar moves to hand, cloth comes off, then jar lifted
 for fr,loc in [(1,(-.65,0,1.13)),(205,(-.65,0,1.13)),(250,(-.25,-.25,1.35)),(300,(-.25,-.25,1.35)),(410,(-.65,0,1.13)),(455,(-.25,-.25,1.35)),(560,(-.25,-.25,1.35)),(END,(-.65,0,1.13))]: key(jarroot,fr,loc=loc)
-for fr,loc,rot in [(1,(0,0,1.2),(0,0,0)),(205,(0,0,1.2),(0,0,0)),(230,(.6,-.1,1.5),(.4,.2,.8)),(300,(.6,-.1,1.5),(.4,.2,.8)),(410,(0,0,1.2),(0,0,0)),(END,(0,0,1.2),(0,0,0))]: key(clothpiece,fr,loc=loc,rot=rot)
+for fr,loc,rot in [(1,(-.65,0,2.33),(0,0,0)),(205,(-.65,0,2.33),(0,0,0)),(230,(.0,-.1,2.65),(.4,.2,.8)),(300,(.0,-.1,2.65),(.4,.2,.8)),(410,(-.65,0,2.33),(0,0,0)),(END,(-.65,0,2.33),(0,0,0))]: key(clothpiece,fr,loc=loc,rot=rot)
 # ants emerge and crawl toward jar; loop gait and subtle root travel
 for i,a in enumerate(ants):
  start=320+i*3; base=a.location.copy()
