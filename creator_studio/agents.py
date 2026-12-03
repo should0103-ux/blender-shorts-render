@@ -45,8 +45,12 @@ REQUIRED_KEYS = {
 def _parse_json(raw: str, agent_name: str) -> dict[str, Any]:
     text = raw.strip()
     if text.startswith("```"):
-        text = re.sub(r"^\`\`\`(?:json)?\\s*", "", text, flags=re.I)
-        text = re.sub(r"\\s*\`\`\`$", "", text)
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
     try:
         value = json.loads(text)
     except json.JSONDecodeError as exc:
