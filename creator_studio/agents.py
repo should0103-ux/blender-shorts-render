@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -161,10 +162,10 @@ def persist_department_run(store: Any, run: DepartmentRun) -> tuple[int | None, 
            source_refs,originality_notes,status,created_at)
            VALUES(?,?,?,?,?,?,?,?,?,?)""",
         (topic.get("title", "Untitled topic"), topic.get("premise", ""),
-         topic.get("category"), run.hook.get("hook_options", [{}])[0].get("text", ""),
+         topic.get("category"), next((h.get("text", "") for h in run.hook.get("hook_options", []) if h.get("hook_id") == run.hook.get("recommended_hook_id")), ""),
          run.structure.get("structure_type", ""), duration,
          json.dumps([s.get("url") for c in run.research.get("claims", []) for s in c.get("sources", []) if s.get("url")]),
-         script.get("originality_notes", ""), run.status, __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()),
+         script.get("originality_notes", ""), run.status, datetime.now(timezone.utc).isoformat()),
     )
     idea_id = int(cur.lastrowid)
     script_cur = store.db.execute(
