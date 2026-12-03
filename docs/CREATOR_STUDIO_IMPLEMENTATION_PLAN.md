@@ -333,3 +333,49 @@ Use separate development and production credentials. Rotate credentials after ac
 - No voice impersonation.
 - No unlimited/24x7 compute claim from GitHub free services.
 - No unattended publication when rights, facts, quality or channel settings are uncertain.
+
+
+## Character motion and rigging policy (user-selected default)
+
+Blender is installed in the GitHub rendering environment primarily to create and render character motion, not merely as a static modelling dependency. Implement the fast Mixamo workflow first; do not start with the more time-consuming Rigify workflow.
+
+### Method 1 — Mixamo + Blender (first implementation)
+
+Preferred pipeline for compatible humanoid characters:
+
+1. Use a suitable character model with permission to use it. If it is not rigged, use Mixamo's auto-rigging workflow where the user has supplied/uploaded the model and completed any required Mixamo interaction.
+2. Obtain separate animation FBX assets such as walking, idle, running and jumping, using the Blender-compatible FBX format and consistent frame rate (target 30 fps).
+3. Import the character and its initial rig/animation into Blender.
+4. Import additional animation FBXs as animation actions on the same compatible armature; avoid duplicate character meshes.
+5. Preserve actions with Fake User or another explicit asset/action retention strategy.
+6. Push actions into NLA tracks, configure looping and transitions, and validate root-motion behaviour.
+7. Export GLB/glTF with animations enabled for use in Three.js.
+8. Run automated validation: expected animation names exist, duration/frame rate are plausible, skeleton and skin bindings are intact, and a browser preview can play each clip.
+
+### Motion rules
+
+- Root motion is a per-shot choice: use in-place animation when the character should walk on a treadmill/within a fixed composition; use forward root movement when the character must travel through the scene. Prevent double movement by not applying both root translation and separate scene translation unintentionally.
+- Loop cyclic actions cleanly and inspect the loop boundary.
+- Detect foot sliding and ground penetration in preview/QA; correct root trajectory, timing or foot contact as needed.
+- Use consistent armature naming and animation clip names across the asset library.
+
+### Method 2 — Rigify fallback (not the first build target)
+
+Use Blender Rigify only when a character cannot be prepared through the fast Mixamo path or needs custom controls:
+- Add/fit a Rigify human meta-rig.
+- Adjust bones to the character proportions.
+- Bind mesh with appropriate weights and inspect deformation.
+- Create or retarget animation actions and export validated GLB animations.
+
+### Automation boundary
+
+Mixamo's website upload, auto-rigging and download may require a user-operated browser session, account access, or manual confirmation. Do not assume a GitHub Actions runner can silently operate Mixamo or bypass its access controls. The automated pipeline should accept user-provided/licensed rigged FBX/GLB assets and animation files, process/import/combine/export them in Blender headlessly, and mark missing Mixamo inputs as `awaiting_assets`. Build the Blender-side FBX import, action/NLA assembly, GLB export and validation automation first. Rigify remains a later fallback.
+
+### First character-motion milestone
+
+Given one compatible humanoid model plus walk, idle and run animation FBXs, a GitHub Actions Blender job should:
+- import one character mesh and its armature;
+- attach the three actions to the same rig;
+- preserve all actions and create NLA strips;
+- export a GLB containing the three named animation clips;
+- run a GLB validation and produce a short preview render or browser-preview artefact.
