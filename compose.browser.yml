@@ -1,0 +1,28 @@
+services:
+  blender-desktop:
+    build:
+      context: .
+      dockerfile: Dockerfile.browser
+      args:
+        BLENDER_VERSION: "5.2.5"
+        BLENDER_SERIES: "Blender5.2"
+    image: blender-browser-desktop:5.2.5
+    container_name: blender-browser-desktop
+    shm_size: "2gb"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Asia/Kolkata}"
+      CUSTOM_USER: "${WEBTOP_USER:-blender}"
+      PASSWORD: "${WEBTOP_PASSWORD:?Set WEBTOP_PASSWORD in .env.browser}"
+    # Bind only to the host itself. Reach it through a secure SSH tunnel or VPN.
+    # Do not expose this privileged desktop directly to the public internet.
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - blender_desktop_config:/config
+      - ./:/workspace/blender-shorts-render
+    restart: unless-stopped
+
+volumes:
+  blender_desktop_config:
