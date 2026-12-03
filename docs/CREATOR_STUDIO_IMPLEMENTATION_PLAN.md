@@ -107,7 +107,7 @@ Use UUID primary keys, UTC timestamps, JSONB for versioned structured payloads, 
 
 ### research_items
 - id UUID PK
-- project_id UUID NULL
+- project_id UUID NULL (add FK to projects after the projects table exists in the migration)
 - url TEXT
 - publisher TEXT
 - title TEXT
