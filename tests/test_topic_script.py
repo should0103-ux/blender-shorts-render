@@ -24,13 +24,13 @@ class TopicScriptTests(unittest.TestCase):
     def test_zip_ingest_and_path_traversal_rejection(self):
         path=os.path.join(self.tmp.name,"captions.zip")
         with zipfile.ZipFile(path,"w") as z:
-            z.writestr("abc123.en.vtt","WEBVTT\\n\\n00:00:01.000 --> 00:00:02.000\\nHello")
+            z.writestr("abc123.en.vtt","WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello")
             z.writestr("../escape.txt","unsafe")
         report=self.store.ingest_zip(path,{"abc123.en":"abc123"})
         self.assertEqual(1,report.added); self.assertEqual(1,len(report.rejected))
         again=self.store.ingest_zip(path,{"abc123.en":"abc123"})
         self.assertEqual(1,again.duplicates)
     def test_vtt_cleaning(self):
-        self.assertEqual("Hello",clean_transcript("WEBVTT\\n\\n00:00:01.000 --> 00:00:02.000\\n<b>Hello</b>"))
+        self.assertEqual("Hello",clean_transcript("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<b>Hello</b>"))
 
 if __name__=="__main__": unittest.main()
