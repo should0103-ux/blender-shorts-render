@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Topic Script Department Run Outputs",
+  "type": "object",
+  "required": ["topic", "hook", "structure", "research", "script", "status"],
+  "properties": {
+    "topic": {"type":"object","required":["topic_id","title","premise","central_question"]},
+    "hook": {"type":"object","required":["hook_options","recommended_hook_id"]},
+    "structure": {"type":"object","required":["structure_type","beats","total_seconds"]},
+    "research": {"type":"object","required":["research_status","claims","omit_claim_ids"]},
+    "script": {"type":["object","null"],"required":["narration","estimated_duration_seconds","quality_check","human_review_required"]},
+    "status": {"enum":["blocked","needs_revision","ready_for_human_review"]}
+  }
+}

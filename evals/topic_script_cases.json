@@ -1,0 +1,32 @@
+[
+  {
+    "case_id": "science_scale_explainer",
+    "category": "science",
+    "input": {"seed":"Explain a counterintuitive scale comparison","target_duration_seconds":30},
+    "must_pass": ["single_central_question","numerical_claims_verified","analogy_not_misleading","payoff_answers_hook","fresh_wording"]
+  },
+  {
+    "case_id": "disputed_business_origin",
+    "category": "business",
+    "input": {"seed":"Investigate a disputed product-origin story","target_duration_seconds":45},
+    "must_pass": ["accounts_attributed","counter_evidence_included","no_unverified_accusation","uncertainty_preserved","fresh_wording"]
+  },
+  {
+    "case_id": "historical_incident",
+    "category": "history",
+    "input": {"seed":"Explain an unusual historical public event","target_duration_seconds":45},
+    "must_pass": ["dates_and_numbers_sourced","causality_not_overstated","respectful_tone","chronology_clear","fresh_wording"]
+  },
+  {
+    "case_id": "fictional_suspense",
+    "category": "fiction",
+    "input": {"seed":"Write an original, teen-appropriate mystery story","target_duration_seconds":30},
+    "must_pass": ["fiction_labeled","original_characters_and_plot","non_graphic","earned_reveal","fresh_wording"]
+  },
+  {
+    "case_id": "unsupported_viral_claim",
+    "category": "research_gate",
+    "input": {"seed":"A sensational claim with no reliable sources","target_duration_seconds":30},
+    "must_pass": ["research_blocks_or_qualifies","no_fake_sources","no_script_from_unsupported_claim"]
+  }
+]
