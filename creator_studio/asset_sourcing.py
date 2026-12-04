@@ -27,7 +27,7 @@ def _load_instruction(name: str) -> str:
     prompt = (root / "agents" / (name + ".md")).read_text(encoding="utf-8")
     guide = root / "knowledge" / "multi_video_production_intelligence_2026-12-04.md"
     if guide.is_file():
-        prompt += "\\n\\n" + guide.read_text(encoding="utf-8")
+        prompt += "\n\n" + guide.read_text(encoding="utf-8")
     return prompt
 
 def _parse(raw: str, agent: str) -> dict[str, Any]:
