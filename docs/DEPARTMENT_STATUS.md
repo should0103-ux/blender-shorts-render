@@ -56,15 +56,17 @@ This file is the durable handoff index for completed and in-progress departments
 - Runtime wiring: Topic + Script loads the multi-video pack into reference_knowledge; Pre-production injects only explicitly selected reference IDs and selected clip evidence; Blender Asset & Scene Production and Asset Sourcing & Intake append the shared pack to specialist instructions.
 - Added tests in tests/test_preproduction.py for selected multi-video evidence and unknown IDs.
 - Evidence limits: optical-flow is an image-motion proxy, not physical camera speed; sampled frames are not every-frame pose/rig analysis; audio RMS/spectral metrics do not identify music, BPM, voice or SFX. No source project, audio stems or model-weight fine-tuning were available.
-- Verification: code and docs committed to branch; automated CI and local tests have not yet been confirmed. Do not call this production-ready or claim model weights were fine-tuned.
-- Next gate: open PR and require green tests on latest head; then run a listening-based audio pass and, where needed, denser per-shot/frame analysis before treating camera/audio detail as validated.
+- Verification: latest PR head d8d736be14ab78f62c830b3fd264f040663d1b37 passed full unit tests and asset-sourcing tests; subsequent CI dependency fix is verified on cb9142992fffcfab07583e17cd5d878113660e7a. Sound listening, source-project reconstruction, Blender rendering and weight fine-tuning remain unverified.
+- Next gate: continue with a listening-based audio pass and denser per-shot/frame analysis; do not mark source audio or physical camera speed as validated.
 
 
 ### Verification update — 2026-12-04
 
 - PR #7: https://github.com/should0103-ux/blender-shorts-render/pull/7 (open, unmerged; base feature/production-asset-sourcing-v1).
-- Latest verified head: d8d736be14ab78f62c830b3fd264f040663d1b37.
-- Pre-production / full unit-test workflow: run 47363022353 — success.
-- Asset sourcing test workflow: run 47363022393 — success.
-- The first PR run exposed a FakeModel fixture storage bug in the new Topic + Script knowledge-injection test; the fixture was corrected and both workflows passed on the subsequent head.
+- Latest verified head: cb9142992fffcfab07583e17cd5d878113660e7a.
+- Pre-production / full unit-test workflow: run 47363330417 — success.
+- Topic + Script full unit-test workflow: run 47363330509 — success.
+- Topic Script agent workflow: run 47363330612 — success.
+- Asset sourcing test workflow: run 47363330446 — success.
+- CI follow-up fixes: corrected the FakeModel test fixture and added OpenCV dependencies to the Topic + Script full-suite workflow after it exposed a pre-existing missing test dependency.
 - CI validates repository unit tests and JSON assets only. It does not constitute real-media audio listening, Blender rendering, camera-ground-truth recovery, model-weight fine-tuning or production publishing validation.
