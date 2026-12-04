@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-from .catalog_adapters import search_polyhaven_models, search_github_model_repositories, search_sketchfab_models, normalize_meshy_tasks, normalize_meshy_community_results
+from .catalog_adapters import search_polyhaven_models, search_github_model_repositories, search_sketchfab_models, search_gobkit_models, normalize_meshy_tasks, normalize_meshy_community_results
 
 AGENTS = ("asset_scout", "asset_license_reviewer", "model_technical_inspector", "visual_asset_matcher", "asset_intake_curator")
 ALLOWED_FORMATS = {".blend", ".glb", ".gltf", ".fbx", ".obj", ".usd", ".usdz"}
@@ -90,7 +90,7 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any],
                 candidates.extend(normalize_meshy_community_results([dict(x, catalogue_query=query) for x in raw_meshy]))
             except Exception as exc:
                 warnings.append(f"Meshy community search failed for {query!r}: {exc}")
-        for source, searcher in (("Poly Haven", search_polyhaven_models),
+        for source, searcher in (("Gobkit", search_gobkit_models),\n                                 ("Poly Haven", search_polyhaven_models),
                                  ("Sketchfab", search_sketchfab_models),
                                  ("GitHub", search_github_model_repositories)):
             try:
@@ -130,7 +130,7 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
       "commercial_or_monetized_video": commercial_use, "no_download_or_paid_generation": True,
       "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
        "GitHub":"model files need explicit applicable licence; code licence alone is insufficient",
-       "Sketchfab":"verify exact downloadable model licence", "Poly Haven/Kenney/Quaternius":"verify exact asset or pack terms",
+       "Sketchfab":"verify exact downloadable model licence", "Poly Haven/Kenney/Quaternius":"verify exact asset or pack terms", "Gobkit":"official free manifest marks selected packs CC0; verify exact file and provenance",
        "Meshy":"public community-library results may be injected through meshy_community_provider; list_tasks is only the user personal task library via meshy_task_provider; no generation or credit spend during discovery"}}
     outputs = {}
     for name in AGENTS:
