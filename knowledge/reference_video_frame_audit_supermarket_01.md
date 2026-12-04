@@ -123,3 +123,9 @@ Visual Direction and Shot Planning must consume this audit as a structured refer
 
 ## Training boundary
 This is a reference knowledge and evaluation asset. It does not fine-tune model weights. The orchestration runtime must inject the audit or derived tracking data into the relevant agents. A truly sub-frame semantic audit requires targeted frame crops/tracks and review of the relevant intervals; the current visual timeline is sampled every 0.5 seconds while dense flow covers every adjacent frame pair.
+
+### Frame-to-frame cadence check
+A second consecutive-frame comparison was run across all 967 adjacent pairs after resizing to 240×427 grayscale:
+- Mean absolute pixel difference ranged from 1.327 to 53.565 intensity levels.
+- No adjacent pair fell below the deliberately conservative near-identical threshold of 0.05 mean intensity levels.
+- This suggests the export does not contain exact/near-exact repeated frames under this test. It does not establish the animation's authored pose rate or rule out held poses, because a static camera/background may still change through subtle noise, overlays or other layers. Per-entity cadence still requires subject-region tracking.
