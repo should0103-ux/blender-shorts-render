@@ -22,7 +22,7 @@ For every new department:
 |---|---|---|---|---|
 | 1. Topic + Script | Topic discovery, story structure, hook analysis, script research, original script writing | `feature/topic-script-department-v1` | [PR #3](https://github.com/should0103-ux/blender-shorts-render/pull/3) | Implemented as a provider-neutral orchestration and validation layer; external model/research adapters still need wiring and live verification |
 | 2. Pre-production, Planning & Direction | Script breakdown, visual direction, asset breakdown, shot planning, continuity review | `feature/preproduction-planning-direction-v1` | [PR #4](https://github.com/should0103-ux/blender-shorts-render/pull/4) | Implemented as a provider-neutral orchestration and validation layer; human approval required before asset creation/animation |
-| 3. Blender Asset & Scene Production | Asset specification, character build planning, environment/prop planning, materials/lookdev, scene assembly validation | `feature/blender-asset-scene-production-v1` | [PR #5](https://github.com/should0103-ux/blender-shorts-render/pull/5) | Initial implementation committed; PR open. Plan-only handoff, no Blender execution or real asset creation yet; CI pending |
+| 3. Blender Asset & Scene Production | Asset specification, character build planning, environment/prop planning, materials/lookdev, scene assembly validation | `feature/blender-asset-scene-production-v1` | [PR #5](https://github.com/should0103-ux/blender-shorts-render/pull/5) | Initial plan-only implementation; no Blender execution or real asset creation yet |\n| 3A. Production Asset Sourcing & Intake | Discover reusable models, review rights, inspect technical quality, match visual style, preserve provenance | `feature/production-asset-sourcing-v1` | Pending | Implemented as provider-neutral sourcing/review pipeline; live catalogue/download adapters and Blender import tests remain pending |
 
 ## Department 1 — Topic + Script
 
@@ -120,3 +120,38 @@ Execution boundaries:
 ## Next department
 
 Continue from this department's validated plan contract. The next logical production layer is a non-destructive Blender execution/automation adapter, but only after this department's tests and PR are validated. Do not recreate existing analysis or modify the renderer baseline.
+
+
+## Department 3A — Production Asset Sourcing & Intake
+
+Specialists:
+- Asset Scout
+- Asset License Reviewer
+- Model Technical Inspector
+- Visual Asset Matcher
+- Asset Intake Curator
+
+Key assets:
+- agents/asset_scout.md
+- agents/asset_license_reviewer.md
+- agents/model_technical_inspector.md
+- agents/visual_asset_matcher.md
+- agents/asset_intake_curator.md
+- creator_studio/asset_sourcing.py
+- schemas/asset_sourcing_outputs.json
+- evals/asset_sourcing_cases.json
+- tests/test_asset_sourcing.py
+- docs/PRODUCTION_ASSET_SOURCING_V1.md
+- .github/workflows/asset-sourcing-tests.yml
+
+Source policy:
+- Pixabay 3D models, Poly Haven, Sketchfab, GitHub, Kenney, Quaternius, Poly Pizza and existing Meshy assets are candidate sources.
+- Exact asset-level licence and download evidence are required. GitHub repository code licences do not automatically cover model files.
+- Monetized-video use blocks NC licences; attribution is recorded where required; Pixabay raw files are not redistributed standalone.
+- Meshy generation is a proposed fallback only; no credits are spent without explicit approval.
+
+Execution boundary:
+- Current implementation is a provider-neutral discovery/review/ranking layer. No live search/download adapters are wired, no model files have been downloaded/imported, and no Meshy generation has been submitted.
+- Eligible candidates still require human selection, verified download, provenance manifest and Blender import smoke test.
+- Existing .blend files remain untouched.
+- CI status must be checked independently; committed tests do not equal passing CI.
