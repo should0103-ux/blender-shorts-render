@@ -90,7 +90,8 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any],
                 candidates.extend(normalize_meshy_community_results([dict(x, catalogue_query=query) for x in raw_meshy]))
             except Exception as exc:
                 warnings.append(f"Meshy community search failed for {query!r}: {exc}")
-        for source, searcher in (("Gobkit", search_gobkit_models),\n                                 ("Poly Haven", search_polyhaven_models),
+        for source, searcher in (("Gobkit", search_gobkit_models),
+                                 ("Poly Haven", search_polyhaven_models),
                                  ("Sketchfab", search_sketchfab_models),
                                  ("GitHub", search_github_model_repositories)):
             try:
