@@ -1,21 +1,32 @@
 # Live Catalogue Adapters
 
 ## Meshy public Community Library
-Meshy's public catalogue is the primary reusable-model source for this department. Earlier notes incorrectly treated the six records returned by the connected `list_tasks` tool as community-library inventory; they are personal account task records only, not a count of the public catalogue. Its official page currently advertises 600,000+ free community models. Browsing is public; downloads require a Meshy account and are subject to plan-specific monthly limits. The current catalogue terms describe community-published models as CC0, but that only covers rights the publisher holds and does not clear third-party characters, brands or other material. Every selected item still needs exact-page and rights review.
+Meshy's official public page advertises 600,000+ free community models. Browsing is public; free-plan downloads are limited and model availability can depend on the model's generation tier. The current Terms describe community-published 3D model outputs as CC0, but this only covers rights the publisher holds and does not clear third-party characters, brands or other material.
 
 - Public catalogue: https://www.meshy.ai/free-3d-models
-- Runtime bridge: `meshy_community_provider(query)` is an injected browser/search connector. `normalize_meshy_community_results()` validates Meshy-hosted item URLs, filters unsuitable categories, and creates review-only candidates.
-- The connected Meshy `list_tasks` action is a different source: it lists the user's own model tasks, not the public community catalogue. It is kept separate as `meshy_task_provider`.
-- No undocumented Meshy community API or direct-download endpoint is assumed. The normalizer never invents download URLs.
+- Runtime bridge: `meshy_community_provider(query)` is an injected browser/search connector. `normalize_meshy_community_results()` validates Meshy-hosted item URLs and creates review-only candidates.
+- The connected Meshy `list_tasks` action lists the user's personal task history, not the public community library. These are separate sources.
+- No undocumented Meshy community API or direct-download endpoint is assumed.
+
+## Gobkit public CC0 manifest
+- Official free manifest: `GET https://gobkit.com/api/free`, no API key required.
+- The adapter searches pack/model metadata and only admits GLB files from the neutral `characters`, `animals`, and `environment` pack kinds.
+- The manifest lists model URLs, rig/animation metadata and CC0 terms. Direct files are still candidate-only until human selection and hash/provenance checks.
+- Public page and API: https://gobkit.com/freebies and https://gobkit.com/api/free.
+
+## 3D Valley
+- 3D Valley advertises a 9,581-model CC0 catalogue and free search/download through its MCP server or REST API.
+- API search requires a free account/API credential; the MCP route uses OAuth sign-in. It is a strong next connector candidate, but no authenticated 3D Valley connector is currently available in this runtime.
+- Docs: https://3dvalley.com/docs/api and https://3dvalley.com/mcp-server.
 
 ## Other read-only catalogue adapters
-- Poly Haven: calls the public `GET https://api.polyhaven.com/assets?type=models` endpoint; no key required. Preserve the required Poly Haven credit when using its live API.
-- Sketchfab: searches public model metadata; downloading requires user authentication and explicit selection.
-- GitHub: searches repository leads only. A repository licence does not prove that individual model/data files are covered.
-- Pixabay: exact item-page discovery and licence verification remain manual; no unsupported 3D API is claimed.
+- Poly Haven: public model API; no key required. Preserve the required Poly Haven credit when using its live API.
+- Sketchfab: public model metadata search; downloads require user authentication and exact-item licence/attribution review.
+- GitHub: repository search leads only. A repository licence does not prove that individual model/data files are licensed.
+- Pixabay: exact item-page discovery and licence verification remain manual; no unsupported API is claimed.
 
 ## Run
-`search_polyhaven_models(query)`, `search_sketchfab_models(query)`, and `search_github_model_repositories(query)` are read-only metadata functions. Meshy community results are injected through `meshy_community_provider(query)`. The user's personal Meshy task history is a separate optional `meshy_task_provider()`.
+`search_gobkit_models(query)`, `search_polyhaven_models(query)`, `search_sketchfab_models(query)`, and `search_github_model_repositories(query)` are read-only metadata functions. Meshy public results are injected through `meshy_community_provider(query)`; personal Meshy tasks are injected separately through `meshy_task_provider()`.
 
-## Safety and rights gates
-All catalogue results remain candidates. Exact item-page licence evidence, third-party-rights review, human selection, provenance manifest and Blender import smoke test are mandatory. The Meshy free-plan download allowance is not unlimited. No automatic download, archive extraction, script execution, paid generation, or Blender import occurs during discovery.
+## Rights and intake gates
+All catalogue results remain candidates. Exact item-page terms, third-party rights, human selection, provenance manifest, file hash and Blender import smoke test remain mandatory. No archive extraction, arbitrary script execution, paid generation or existing `.blend` mutation occurs during discovery.
