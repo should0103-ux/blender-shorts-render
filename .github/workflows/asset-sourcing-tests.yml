@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - feature/blender-asset-scene-production-v1
+      - feature/production-asset-sourcing-v1
       - main
   workflow_dispatch:
 permissions:
