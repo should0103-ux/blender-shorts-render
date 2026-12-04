@@ -115,7 +115,14 @@ def analyse(video:Path, model:Path, output:Path, num_poses=5):
               "x_px":float(lm.x*w),"y_px":float(lm.y*h),"z_relative":float(lm.z),
               "visibility":float(getattr(lm,"visibility",0.0)),
               "presence":float(getattr(lm,"presence",0.0))})
-          detections.append({"track_id":tid,"centroid_normalized":_centroid(landmarks),"joints":joints})
+          world_pose=(result.pose_world_landmarks[pose_i] if result.pose_world_landmarks and pose_i < len(result.pose_world_landmarks) else [])
+          world_joints=[]
+          for j,lm in enumerate(world_pose):
+            world_joints.append({"name":JOINT_NAMES[j] if j<len(JOINT_NAMES) else f"joint_{j}",
+              "x_relative_m":float(lm.x),"y_relative_m":float(lm.y),"z_relative_m":float(lm.z),
+              "visibility":float(getattr(lm,"visibility",0.0))})
+          detections.append({"track_id":tid,"centroid_normalized":_centroid(landmarks),
+            "joints":joints,"hip_relative_world_joints":world_joints})
         if prev_gray is not None:
           camera.append({"frame":frame_index,"time_s":frame_index/fps,
             **_camera_from_background(prev_gray,gray,prev_mask,person_mask,source_scale)})
@@ -141,13 +148,34 @@ def analyse(video:Path, model:Path, output:Path, num_poses=5):
       velocity_rows.append({"track_id":tid,"joint":name,"frame":frame,"time_s":t,
         "vx_px_s":dx/dt,"vy_px_s":dy/dt,"speed_px_s":math.hypot(dx,dy)/dt,
         "confidence":conf,"valid":conf>=.5})
+    world_lookup={}
+    for row in rows:
+      for person in row["people"]:
+        for joint in person["hip_relative_world_joints"]:
+          world_lookup[(person["track_id"],joint["name"],row["frame"])]=(joint,row["time_s"])
+    world_velocity_rows=[]
+    for (tid,name,frame),(joint,t) in world_lookup.items():
+      prior=world_lookup.get((tid,name,frame-1))
+      if not prior: continue
+      old,old_t=prior; dt=t-old_t
+      if dt<=0: continue
+      dx=joint["x_relative_m"]-old["x_relative_m"]
+      dy=joint["y_relative_m"]-old["y_relative_m"]
+      dz=joint["z_relative_m"]-old["z_relative_m"]
+      conf=min(joint["visibility"],old["visibility"])
+      world_velocity_rows.append({"track_id":tid,"joint":name,"frame":frame,"time_s":t,
+        "vx_relative_m_s":dx/dt,"vy_relative_m_s":dy/dt,"vz_relative_m_s":dz/dt,
+        "relative_speed_m_s":math.sqrt(dx*dx+dy*dy+dz*dz)/dt,
+        "confidence":conf,"valid":conf>=.5,
+        "coordinate_warning":"Hip-relative model coordinates; not global scene motion or calibrated character travel speed."})
     result={"clip_id":video.stem,"source":{"path":video.name,"duration_seconds":count/fps,
       "fps":fps,"width":width,"height":height,"frame_count":count},
       "pose_method":"MediaPipe Pose Landmarker VIDEO mode, multi-pose, segmentation masks; centroid association IDs are provisional.",
       "camera_method":"RANSAC affine transform fitted only to features outside previous/current person masks.",
       "velocity_units":"source image pixels per second; not metres per second.",
       "identity_warning":"Greedy centroid IDs can switch at crossings or long occlusions; inspect confidence and gaps.",
-      "frames":rows,"camera_per_frame":camera,"joint_velocity_per_frame":velocity_rows}
+      "frames":rows,"camera_per_frame":camera,"joint_velocity_per_frame":velocity_rows,
+      "hip_relative_world_joint_velocity_per_frame":world_velocity_rows}
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(result,separators=(",",":")),encoding="utf-8")
     return {"frames":len(rows),"pose_detections":sum(len(x["people"]) for x in rows),
