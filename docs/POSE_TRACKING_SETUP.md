@@ -28,3 +28,8 @@ The analyzer processes decoded frames sequentially in VIDEO mode (no intentional
 - Pose detection is not motion-capture ground truth. For small/occluded hands or subtle facial action, use a dedicated hand/face model and mark missing evidence honestly.
 
 The model file is intentionally excluded from git; follow the official model licence and keep the asset in local model storage.
+
+The output also includes MediaPipe's 3D hip-relative joint coordinates and frame-to-frame relative joint velocities. Those values are in the model's local hip-centred coordinate system: they describe pose articulation, not the character's global travel through the scene. Use the image-space tracks for screen motion and the hip-relative tracks for articulation; compare them rather than conflating them.
+
+For a reproducible local model setup, download the Lite bundle from the official distribution URL:
+`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task`
