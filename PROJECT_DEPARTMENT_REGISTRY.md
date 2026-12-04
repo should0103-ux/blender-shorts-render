@@ -141,6 +141,7 @@ Key assets:
 - creator_studio/asset_sourcing.py
 - creator_studio/catalog_adapters.py
 - docs/ASSET_CATALOG_ADAPTERS.md
+- knowledge/free_asset_seed_catalog.json
 - schemas/asset_sourcing_outputs.json
 - evals/asset_sourcing_cases.json
 - tests/test_asset_sourcing.py
@@ -154,7 +155,7 @@ Source policy:
 - Meshy's public Community Library advertises 600,000+ free community models; actual item search is supported through an injected browser/search provider and safe result normalizer. The connected list_tasks action is only the user's personal task history, not the public library. No new generation is started and no credits are spent by discovery.
 
 Execution boundary:
-- Current implementation calls read-only Gobkit, Poly Haven, Sketchfab and GitHub repository-search adapters by default. Meshy community listings are normalized through an injected browser/search provider; personal Meshy tasks remain separate. Gobkit supplies a public no-auth CC0 manifest with direct GLB candidate URLs. The six account task records returned by list_tasks were not the public catalogue and must not be counted as such. Pixabay remains manual item-page discovery because no supported 3D catalogue API was verified. No asset files have been downloaded/imported in this runtime because outbound DNS is unavailable; no Meshy generation has been submitted, and no Blender import test has run.
+- Current implementation calls read-only Gobkit, Poly Haven, Sketchfab and GitHub repository-search adapters by default. Meshy community listings are normalized through an injected browser/search provider; personal Meshy tasks remain separate. Gobkit supplies a public no-auth CC0 manifest with direct GLB candidate URLs. A 16-entry seed candidate manifest is committed, including environment props and rigged animal models plus a retail-interior blockout lead. The six account task records returned by list_tasks were not the public catalogue and must not be counted as such. Pixabay remains manual item-page discovery because no supported 3D catalogue API was verified. No asset binaries have been downloaded/imported in this runtime because outbound DNS resolution failed during direct-download attempts; the 16-entry manifest stores verified source URLs and CC0 metadata, not local model files. No Meshy generation has been submitted, and no Blender import test has run.
 - Eligible candidates still require human selection, verified download, provenance manifest and Blender import smoke test.
 - Existing .blend files remain untouched.
 - Asset Sourcing PR #6: fixed the undefined licence-marker constant, separated NC and ND checks, hardened catalogue failure handling, and added Meshy community normalizer tests. GitHub returned no push or pull_request run for head 1fba6f3337221ecc263476581ffca299060faad4; CI remains unverified. Local test execution could not run because the container could not resolve github.com. Committed tests do not equal passing CI.
