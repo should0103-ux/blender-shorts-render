@@ -11,7 +11,7 @@ from .catalog_adapters import search_polyhaven_models, search_github_model_repos
 AGENTS = ("asset_scout", "asset_license_reviewer", "model_technical_inspector", "visual_asset_matcher", "asset_intake_curator")
 ALLOWED_FORMATS = {".blend", ".glb", ".gltf", ".fbx", ".obj", ".usd", ".usdz"}
 NONCOMMERCIAL_LICENSE_MARKERS = ("BY-NC", "NONCOMMERCIAL")
-NO_DERIVATIVES_MARKERS = ("BY-ND",)
+NO_DERIVATIVES_LICENSE_MARKERS = ("BY-ND",)
 SAFE_DECISIONS = {"approved", "approved_with_attribution"}
 
 @dataclass
@@ -38,8 +38,10 @@ def assess_candidate(candidate: Mapping[str, Any], commercial_use: bool = True) 
     if candidate.get("license_verified") is not True: issues.append("licence evidence is not verified")
     license_id = str(candidate.get("license_id") or "").upper().replace("_", "-")
     normalized_license = license_id.replace(" ", "").replace("/", "-")
-    if commercial_use and any(marker in normalized_license for marker in BLOCKED_LICENSE_MARKERS):
+    if commercial_use and any(marker in normalized_license for marker in NONCOMMERCIAL_LICENSE_MARKERS):
         issues.append("licence is incompatible with monetized/commercial production")
+    if any(marker in normalized_license for marker in NO_DERIVATIVES_LICENSE_MARKERS) and candidate.get("adaptation_required", True):
+        issues.append("NoDerivatives licence requires human review when model adaptation is planned")
     if not candidate.get("download_url"): issues.append("download URL is not verified")
     fmt = str(candidate.get("format") or "").lower().lstrip(".")
     if fmt and ("." + fmt) not in ALLOWED_FORMATS: issues.append("unsupported model format: " + fmt)
@@ -110,9 +112,12 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
     if not approved_blueprint.get("asset_inventory"):
         return AssetSourcingResult(status="blocked", errors=["Blueprint asset_inventory is required"])
     provider = candidate_provider or default_catalogue_provider
-    discovered = [dict(x) for x in provider(approved_blueprint)]
-    if meshy_task_provider is not None:
-        discovered.extend(normalize_meshy_tasks([dict(x) for x in meshy_task_provider()]))
+    try:
+        discovered = [dict(x) for x in provider(approved_blueprint)]
+        if meshy_task_provider is not None:
+            discovered.extend(normalize_meshy_tasks([dict(x) for x in meshy_task_provider()]))
+    except Exception as exc:
+        return AssetSourcingResult(status="needs_revision", errors=[f"catalogue provider failed: {exc}"])
     shared = {"approved_blueprint": dict(approved_blueprint), "candidate_records": discovered,
       "commercial_or_monetized_video": commercial_use, "no_download_or_paid_generation": True,
       "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
@@ -129,6 +134,8 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
         discovered = [dict(x) for x in outputs.get("asset_scout", {}).get("candidates", []) if isinstance(x, dict)]
     def rows_by_candidate(agent: str, key: str) -> dict[str, dict[str, Any]]:
         rows = outputs.get(agent, {}).get(key, [])
+        if not isinstance(rows, list):
+            return {}
         return {row["candidate_id"]: row for row in rows
                 if isinstance(row, dict) and isinstance(row.get("candidate_id"), str)}
     evidence_sets = (
