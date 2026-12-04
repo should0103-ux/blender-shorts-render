@@ -42,7 +42,7 @@ def outputs(research_status="ready"):
 
 class FakeModel:
     def __init__(self, payloads):
-        self.payloads = payloads
+        self.responses = payloads
         self.calls = []
         self.instructions = []
         self.payloads = []
@@ -51,7 +51,7 @@ class FakeModel:
         self.calls.append(name)
         self.instructions.append(instructions)
         self.payloads.append(payload)
-        return json.dumps(self.payloads[name])
+        return json.dumps(self.responses[name])
 
 
 class AgentPipelineTests(unittest.TestCase):
