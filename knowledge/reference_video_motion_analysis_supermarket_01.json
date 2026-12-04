@@ -1,0 +1,77 @@
+{
+  "clip_id": "supermarket_reference_01",
+  "source": {
+    "duration_seconds": 32.298933,
+    "fps": 29.97002997,
+    "frame_count": 968,
+    "width": 480,
+    "height": 854
+  },
+  "camera_estimation": {
+    "method": "Lucas-Kanade tracked image features plus RANSAC partial-affine transform on every adjacent frame pair at 240x427; translations rescaled to source-pixel units.",
+    "valid_pairs": 809,
+    "confidence_rule": "At least 25 tracked features, at least 0.35 inlier ratio, histogram change below 0.16, median reprojection error below 2.5 analysis pixels.",
+    "median_absolute_translation_source_px_per_frame": {
+      "x": 3.54,
+      "y": 4.09
+    },
+    "p90_absolute_translation_source_px_per_frame": {
+      "x": 16.44,
+      "y": 25.01
+    },
+    "median_absolute_rotation_degrees_per_frame": 0.111,
+    "p90_absolute_rotation_degrees_per_frame": 0.683,
+    "median_absolute_scale_change_percent": 0.77,
+    "p90_absolute_scale_change_percent": 4.97,
+    "caution": "Global affine transform is only a camera-motion proxy. Without a static-background semantic mask, moving foreground features may contaminate the fit. Large per-frame translations near cuts or reframing must not be interpreted as physical camera velocity."
+  },
+  "residual_motion": {
+    "method": "Farneback dense flow sampled every 3 frames (~10 samples/second) after subtracting the affine global transform; analysis resolution 240x427.",
+    "median_p90_residual_analysis_pixels_per_frame": 5.61,
+    "p90_of_p90_residual_analysis_pixels_per_frame": 20.62,
+    "interpretation": "Residual field combines subject, prop, parallax, occlusion, lighting and overlay motion. It separates global image motion approximately, but is not a semantic person or limb track."
+  },
+  "cut_candidates": [
+    {
+      "frame": 442,
+      "time_seconds": 14.748,
+      "histogram_distance": 0.248
+    },
+    {
+      "frame": 666,
+      "time_seconds": 22.222,
+      "histogram_distance": 0.459
+    },
+    {
+      "frame": 674,
+      "time_seconds": 22.489,
+      "histogram_distance": 0.33
+    },
+    {
+      "frame": 677,
+      "time_seconds": 22.589,
+      "histogram_distance": 0.292
+    },
+    {
+      "frame": 768,
+      "time_seconds": 25.626,
+      "histogram_distance": 0.432
+    },
+    {
+      "frame": 775,
+      "time_seconds": 25.859,
+      "histogram_distance": 0.2
+    }
+  ],
+  "confidence_policy": {
+    "high": "Camera transform passes the stated feature/inlier/reprojection checks and is away from a detected discontinuity.",
+    "medium": "Transform exists but quality is borderline; use as qualitative support only.",
+    "low": "Insufficient tracks, low inlier ratio, high residual or cut candidate; camera move must remain unverified.",
+    "no_world_speed": "No calibrated camera intrinsics, scene scale or depth map is available, so do not report metres/second."
+  },
+  "unresolved": {
+    "semantic_subject_tracking": "No reliable person detector / segmentation / pose model is bundled. Dense residual flow is not a replacement for individual subject identity or limb trajectories.",
+    "exact_camera_motion": "A robust global affine fit is not guaranteed to represent camera motion in shots with large moving foreground objects. A static-background mask or manual background region is still needed for stronger camera estimates.",
+    "fix_plan": "The repository now contains a reproducible OpenCV analysis script. The next optional adapter should accept detector/pose tracks (e.g. person bounding boxes and keypoints) and fuse them with camera-compensated flow. Until a vetted model/weights are added, agents must mark semantic tracks as unmeasured."
+  }
+}

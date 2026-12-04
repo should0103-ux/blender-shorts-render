@@ -1,0 +1,1 @@
+{"cases":[{"id":"approved-script-to-shotlist","expected":"ready_for_human_approval"},{"id":"unapproved-script","expected":"reject_before_agent_calls"},{"id":"missing-beat","expected":"validation_error"},{"id":"missing-asset","expected":"validation_error"},{"id":"timeline-overrun","expected":"validation_error"},{"id":"continuity-blocker","expected":"blocked"}]}

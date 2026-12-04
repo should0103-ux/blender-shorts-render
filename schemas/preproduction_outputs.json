@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Pre-production Department Output",
+  "type":"object",
+  "required":["breakdown","visual_direction","assets","shot_plan","review","status","human_approval_required"],
+  "properties":{
+    "breakdown":{"type":"object","required":["scenes","total_seconds"]},
+    "visual_direction":{"type":"object","required":["style_summary","palette","continuity_invariants"]},
+    "assets":{"type":"object","required":["assets","missing_requirements","reuse_plan"]},
+    "shot_plan":{"type":"object","required":["shots","total_seconds"]},
+    "review":{"type":"object","required":["readiness","continuity_issues","coverage","production_order","human_approval_required"]},
+    "status":{"enum":["blocked","needs_revision","ready_for_human_approval"]},
+    "human_approval_required":{"const":true}
+  }
+}
