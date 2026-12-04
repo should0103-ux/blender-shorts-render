@@ -69,8 +69,9 @@ def build_asset_manifest(candidate: Mapping[str, Any], source_file: str | Path, 
             "source_filename": path.name, "format": suffix[1:], "file_size_bytes": path.stat().st_size,
             "sha256": digest, "status": "source_file_verified_pending_blender_import", "blender_import_tested": False}
 
-def default_catalogue_provider(approved_blueprint: Mapping[str, Any],\n    meshy_community_provider: Callable[[str], Sequence[Mapping[str, Any]]] | None = None) -> list[dict[str, Any]]:
-    """Search public Poly Haven and GitHub catalogues for each approved inventory item."""
+def default_catalogue_provider(approved_blueprint: Mapping[str, Any],
+    meshy_community_provider: Callable[[str], Sequence[Mapping[str, Any]]] | None = None) -> list[dict[str, Any]]:
+    """Search public catalogues; Meshy community results use an injected browser/search connector."""
     inventory = approved_blueprint.get("asset_inventory", [])
     candidates: list[dict[str, Any]] = []
     warnings: list[str] = []
@@ -84,7 +85,12 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any],\n    meshy
             queries.append(query.strip())
     for query in queries[:8]:
         if meshy_community_provider is not None:
-            try:\n                raw_meshy = meshy_community_provider(query)\n                candidates.extend(normalize_meshy_community_results([dict(x, catalogue_query=query) for x in raw_meshy]))\n            except Exception as exc:\n                warnings.append(f"Meshy community search failed for {query!r}: {exc}")\n        for source, searcher in (("Poly Haven", search_polyhaven_models),
+            try:
+                raw_meshy = meshy_community_provider(query)
+                candidates.extend(normalize_meshy_community_results([dict(x, catalogue_query=query) for x in raw_meshy]))
+            except Exception as exc:
+                warnings.append(f"Meshy community search failed for {query!r}: {exc}")
+        for source, searcher in (("Poly Haven", search_polyhaven_models),
                                  ("Sketchfab", search_sketchfab_models),
                                  ("GitHub", search_github_model_repositories)):
             try:
@@ -107,7 +113,8 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
     agent_call: Callable[[str, str, dict[str, Any]], str],
     candidate_provider: Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]] | None = None,
     commercial_use: bool = True,
-    meshy_task_provider: Callable[[], Sequence[Mapping[str, Any]]] | None = None,\n    meshy_community_provider: Callable[[str], Sequence[Mapping[str, Any]]] | None = None) -> AssetSourcingResult:
+    meshy_task_provider: Callable[[], Sequence[Mapping[str, Any]]] | None = None,
+    meshy_community_provider: Callable[[str], Sequence[Mapping[str, Any]]] | None = None) -> AssetSourcingResult:
     if approved_blueprint.get("approval_status") != "approved":
         return AssetSourcingResult(status="blocked", errors=["Approved production blueprint is required"])
     if not approved_blueprint.get("asset_inventory"):
