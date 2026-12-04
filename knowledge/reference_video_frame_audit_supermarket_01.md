@@ -129,3 +129,26 @@ A second consecutive-frame comparison was run across all 967 adjacent pairs afte
 - Mean absolute pixel difference ranged from 1.327 to 53.565 intensity levels.
 - No adjacent pair fell below the deliberately conservative near-identical threshold of 0.05 mean intensity levels.
 - This suggests the export does not contain exact/near-exact repeated frames under this test. It does not establish the animation's authored pose rate or rule out held poses, because a static camera/background may still change through subtle noise, overlays or other layers. Per-entity cadence still requires subject-region tracking.
+
+## Second-pass camera-compensated motion analysis
+
+A reproducible OpenCV pipeline was added at `tools/analyze_reference_video.py`. It reads the source video, tracks image features with Lucas–Kanade optical flow, estimates a per-frame partial-affine transform with RANSAC, flags histogram discontinuities, and samples dense Farneback residual motion after subtracting the global transform.
+
+Measured on this clip:
+- 967 adjacent frame pairs received a sparse feature / affine estimate.
+- 809 pairs passed the quality gate: at least 25 tracked features, at least 0.35 inlier ratio, histogram distance below 0.16 and median reprojection error below 2.5 analysis pixels.
+- Median absolute estimated image translation on accepted pairs: 3.54 source px/frame horizontally and 4.09 source px/frame vertically; 90th percentiles 16.44 and 25.01 px/frame.
+- Median absolute rotation estimate: 0.111 degrees/frame; 90th percentile 0.683 degrees/frame.
+- Median absolute scale change: 0.77%/frame; 90th percentile 4.97%/frame.
+- Residual dense flow was sampled every third frame (~10 Hz). Its median per-sample 90th percentile was 5.61 analysis px/frame; the 90th percentile of those p90 values was 20.62.
+
+Important interpretation:
+- These are image-space estimates, not world-space camera speeds. The global affine fit is a camera-motion proxy, not guaranteed camera ground truth: without a semantic static-background mask, foreground features can contaminate it.
+- Residual flow combines people, props, parallax, occlusion, overlays and lighting changes. It is not a semantic person track or body-joint track.
+- Candidate discontinuities are at frames 442 (14.748s), 666 (22.222s), 674 (22.489s), 677 (22.589s), 768 (25.626s) and 775 (25.859s). The clustered candidates around 22–23s and 25.6–25.9s should be treated as transition/reframing regions and confirmed visually.
+- No verified person/pose model or weights are bundled. Exact per-character identity, wrist/ankle trajectories and body-part speeds remain unmeasured. The agents must keep those values null unless a verified detector/tracker adapter supplies person masks, IDs and keypoints.
+
+Structured measurements are stored in `knowledge/reference_video_motion_analysis_supermarket_01.json` and injected into the selected agent payload alongside this audit. Re-run the analyzer with:
+```bash
+python tools/analyze_reference_video.py input.mp4 output.json --clip-id supermarket_reference_01
+```
