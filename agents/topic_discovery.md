@@ -56,3 +56,10 @@ Return a weighted total /100 plus a one-sentence rationale. Do not imply the sco
   "recommended_topic_id": "T1",
   "rejection_notes": []
 }
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Find topics with strong visual proof opportunities: mechanisms, unusual behavior, objects, scale, places, evidence and emotional consequence. A topic is weaker if it can only be illustrated with generic stock shots.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.

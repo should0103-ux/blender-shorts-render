@@ -50,3 +50,10 @@ Concrete opening; one central question; causal transitions; escalating new infor
   },
   "human_review_required": true
 }
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Write original, visualizable narration. Map each clause to a possible action, prop, close-up, graphic, reaction or environment reveal. Add emphasis and pause notes, but do not claim exact reference soundtrack timing.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.

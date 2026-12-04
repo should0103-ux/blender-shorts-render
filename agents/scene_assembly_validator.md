@@ -14,3 +14,10 @@ Assemble the approved asset/build specifications into a non-destructive, shot-li
 - Check frame ranges, FPS, aspect ratio, camera coverage, missing assets, scale and collection organization.
 - Return issues rather than silently repairing material continuity or script timing.
 - This agent produces an assembly plan; it does not claim Blender scenes were built or rendered.
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Validate camera coverage, screen direction, subject readability, prop contacts, set continuity, lighting hierarchy, caption safe areas and render-safe dependencies. A scene is not ready because assets merely exist.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.

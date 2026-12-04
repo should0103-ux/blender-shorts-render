@@ -1,0 +1,324 @@
+{
+  "schema_version": "1.1",
+  "created_at": "2026-12-04",
+  "source_count": 8,
+  "second_pass": {
+    "visual_review": "evenly spaced contact sheets made from ~0.5-second frame samples, with 18 representative frames per video inspected",
+    "motion_sampling_hz": 10,
+    "motion_method": "Lucas-Kanade sparse optical flow plus partial-affine RANSAC on reduced frames",
+    "cut_detection": "colour histogram distance sampled at approximately 2 Hz; candidates only",
+    "audio_measurements": "FFmpeg mono decode; 250 ms RMS windows at 8 kHz; spectral centroid, 85% rolloff, ZCR, onset strength, rough tempo estimator and band-energy share at 22.05 kHz",
+    "limitations": [
+      "motion is image-plane proxy, not calibrated camera velocity or world-space speed",
+      "cut candidates may be caused by motion, lighting or occlusion",
+      "audio is mixed master; no source separation, reliable speech transcription or soundtrack identification",
+      "rough tempo estimates are unconfirmed and may track narration/effects rather than music",
+      "contact sheets are sampled-frame review, not literal every-frame human inspection",
+      "no source 3D projects, camera transforms, rigs, animation curves or DAW stems"
+    ]
+  },
+  "videos": [
+    {
+      "id": "ref_cats_snap",
+      "file": "How-A-Cats-SnapYT.App.mp4",
+      "duration_s": 30.23,
+      "resolution": "360x640",
+      "fps": 29.97,
+      "frames": 906,
+      "motion_samples": 297,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 40.09,
+        "dy_analysis_px_per_sample": 42.96,
+        "rotation_deg_per_sample": 5.58,
+        "scale_change_pct_per_sample": 21.24
+      },
+      "median_residual_p90_px": 24.88,
+      "cut_candidates_s": [
+        0.93,
+        1.87,
+        7.47,
+        8.41,
+        8.88,
+        9.34,
+        14.48,
+        14.95,
+        17.75,
+        22.42,
+        25.69,
+        27.09,
+        27.56,
+        28.03,
+        28.96
+      ],
+      "audio": {
+        "rms_median": 0.224,
+        "spectral_centroid_median_hz": 2769,
+        "rolloff85_median_hz": 6880,
+        "tempo_estimate_bpm_unconfirmed": 108
+      }
+    },
+    {
+      "id": "ref_armored_car",
+      "file": "vidssave.com Inside An Armored Executive Car 😮 480P.mp4",
+      "duration_s": 43.71,
+      "resolution": "480x854",
+      "fps": 29.97,
+      "frames": 1310,
+      "motion_samples": 434,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 28.38,
+        "dy_analysis_px_per_sample": 33.78,
+        "rotation_deg_per_sample": 3.6,
+        "scale_change_pct_per_sample": 16.1
+      },
+      "median_residual_p90_px": 17.29,
+      "cut_candidates_s": [
+        6.07,
+        10.74,
+        11.68,
+        12.15,
+        14.01,
+        17.28,
+        19.15,
+        19.62,
+        21.02,
+        22.42,
+        22.89,
+        32.23,
+        32.7,
+        38.3,
+        40.17,
+        42.04
+      ],
+      "audio": {
+        "rms_median": 0.258,
+        "spectral_centroid_median_hz": 2357,
+        "rolloff85_median_hz": 5922,
+        "tempo_estimate_bpm_unconfirmed": 123
+      }
+    },
+    {
+      "id": "ref_thanos",
+      "file": "vidssave.com Why You Might Sympathize With Thanos 🤔 720P.mp4",
+      "duration_s": 60.47,
+      "resolution": "720x1280",
+      "fps": 30,
+      "frames": 1814,
+      "motion_samples": 600,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 18.5,
+        "dy_analysis_px_per_sample": 25.47,
+        "rotation_deg_per_sample": 1.63,
+        "scale_change_pct_per_sample": 11.71
+      },
+      "median_residual_p90_px": 6.73,
+      "cut_candidates_s": [
+        1.5,
+        2,
+        3.5,
+        4.5,
+        6.5,
+        10.5,
+        11,
+        13,
+        15,
+        25.5,
+        36.5,
+        37,
+        53.5,
+        56,
+        59
+      ],
+      "audio": {
+        "rms_median": 0.233,
+        "spectral_centroid_median_hz": 2423,
+        "rolloff85_median_hz": 5846,
+        "tempo_estimate_bpm_unconfirmed": 117
+      }
+    },
+    {
+      "id": "ref_dog_upright",
+      "file": "vidssave.com The Dog That Learned To Walk Upright 😢 480P.mp4",
+      "duration_s": 32.1,
+      "resolution": "480x854",
+      "fps": 29.97,
+      "frames": 962,
+      "motion_samples": 320,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 18.72,
+        "dy_analysis_px_per_sample": 31.72,
+        "rotation_deg_per_sample": 2.54,
+        "scale_change_pct_per_sample": 13.3
+      },
+      "median_residual_p90_px": 9.67,
+      "cut_candidates_s": [
+        2.34,
+        2.8,
+        3.74,
+        6.07,
+        11.21,
+        15.42,
+        25.69,
+        26.16,
+        28.03
+      ],
+      "audio": {
+        "rms_median": 0.296,
+        "spectral_centroid_median_hz": 2489,
+        "rolloff85_median_hz": 6374,
+        "tempo_estimate_bpm_unconfirmed": 112
+      }
+    },
+    {
+      "id": "ref_morgue",
+      "file": "vidssave.com Why This Morgue Left The Light On 😢 480P.mp4",
+      "duration_s": 33.17,
+      "resolution": "480x854",
+      "fps": 29.97,
+      "frames": 994,
+      "motion_samples": 327,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 12.29,
+        "dy_analysis_px_per_sample": 16.41,
+        "rotation_deg_per_sample": 2.25,
+        "scale_change_pct_per_sample": 8.87
+      },
+      "median_residual_p90_px": 7.11,
+      "cut_candidates_s": [
+        3.27,
+        7.47,
+        8.88,
+        13.08,
+        15.42,
+        20.55,
+        21.02,
+        23.36,
+        25.23,
+        28.03,
+        28.5,
+        29.43,
+        32.7
+      ],
+      "audio": {
+        "rms_median": 0.15,
+        "spectral_centroid_median_hz": 1755,
+        "rolloff85_median_hz": 3822,
+        "tempo_estimate_bpm_unconfirmed": 108
+      }
+    },
+    {
+      "id": "ref_picasso",
+      "file": "vidssave.com He Inherited A Possible Picasso 😮 480P.mp4",
+      "duration_s": 34.57,
+      "resolution": "480x854",
+      "fps": 29.97,
+      "frames": 1036,
+      "motion_samples": 344,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 31.57,
+        "dy_analysis_px_per_sample": 23.74,
+        "rotation_deg_per_sample": 5.56,
+        "scale_change_pct_per_sample": 13.49
+      },
+      "median_residual_p90_px": 12.19,
+      "cut_candidates_s": [
+        3.27,
+        3.74,
+        6.54,
+        10.74,
+        11.21,
+        11.68,
+        17.28,
+        17.75,
+        18.22,
+        22.42,
+        22.89,
+        23.36,
+        23.82,
+        24.76,
+        25.23,
+        27.09,
+        28.96,
+        33.17
+      ],
+      "audio": {
+        "rms_median": 0.242,
+        "spectral_centroid_median_hz": 2312,
+        "rolloff85_median_hz": 5792,
+        "tempo_estimate_bpm_unconfirmed": 112
+      }
+    },
+    {
+      "id": "ref_supermarket",
+      "file": "video.mp4",
+      "duration_s": 32.3,
+      "resolution": "480x854",
+      "fps": 29.97,
+      "frames": 968,
+      "motion_samples": 319,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 27.47,
+        "dy_analysis_px_per_sample": 30.86,
+        "rotation_deg_per_sample": 3.62,
+        "scale_change_pct_per_sample": 18.24
+      },
+      "median_residual_p90_px": 12.43,
+      "cut_candidates_s": [
+        0.47,
+        1.87,
+        9.81,
+        11.68,
+        14.01,
+        14.95,
+        15.42,
+        22.42,
+        22.89,
+        25.23,
+        25.69,
+        26.16,
+        30.83
+      ],
+      "audio": {
+        "rms_median": 0.183,
+        "spectral_centroid_median_hz": 2350,
+        "rolloff85_median_hz": 6158,
+        "tempo_estimate_bpm_unconfirmed": 123
+      }
+    },
+    {
+      "id": "ref_gamers_ruined",
+      "file": "How-Gamers-Ruined-SnapYT.App.mp4",
+      "duration_s": 37.1,
+      "resolution": "360x640",
+      "fps": 29.97,
+      "frames": 1112,
+      "motion_samples": 367,
+      "motion_p90_abs": {
+        "dx_analysis_px_per_sample": 18.99,
+        "dy_analysis_px_per_sample": 24.32,
+        "rotation_deg_per_sample": 2.25,
+        "scale_change_pct_per_sample": 14.65
+      },
+      "median_residual_p90_px": 7.83,
+      "cut_candidates_s": [
+        2.8,
+        6.54,
+        11.68,
+        15.42,
+        21.49,
+        26.63,
+        27.09,
+        28.5,
+        29.9,
+        34.1,
+        35.5
+      ],
+      "audio": {
+        "rms_median": 0.216,
+        "spectral_centroid_median_hz": 1855,
+        "rolloff85_median_hz": 3994,
+        "tempo_estimate_bpm_unconfirmed": 144
+      }
+    }
+  ]
+}

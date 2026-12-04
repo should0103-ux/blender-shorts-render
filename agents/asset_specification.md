@@ -16,3 +16,10 @@ Approved production blueprint, asset inventory, visual bible, reference provenan
 - Reuse assets when visual continuity permits; avoid needless duplicate meshes.
 - Provide measurable acceptance checks and explicit dependencies.
 - If a source, scale, topology, or rights issue is unresolved, add a blocker rather than guessing.
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Specify assets for phone-size readability and close-up inspection. Define scale, silhouette, topology/UV/texture requirements, material response, rig/animation needs, pivots, contact points and intended camera distance.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.

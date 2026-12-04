@@ -69,3 +69,43 @@ This file is the durable index for completed and in-progress department work. Up
 - Topic + Script PR #3: https://github.com/should0103-ux/blender-shorts-render/pull/3
 - Pre-production PR #4: https://github.com/should0103-ux/blender-shorts-render/pull/4
 - Last recorded PR #4 CI run: https://github.com/should0103-ux/blender-shorts-render/actions/runs/47235759244
+
+
+## Multi-video Production Intelligence — 2026-12-04
+
+- New branch: feature/multivideo-production-intelligence-v1 (based on Department 3A branch; PR pending).
+- Analysed all eight uploaded MP4s: cats macro explainer, armored executive car, Thanos argument explainer, upright-walking dog story, morgue-light mystery, possible-Picasso inheritance story, supermarket reference, and gaming memorial story.
+- Durable knowledge: knowledge/multi_video_production_intelligence_2026-12-04.md; measured metadata/audio/motion evidence: knowledge/multi_video_production_evidence_2026-12-04.json; evaluation fixtures: evals/multi_video_production_intelligence_cases.json.
+- Updated all 20 specialist prompts across Topic + Script, Pre-production, Blender Asset & Scene Production, and Asset Sourcing & Intake with role-specific use of the new reference knowledge and evidence discipline.
+- Runtime wiring: Topic + Script loads the multi-video pack into reference_knowledge; Pre-production injects only explicitly selected reference IDs and selected clip evidence; Blender Asset & Scene Production and Asset Sourcing & Intake append the shared pack to specialist instructions.
+- Added tests in tests/test_preproduction.py for selected multi-video evidence and unknown IDs.
+- Evidence limits: optical-flow is an image-motion proxy, not physical camera speed; sampled frames are not every-frame pose/rig analysis; audio RMS/spectral metrics do not identify music, BPM, voice or SFX. No source project, audio stems or model-weight fine-tuning were available.
+- Verification: latest PR head d8d736be14ab78f62c830b3fd264f040663d1b37 passed full unit tests and asset-sourcing tests; subsequent CI dependency fix is verified on cb9142992fffcfab07583e17cd5d878113660e7a. Sound listening, source-project reconstruction, Blender rendering and weight fine-tuning remain unverified.
+- Next gate: continue with a listening-based audio pass and denser per-shot/frame analysis; do not mark source audio or physical camera speed as validated.
+
+
+### Verification update — 2026-12-04
+
+- PR #7: https://github.com/should0103-ux/blender-shorts-render/pull/7 (open, unmerged; base feature/production-asset-sourcing-v1).
+- Latest verified head: cb9142992fffcfab07583e17cd5d878113660e7a.
+- Pre-production / full unit-test workflow: run 47363330417 — success.
+- Topic + Script full unit-test workflow: run 47363330509 — success.
+- Topic Script agent workflow: run 47363330612 — success.
+- Asset sourcing test workflow: run 47363330446 — success.
+- CI follow-up fixes: corrected the FakeModel test fixture and added OpenCV dependencies to the Topic + Script full-suite workflow after it exposed a pre-existing missing test dependency.
+- CI validates repository unit tests and JSON assets only. It does not constitute real-media audio listening, Blender rendering, camera-ground-truth recovery, model-weight fine-tuning or production publishing validation.
+
+
+## Eight-video deep audit addendum — 2026-12-04
+
+- PR #7 / branch `feature/multivideo-production-intelligence-v1` contains the eight-video production knowledge pack and department prompt/runtime updates.
+- Follow-up evidence files: `knowledge/eight_video_deep_audit_addendum_2026-12-04.md` and `knowledge/eight_video_deep_audit_evidence_2026-12-04.json`.
+- Second pass reviewed representative contact sheets, measured ~10 Hz image-motion proxies, histogram cut candidates, 250 ms audio RMS and mixed-track spectral features.
+- Limits: no literal every-frame human audit, calibrated camera speed, source rig/animation-curve recovery, reliable ASR, source separation or exact soundtrack identification. Rough tempo estimates are not confirmed BPM.
+- PR #7 was verified open/unmerged at head `9ebcfe18827937b9d5769b7eda9812a562d94aa3` before this follow-up; new evidence commits now advance that branch and require fresh CI verification.
+- **Next-department gate remains closed:** Department 3A Asset Sourcing & Intake still needs latest-head green CI, rights-cleared model binaries, SHA256/provenance, representative Blender imports and a smoke render. Do not begin Blender Execution & Automation until those checks pass.
+
+
+### Department 3A CI status correction — 2026-12-04
+
+The latest Department 3A branch head `67020042ffaee10eef93601dc03f8eb902a78850` **does have a successful CI run**: [Asset sourcing tests](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47242377927). PR #6 remains open/unmerged. Remaining gate items are actual rights-cleared asset binaries, SHA256/provenance manifests, representative Blender imports and a smoke render. Blender is not installed in the current execution container, and previous direct asset downloads failed DNS resolution.

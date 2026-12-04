@@ -14,6 +14,19 @@ from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_DIR = ROOT / "agents"
+KNOWLEDGE_DIR = ROOT / "knowledge"
+
+
+def _reference_knowledge() -> str:
+    base = (KNOWLEDGE_DIR / "reference_storytelling_patterns.md").read_text(encoding="utf-8")
+    multi = KNOWLEDGE_DIR / "multi_video_production_intelligence_2026-12-04.md"
+    deep = KNOWLEDGE_DIR / "eight_video_deep_audit_addendum_2026-12-04.md"
+    parts = [base]
+    if multi.is_file():
+        parts.append(multi.read_text(encoding="utf-8"))
+    if deep.is_file():
+        parts.append(deep.read_text(encoding="utf-8"))
+    return "\n\n".join(parts)
 
 AgentCall = Callable[[str, str, dict[str, Any]], str]
 
@@ -91,7 +104,7 @@ def run_topic_script_department(
 
     topic_result = _call(agent_call, "topic_discovery", {
         "brief": brief,
-        "reference_knowledge": (ROOT / "knowledge/reference_storytelling_patterns.md").read_text(encoding="utf-8"),
+        "reference_knowledge": _reference_knowledge(),
     })
     topics = topic_result.get("topics")
     if not isinstance(topics, list) or not topics:
@@ -103,7 +116,7 @@ def run_topic_script_department(
 
     hook = _call(agent_call, "hook_analysis", {
         "brief": brief, "selected_topic": topic,
-        "reference_knowledge": (ROOT / "knowledge/reference_storytelling_patterns.md").read_text(encoding="utf-8"),
+        "reference_knowledge": _reference_knowledge(),
     })
     hook_options = hook.get("hook_options")
     if not isinstance(hook_options, list) or not hook_options:

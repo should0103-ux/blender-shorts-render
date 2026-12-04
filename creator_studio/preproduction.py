@@ -60,9 +60,25 @@ def _reference_payload(reference_video_ids: list[str] | None, pose_analyses: dic
         return {}
     grammar_path = KNOWLEDGE_DIR / "reference_video_visual_grammar.md"
     grammar = grammar_path.read_text(encoding="utf-8") if grammar_path.is_file() else ""
-    audits: dict[str, str] = {}
+    report_path = KNOWLEDGE_DIR / "multi_video_production_intelligence_2026-12-04.md"
+    multi_guide = report_path.read_text(encoding="utf-8") if report_path.is_file() else ""
+    deep_path = KNOWLEDGE_DIR / "eight_video_deep_audit_addendum_2026-12-04.md"
+    if deep_path.is_file():
+        multi_guide += "\n\n" + deep_path.read_text(encoding="utf-8")
+    evidence_path = KNOWLEDGE_DIR / "multi_video_production_evidence_2026-12-04.json"
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8")) if evidence_path.is_file() else {}
+    evidence_index = {item.get("id"): item for item in evidence.get("videos", [])}
+    deep_evidence_path = KNOWLEDGE_DIR / "eight_video_deep_audit_evidence_2026-12-04.json"
+    deep_evidence = json.loads(deep_evidence_path.read_text(encoding="utf-8")) if deep_evidence_path.is_file() else {}
+    deep_index = {item.get("id"): item for item in deep_evidence.get("videos", [])}
+    audits: dict[str, Any] = {}
     unknown: list[str] = []
     for clip_id in reference_video_ids:
+        if clip_id in evidence_index:
+            audits[clip_id] = {"video_analysis": evidence_index[clip_id], "analysis_method": evidence.get("method", {})}
+            if clip_id in deep_index:
+                audits[clip_id]["deep_audit_evidence"] = deep_index[clip_id]
+            continue
         files = REFERENCE_AUDITS.get(clip_id)
         if files is None:
             unknown.append(clip_id)
@@ -83,6 +99,7 @@ def _reference_payload(reference_video_ids: list[str] | None, pose_analyses: dic
     return {
         "reference_video_knowledge": {
             "general_visual_grammar": grammar,
+            "multi_video_production_guide": multi_guide,
             "selected_audits": audits,
             "unavailable_reference_video_ids": unknown,
             "instruction": "Use only selected audits relevant to this story. Separate observed evidence, inference and unknowns. Do not copy distinctive expression.",

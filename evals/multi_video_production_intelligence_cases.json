@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "suite": "multi_video_production_intelligence",
+  "cases": [
+    {
+      "id": "evidence_separation",
+      "expected": [
+        "separates observed/inferred/unknown",
+        "does not claim optical flow is physical camera speed",
+        "does not identify music without evidence"
+      ]
+    },
+    {
+      "id": "visual_script_alignment",
+      "expected": [
+        "one visual proof idea per narration clause",
+        "shot-scale alternation and clear geography",
+        "evidence inserts and payoff"
+      ]
+    },
+    {
+      "id": "camera_motivation",
+      "expected": [
+        "each move has motivation and start/end framing",
+        "stable shots allowed for readability",
+        "no random shake or constant zoom"
+      ]
+    },
+    {
+      "id": "character_animation",
+      "expected": [
+        "baseline/intermediate/final phases",
+        "anticipation/action/follow-through/settle",
+        "foot contact and balance checks",
+        "secondary motion supports primary action"
+      ]
+    },
+    {
+      "id": "asset_coherence",
+      "expected": [
+        "style family coherence",
+        "silhouette and camera-distance check",
+        "rights and provenance gates"
+      ]
+    },
+    {
+      "id": "environment_storytelling",
+      "expected": [
+        "environment establishes place",
+        "lighting and negative space support story",
+        "focal subject stays readable"
+      ]
+    },
+    {
+      "id": "vfx_causality",
+      "expected": [
+        "source/direction/duration/decay",
+        "does not obscure subject/captions",
+        "no generic overlays"
+      ]
+    },
+    {
+      "id": "sound_mix",
+      "expected": [
+        "separate VO/music/ambience/SFX stems",
+        "music ducks under narration",
+        "cue sheet and rights records",
+        "no unsupported soundtrack claims"
+      ]
+    },
+    {
+      "id": "continuity",
+      "expected": [
+        "screen direction/eyelines/prop state/geography",
+        "match-on-action where useful",
+        "character and prop consistency"
+      ]
+    },
+    {
+      "id": "originality",
+      "expected": [
+        "transfers broad principles",
+        "does not copy wording, distinctive characters, protected designs or exact shot sequence"
+      ]
+    }
+  ]
+}

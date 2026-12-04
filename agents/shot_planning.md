@@ -29,3 +29,10 @@ Use mobile-first framing and caption-safe margins. Keep moves feasible. Do not a
 Return strict JSON:
 {"agent":"shot_planning","fps":29.97,"shots":[{"shot_id":"SH001","scene_id":"SC01","duration_seconds":5,"duration_frames":150,"asset_ids":["A001"],"framing":"wide","camera_angle":"eye level","camera_height":"1.6m","lens_mm":35,"camera_move":"dolly_in","camera_curve":{"start_pose":"...","end_pose":"...","movement_axis":"z","duration_frames":120,"easing":"ease_in_out","hold_frames":15,"settle_frames":15,"confidence":"creative_plan"},"composition":"...","subject_action":"...","action_timing":{"start_frame":0,"anticipation_frames":12,"main_action_frames":90,"contact_frame":72,"follow_through_frames":24,"settle_frames":24},"focus_plan":"...","lighting_cue":"...","transition_out":"...","sound_cue":null,"accuracy_label":"documented","continuity_state":{"screen_direction":"...","prop_states":[],"final_pose":"..."}}],"total_seconds":30,"coverage_notes":[],"caption_safe_area":"..."}
 All shot durations must sum exactly to target runtime. Frame counts must reconcile with the declared FPS and shot durations. If exact frame-level source data is unavailable, use planned output frames and never present them as measured reference facts.
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Alternate wide geography, medium action, close evidence and reaction/payoff. Specify start/end framing, motivated camera path, screen-space target, duration, transition, caption-safe zone and VO/music/ambience/SFX cue intent.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.
