@@ -75,3 +75,8 @@ This file is the durable handoff index for completed and in-progress departments
 ## Multi-video production intelligence follow-up — 2026-12-04
 
 PR #7 branch `feature/multivideo-production-intelligence-v1` now includes a second-pass visual/motion/audio audit: `knowledge/eight_video_deep_audit_addendum_2026-12-04.md` and structured evidence `knowledge/eight_video_deep_audit_evidence_2026-12-04.json`. Representative contact sheets were reviewed; motion is an image-plane proxy; audio metrics describe a mixed track only. Exact camera telemetry, animation curves, soundtrack identity, confirmed BPM and source-separated sound remain unverified. New commits require fresh CI. Department 3A remains a hard gate before Blender Execution & Automation: actual rights-cleared assets, hashes/provenance, Blender imports and smoke render are still outstanding.
+
+
+### Department 3A verification correction — 2026-12-04
+
+Latest-head CI for PR #6 passed on `67020042ffaee10eef93601dc03f8eb902a78850`: [Asset sourcing tests](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47242377927). The department is still not complete: real approved asset binaries, SHA256/provenance, Blender import and smoke render remain outstanding.
