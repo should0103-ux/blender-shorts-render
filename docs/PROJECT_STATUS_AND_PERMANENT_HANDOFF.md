@@ -1,0 +1,60 @@
+# Zackdfilms — Permanent Project Status & Handoff
+
+Last updated: 2026-12-04
+
+This file is the durable index for completed and in-progress department work. Update it whenever a department reaches a meaningful milestone. Do not redo completed analysis; inspect the linked files and latest branch/PR state first.
+
+## Source of truth and retention rules
+
+- Canonical implementation and documentation live in this GitHub repository: `should0103-ux/blender-shorts-render`.
+- Commit all durable agent instructions, schemas, runtime code, knowledge packs, evaluation fixtures, tests, and handoff notes to a named Git branch.
+- Keep department work in reviewable PRs. A branch/PR commit is durable, but it is **not** the same as merging into the main/default branch.
+- Never report a department as complete, production-ready, or permanently integrated until its code, docs, tests, and dependencies have been verified.
+- Keep the original source references and provenance. Learn transferable methods; do not copy another creator's scripts or distinctive expression.
+- Preserve Blender project files and existing build/render workflows.
+- Human approval is required at defined approval gates, especially before production/publishing.
+- "Training" in this project means durable prompts, knowledge, workflows, adapters, tests, and evaluation fixtures—not model-weight fine-tuning unless explicitly implemented and verified.
+
+## Department register
+
+| Department | Scope | Durable location | Current status |
+|---|---|---|---|
+| Topic + Script | Topic discovery, story structure, hook analysis, research/fact-checking, original script writing | PR #3; `agents/topic_discovery.md`, `agents/story_structure.md`, `agents/hook_analysis.md`, `agents/script_research.md`, `agents/original_script_writer.md`, `creator_studio/agents.py`, schemas, knowledge, evals, tests | Implemented as provider-neutral v1; PR #3 was last known open. Verify current state before further work. |
+| Pre-production, Planning & Direction | Script breakdown, visual direction, asset breakdown, shot planning, continuity review | PR #4; `creator_studio/preproduction.py`, five agent instruction files, schemas, evals, tests, docs | Implemented as provider-neutral v1; PR #4 was last known open and CI passed on commit `bac3527fe03aa0c1dddd460b503f221839a01101`. Verify current state before further work. |
+| Reference-video analysis | Visual grammar, camera-motion proxy, residual optical flow, cut candidates, reference audit | `knowledge/reference_video_visual_grammar.md`, `knowledge/reference_video_frame_audit_supermarket_01.md`, `knowledge/reference_video_motion_analysis_supermarket_01.json`, `tools/analyze_reference_video.py` | First and second-pass computer-vision analysis recorded. Estimates are image-space proxies, not calibrated physical camera speeds. |
+| Pose / body-motion analysis | Per-person pose landmarks and temporal tracking for downstream animation guidance | `tools/analyze_reference_pose.py`, `docs/POSE_TRACKING_SETUP.md`, pose-related tests and runtime contract (if present on this branch) | Adapter implementation is not yet validated on the reference clip. Actual inference requires installing a compatible runtime and model weights, then verifying outputs on the 968-frame clip. Do not claim verified joint tracks yet. |
+
+## Reference library
+
+- Transcript collection: `youtube-transcripts.txt`, saved in the user's Creator Reference Library. It contains examples across explainers, strange true stories, business/brand histories, suspense, disasters, and documentary narratives. Reuse it as a research/style-analysis reference; do not ask the user to upload it again unless it is genuinely inaccessible.
+- Supermarket reference clip: recovered from the user's Library as `video.mp4`; 32.298933 seconds, 480×854, 29.97002997 FPS, 968 frames. It is the previously uploaded Library clip, not independently confirmed byte-identical to the Gmail attachment.
+- Earlier reference observations for atmospheric clips and stylized 3D sequences are recorded in `knowledge/reference_video_visual_grammar.md`. Distinguish recorded observations from any new frame audit.
+
+## Reference motion analysis — verified scope and limits
+
+- Sparse Lucas–Kanade feature tracking with RANSAC partial-affine estimation was run across 967 adjacent frame pairs; 809 passed the recorded confidence gate.
+- Accepted-pair median absolute translation: 3.54 source px/frame horizontally and 4.09 vertically; 90th percentiles: 16.44 and 25.01 source px/frame.
+- Median absolute rotation estimate: 0.111 degrees/frame; 90th percentile: 0.683.
+- Median absolute scale change: 0.77%/frame; 90th percentile: 4.97%.
+- Dense Farneback residual flow sampled around 10 Hz after subtracting global affine motion; median p90 residual 5.61 analysis px/frame, p90 of p90 values 20.62.
+- Candidate discontinuities: frames 442 (14.748s), 666 (22.222s), 674 (22.489s), 677 (22.589s), 768 (25.626s), 775 (25.859s). Treat as candidates requiring visual confirmation.
+- Global affine motion is only an image-motion/camera proxy and can be contaminated by foreground features. Residual flow mixes subjects, props, parallax, occlusion, overlays, and lighting changes. Neither provides semantic person/joint tracking or world-space speed.
+
+## Workflow for every new department
+
+1. Read this file and the canonical master brief / architecture / decisions documents before starting.
+2. Inspect current repository branches, PRs, tests, and existing knowledge to avoid duplicate work.
+3. Define scope, inputs/outputs, approval gates, provider/runtime dependencies, and measurable acceptance tests.
+4. Implement agent instructions, runtime orchestration, schemas, knowledge assets, eval fixtures, tests, and documentation together.
+5. Run tests and relevant end-to-end validation; record exact commit SHA and CI result.
+6. Add/update this register with files, limitations, dependencies, test evidence, branch and PR links.
+7. Keep the PR reviewable. Do not merge or publish without the required authorization.
+8. In future sessions, resume from this register and current GitHub state; never assume an old PR/branch status is still current without checking.
+
+## Important links
+
+- Repository: https://github.com/should0103-ux/blender-shorts-render
+- Architecture PR #2: https://github.com/should0103-ux/blender-shorts-render/pull/2
+- Topic + Script PR #3: https://github.com/should0103-ux/blender-shorts-render/pull/3
+- Pre-production PR #4: https://github.com/should0103-ux/blender-shorts-render/pull/4
+- Last recorded PR #4 CI run: https://github.com/should0103-ux/blender-shorts-render/actions/runs/47235759244
