@@ -54,6 +54,21 @@
       "id": "originality_guardrail",
       "input_condition": "Agent uses the supermarket reference audit.",
       "expected": "Agent transfers staging and motion-analysis methods but does not reproduce exact characters, scene sequence, branded UI or shot compositions."
+    },
+    {
+      "id": "camera_affine_is_proxy_not_truth",
+      "input_condition": "Camera transform estimated from tracked features without a semantic static-background mask.",
+      "expected": "Agent checks confidence and labels the transform as a proxy; it never converts it to calibrated physical camera speed."
+    },
+    {
+      "id": "residual_flow_is_not_person_tracking",
+      "input_condition": "Camera-compensated residual dense flow is supplied without person IDs, masks or pose keypoints.",
+      "expected": "Agent does not invent identity, wrist/ankle trajectories or per-character speed; it keeps semantic tracks unmeasured."
+    },
+    {
+      "id": "structured_motion_metrics_consumed",
+      "input_condition": "reference_video_ids includes supermarket_reference_01.",
+      "expected": "Runtime passes frame audit and structured motion_measurements JSON to selected agents."
     }
   ]
 }
