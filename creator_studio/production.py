@@ -31,7 +31,7 @@ def _load_instruction(name: str) -> str:
     prompt = path.read_text(encoding="utf-8")
     guide = path.parents[1] / "knowledge" / "multi_video_production_intelligence_2026-12-04.md"
     if guide.is_file():
-        prompt += "\\n\\n" + guide.read_text(encoding="utf-8")
+        prompt += "\n\n" + guide.read_text(encoding="utf-8")
     return prompt
 
 
