@@ -15,6 +15,7 @@ class FakeModel:
     def __init__(self, values): self.values, self.calls, self.payloads = values, [], []
     def __call__(self, name, instructions, payload):
         self.calls.append(name)
+        self.payloads.append(payload)
         return json.dumps(self.values[name])
 
 class Tests(unittest.TestCase):
