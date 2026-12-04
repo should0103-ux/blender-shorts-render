@@ -35,3 +35,10 @@ Create a coherent visual bible for approved scenes and Blender-first production.
 
 Return strict JSON:
 {"agent":"visual_direction","creative_intent":"...","style_summary":"...","palette":[{"name":"...","role":"...","hex":"#101820"}],"materials":[{"name":"...","properties":"..."}],"lighting_rules":["..."],"environment_rules":["..."],"character_rules":["..."],"camera_rules":["..."],"composition_rules":["..."],"motion_language":{"camera_curve_rules":["..."],"character_motion_rules":["..."],"prop_motion_rules":["..."],"environment_motion_rules":["..."],"pacing_rules":["..."]},"reference_evidence":[{"clip_id":"...","lesson":"...","confidence":"observed|inferred|unknown"}],"text_graphics_rules":["..."],"historical_accuracy_rules":["..."],"continuity_invariants":["..."],"avoid":["..."],"visual_metaphors":[{"metaphor":"...","must_not_be_mistaken_for_fact":true}]}
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Use coherent visual families and story-motivated palettes: clean bright demonstration, cool institutional mystery, warm intimate practicals, or higher contrast for action/revelation. Define camera intent and visual hierarchy; avoid random camera shake.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.
