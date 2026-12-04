@@ -54,7 +54,7 @@ def _call(agent_call: AgentCall, name: str, payload: dict[str, Any]) -> dict[str
         raise FileNotFoundError(f"Missing prompt: {prompt}")
     return _parse(agent_call(name, prompt.read_text(encoding="utf-8"), payload), name)
 
-def _reference_payload(reference_video_ids: list[str] | None) -> dict[str, Any]:
+def _reference_payload(reference_video_ids: list[str] | None, pose_analyses: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     """Load only explicitly selected reference knowledge; never silently bias unrelated projects."""
     if not reference_video_ids:
         return {}
@@ -76,6 +76,10 @@ def _reference_payload(reference_video_ids: list[str] | None) -> dict[str, Any]:
             }
         else:
             unknown.append(clip_id)
+    pose_analyses = pose_analyses or {}
+    for clip_id in reference_video_ids:
+        if clip_id in pose_analyses:
+            audits.setdefault(clip_id, {})["per_frame_pose_analysis"] = pose_analyses[clip_id]
     return {
         "reference_video_knowledge": {
             "general_visual_grammar": grammar,
@@ -91,7 +95,7 @@ def _unique_ids(items: list[dict[str, Any]], key: str, label: str) -> set[str]:
         raise PreproductionOutputError(f"{label} IDs must be present and unique")
     return set(values)
 
-def run_preproduction_department(approved_script: dict[str, Any], agent_call: AgentCall, *, production_constraints: dict[str, Any] | None = None, reference_video_ids: list[str] | None = None) -> PreproductionRun:
+def run_preproduction_department(approved_script: dict[str, Any], agent_call: AgentCall, *, production_constraints: dict[str, Any] | None = None, reference_video_ids: list[str] | None = None, reference_pose_analyses: dict[str, dict[str, Any]] | None = None) -> PreproductionRun:
     """Run five specialists; approved script is mandatory; reference audits are opt-in by clip ID."""
     if approved_script.get("approval_status") != "approved":
         raise ValueError("Pre-production requires approval_status='approved'")
@@ -100,7 +104,7 @@ def run_preproduction_department(approved_script: dict[str, Any], agent_call: Ag
     if target <= 0 or not isinstance(narration, str) or not narration.strip():
         raise ValueError("Approved script requires narration and positive target duration")
     base = {"approved_script": approved_script, "production_constraints": production_constraints or {},
-            **_reference_payload(reference_video_ids)}
+            **_reference_payload(reference_video_ids, reference_pose_analyses)}
     breakdown = _call(agent_call, "script_breakdown", base)
     scenes = breakdown["scenes"]
     if not isinstance(scenes, list) or not scenes:
