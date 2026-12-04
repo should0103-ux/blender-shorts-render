@@ -6,6 +6,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
+from .catalog_adapters import search_polyhaven_models, search_github_model_repositories
+
 AGENTS = ("asset_scout", "asset_license_reviewer", "model_technical_inspector", "visual_asset_matcher", "asset_intake_curator")
 ALLOWED_FORMATS = {".blend", ".glb", ".gltf", ".fbx", ".obj", ".usd", ".usdz"}
 BLOCKED_LICENSE_MARKERS = ("CC-BY-NC", "BY-NC", "NONCOMMERCIAL", "CC-BY-ND", "BY-ND")
@@ -64,6 +66,38 @@ def build_asset_manifest(candidate: Mapping[str, Any], source_file: str | Path, 
             "source_filename": path.name, "format": suffix[1:], "file_size_bytes": path.stat().st_size,
             "sha256": digest, "status": "source_file_verified_pending_blender_import", "blender_import_tested": False}
 
+def default_catalogue_provider(approved_blueprint: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Search public Poly Haven and GitHub catalogues for each approved inventory item."""
+    inventory = approved_blueprint.get("asset_inventory", [])
+    candidates: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    queries = []
+    for item in inventory:
+        if isinstance(item, dict):
+            query = item.get("name") or item.get("asset_name") or item.get("description") or item.get("asset_type")
+        else:
+            query = str(item)
+        if isinstance(query, str) and query.strip() and query.strip() not in queries:
+            queries.append(query.strip())
+    for query in queries[:8]:
+        for source, searcher in (("Poly Haven", search_polyhaven_models),
+                                 ("GitHub", search_github_model_repositories)):
+            try:
+                candidates.extend(searcher(query, limit=10))
+            except Exception as exc:
+                warnings.append(f"{source} search failed for {query!r}: {exc}")
+    if warnings:
+        for candidate in candidates:
+            candidate["catalogue_warnings"] = warnings
+    if not candidates and warnings:
+        raise RuntimeError("All configured catalogue searches failed: " + "; ".join(warnings))
+    # Stable de-duplication across repeated inventory terms.
+    unique = {}
+    for candidate in candidates:
+        unique.setdefault(candidate.get("candidate_id"), candidate)
+    return list(unique.values())
+
+
 def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
     agent_call: Callable[[str, str, dict[str, Any]], str],
     candidate_provider: Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]] | None = None,
@@ -72,7 +106,7 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
         return AssetSourcingResult(status="blocked", errors=["Approved production blueprint is required"])
     if not approved_blueprint.get("asset_inventory"):
         return AssetSourcingResult(status="blocked", errors=["Blueprint asset_inventory is required"])
-    discovered = [dict(x) for x in (candidate_provider(approved_blueprint) if candidate_provider else [])]
+    provider = candidate_provider or default_catalogue_provider\n    discovered = [dict(x) for x in provider(approved_blueprint)]
     shared = {"approved_blueprint": dict(approved_blueprint), "candidate_records": discovered,
       "commercial_or_monetized_video": commercial_use, "no_download_or_paid_generation": True,
       "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
@@ -105,7 +139,7 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
     selected = [x for x in ranked if x["eligible"]][:limit]
     status = "ready_for_human_approval" if selected else ("needs_rights_or_source_review" if ranked else "no_candidates_found")
     handoff = {"department":"production_asset_sourcing_v1","status":status,"selected_candidates":selected,
-      "unresolved_candidates":[x for x in ranked if not x["eligible"]], "requires_human_selection_before_download":True,
+      "unresolved_candidates":[x for x in ranked if not x["eligible"]], "requires_human_selection_before_download":True, "catalogue_search_performed":True,
       "requires_import_smoke_test_before_ingestion":True, "paid_generation_performed":False,
       "existing_blend_files_mutated":False}
     return AssetSourcingResult(status=status, candidates=ranked, selected=selected, handoff=handoff)
