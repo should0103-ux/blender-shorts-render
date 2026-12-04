@@ -151,7 +151,7 @@ Source policy:
 - Meshy generation is a proposed fallback only; no credits are spent without explicit approval.
 
 Execution boundary:
-- Current implementation is a provider-neutral discovery/review/ranking layer. No live search/download adapters are wired, no model files have been downloaded/imported, and no Meshy generation has been submitted.
+- Current implementation now calls read-only Poly Haven, Sketchfab and GitHub repository-search adapters by default. Existing Meshy tasks can be injected through the connected Meshy list-tasks adapter. Pixabay remains manual item-page discovery because no supported 3D catalogue API was verified. No asset files have been downloaded/imported, no Meshy generation has been submitted, and no Blender import test has run.
 - Eligible candidates still require human selection, verified download, provenance manifest and Blender import smoke test.
 - Existing .blend files remain untouched.
-- Asset Sourcing PR #6: no push or pull_request workflow run was returned for head commit 374bee4fdce2c67c78941ff1f9d2d657f0cebd61 at registry update time; CI is unverified. Committed tests do not equal passing CI.
+- Asset Sourcing PR #6: workflow YAML and test coverage were expanded, but GitHub returned no push or pull_request run for the latest feature commits during this session. CI remains unverified; local test execution could not run because the container could not resolve github.com. Committed tests do not equal passing CI.
