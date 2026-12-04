@@ -1,7 +1,7 @@
 # Live Catalogue Adapters
 
 ## Meshy public Community Library
-Meshy's public catalogue is the primary reusable-model source for this department. Its official page currently advertises 600,000+ free community models. Browsing is public; downloads require a Meshy account and are subject to plan-specific monthly limits. The current catalogue terms describe community-published models as CC0, but that only covers rights the publisher holds and does not clear third-party characters, brands or other material. Every selected item still needs exact-page and rights review.
+Meshy's public catalogue is the primary reusable-model source for this department. Earlier notes incorrectly treated the six records returned by the connected `list_tasks` tool as community-library inventory; they are personal account task records only, not a count of the public catalogue. Its official page currently advertises 600,000+ free community models. Browsing is public; downloads require a Meshy account and are subject to plan-specific monthly limits. The current catalogue terms describe community-published models as CC0, but that only covers rights the publisher holds and does not clear third-party characters, brands or other material. Every selected item still needs exact-page and rights review.
 
 - Public catalogue: https://www.meshy.ai/free-3d-models
 - Runtime bridge: `meshy_community_provider(query)` is an injected browser/search connector. `normalize_meshy_community_results()` validates Meshy-hosted item URLs, filters unsuitable categories, and creates review-only candidates.
