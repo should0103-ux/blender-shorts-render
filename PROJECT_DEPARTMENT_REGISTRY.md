@@ -193,3 +193,8 @@ The multi-video intelligence branch now includes a deeper follow-up audit and st
 - `knowledge/eight_video_deep_audit_evidence_2026-12-04.json`
 
 This adds sampled visual progression by clip, motion-proxy statistics, histogram cut candidates, mixed-audio RMS/spectral measurements and role-specific department actions. It does not claim literal every-frame inspection, calibrated camera speed, source rig/curve recovery, exact music/BPM/SFX identification or model-weight fine-tuning. Re-run CI on the new branch head before calling this follow-up verified. Next department remains gated by completion of Department 3A asset binaries/provenance and Blender import smoke tests.
+
+
+### Department 3A CI update — 2026-12-04
+
+PR #6 latest head `67020042ffaee10eef93601dc03f8eb902a78850` passed CI ([run 47242377927](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47242377927)). Do not mark the department complete yet: rights-cleared model binaries, file hashes/provenance, Blender import tests and smoke render are still missing.
