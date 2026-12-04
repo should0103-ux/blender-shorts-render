@@ -1,0 +1,51 @@
+import json
+import unittest
+from creator_studio.preproduction import PreproductionOutputError, preproduction_output, run_preproduction_department
+
+def outputs():
+    return {
+      "script_breakdown":{"agent":"script_breakdown","scenes":[{"scene_id":"SC01","beat_id":"B01","duration_seconds":10},{"scene_id":"SC02","beat_id":"B02","duration_seconds":20}],"total_seconds":30,"unresolved_questions":[]},
+      "visual_direction":{"agent":"visual_direction","style_summary":"Documentary realism","palette":[{"hex":"#101820"}],"continuity_invariants":["same telescope"],"avoid":[]},
+      "asset_breakdown":{"agent":"asset_breakdown","assets":[{"asset_id":"A001","name":"Telescope","category":"prop","scene_ids":["SC01","SC02"]}],"missing_requirements":[],"reuse_plan":[]},
+      "shot_planning":{"agent":"shot_planning","shots":[{"shot_id":"SH01","scene_id":"SC01","duration_seconds":10,"asset_ids":["A001"]},{"shot_id":"SH02","scene_id":"SC02","duration_seconds":20,"asset_ids":["A001"]}],"total_seconds":30,"coverage_notes":[]},
+      "continuity_review":{"agent":"continuity_review","readiness":"ready_for_human_approval","continuity_issues":[],"coverage":{"all_beats_covered":True,"all_scenes_shot":True,"all_assets_resolved":True,"timing_exact":True},"production_order":[{"step":1,"task":"Build telescope"}],"human_approval_required":True}
+    }
+
+class FakeModel:
+    def __init__(self, values): self.values, self.calls = values, []
+    def __call__(self, name, instructions, payload):
+        self.calls.append(name)
+        return json.dumps(self.values[name])
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        self.brief={"approval_status":"approved","target_duration_seconds":30,"narration":"Approved narration.","beat_map":[{"beat_id":"B01"},{"beat_id":"B02"}]}
+    def test_order_and_ready_handoff(self):
+        model=FakeModel(outputs()); result=run_preproduction_department(self.brief,model)
+        self.assertEqual(model.calls,["script_breakdown","visual_direction","asset_breakdown","shot_planning","continuity_review"])
+        self.assertEqual(result.status,"ready_for_human_approval")
+        self.assertTrue(preproduction_output(result)["human_approval_required"])
+    def test_unapproved_script_rejected_before_calls(self):
+        model=FakeModel(outputs()); brief=dict(self.brief,approval_status="draft")
+        with self.assertRaises(ValueError): run_preproduction_department(brief,model)
+        self.assertEqual(model.calls,[])
+    def test_scene_timing_mismatch(self):
+        data=outputs(); data["script_breakdown"]["scenes"][0]["duration_seconds"]=9
+        with self.assertRaises(PreproductionOutputError): run_preproduction_department(self.brief,FakeModel(data))
+    def test_missing_beat(self):
+        data=outputs(); data["script_breakdown"]["scenes"][1]["beat_id"]="B99"
+        with self.assertRaises(PreproductionOutputError): run_preproduction_department(self.brief,FakeModel(data))
+    def test_unknown_asset_reference(self):
+        data=outputs(); data["shot_planning"]["shots"][0]["asset_ids"]=["A999"]
+        with self.assertRaises(PreproductionOutputError): run_preproduction_department(self.brief,FakeModel(data))
+    def test_shot_timing_mismatch(self):
+        data=outputs(); data["shot_planning"]["shots"][1]["duration_seconds"]=19
+        with self.assertRaises(PreproductionOutputError): run_preproduction_department(self.brief,FakeModel(data))
+    def test_blocker_blocks(self):
+        data=outputs(); data["continuity_review"]["continuity_issues"]=[{"severity":"blocker","issue":"Missing set"}]
+        self.assertEqual(run_preproduction_department(self.brief,FakeModel(data)).status,"blocked")
+    def test_failed_coverage_needs_revision(self):
+        data=outputs(); data["continuity_review"]["coverage"]["timing_exact"]=False
+        self.assertEqual(run_preproduction_department(self.brief,FakeModel(data)).status,"needs_revision")
+
+if __name__ == "__main__": unittest.main()
