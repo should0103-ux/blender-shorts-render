@@ -2,7 +2,7 @@ name: Pre-production Department Tests
 on:
   push:
     branches: ["feature/preproduction-planning-direction-v1"]
-    paths: ["creator_studio/**","agents/**","tests/**","schemas/**","evals/**",".github/workflows/preproduction-tests.yml"]
+    paths: ["creator_studio/**","agents/**","tests/**","schemas/**","evals/**","knowledge/**",".github/workflows/preproduction-tests.yml"]
   pull_request:
     paths: ["creator_studio/**","agents/**","tests/**","schemas/**","evals/**",".github/workflows/preproduction-tests.yml"]
 jobs:
