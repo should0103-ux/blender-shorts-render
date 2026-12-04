@@ -1,5 +1,5 @@
 import unittest
-from creator_studio.catalog_adapters import search_polyhaven_models, search_github_model_repositories, search_sketchfab_models
+from creator_studio.catalog_adapters import search_polyhaven_models, search_github_model_repositories, search_sketchfab_models, normalize_meshy_tasks
 
 class CatalogAdapterTests(unittest.TestCase):
     def test_polyhaven_filters_models_and_keeps_download_manual(self):
@@ -29,3 +29,14 @@ class CatalogAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError): search_github_model_repositories("",lambda *_:{})
         with self.assertRaises(ValueError): search_sketchfab_models(" ",lambda *_:{})
 if __name__=="__main__": unittest.main()
+
+    def test_meshy_existing_tasks_are_candidates_not_approved(self):
+        rows=normalize_meshy_tasks([
+            {"status":"SUCCEEDED","task_type":"model","task_id":"task-1","prompt":"Oak tree","formats":["glb"],"textured":True},
+            {"status":"IN_PROGRESS","task_type":"model","task_id":"task-2"}
+        ])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["source_type"],"Meshy")
+        self.assertIsNone(rows[0]["download_url"])
+        self.assertFalse(rows[0]["license_verified"])
+        self.assertEqual(rows[0]["rights_decision"],"needs_human_review")
