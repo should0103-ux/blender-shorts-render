@@ -106,7 +106,8 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
         return AssetSourcingResult(status="blocked", errors=["Approved production blueprint is required"])
     if not approved_blueprint.get("asset_inventory"):
         return AssetSourcingResult(status="blocked", errors=["Blueprint asset_inventory is required"])
-    provider = candidate_provider or default_catalogue_provider\n    discovered = [dict(x) for x in provider(approved_blueprint)]
+    provider = candidate_provider or default_catalogue_provider
+    discovered = [dict(x) for x in provider(approved_blueprint)]
     shared = {"approved_blueprint": dict(approved_blueprint), "candidate_records": discovered,
       "commercial_or_monetized_video": commercial_use, "no_download_or_paid_generation": True,
       "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
