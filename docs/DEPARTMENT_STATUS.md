@@ -45,3 +45,8 @@ This file is the durable handoff index for completed and in-progress departments
 4. Add each new department's agent contracts, runtime, schema, evaluation fixtures, tests, documentation, and CI before calling it ready.
 5. Record dependencies and real-run evidence separately from unit-test success.
 6. Keep human approval gates and existing Blender production workflows intact.
+
+
+## 3A import-validation automation update — 2026-12-04
+
+The asset sourcing branch now includes a live-manifest downloader with fail-closed CC0 checks, allowlisted GLB downloads and SHA-256 provenance, plus a Blender background importer that verifies mesh/rig/action data and renders smoke PNGs. The Asset sourcing tests workflow now runs this validation and uploads a 30-day evidence artifact. These are committed automation deliverables, not proof of a passing import. This runtime has no Blender executable and outbound DNS is unavailable; wait for a green GitHub Actions `blender-import-validation` job and inspect its artifact before closing the gate. No existing `.blend` file is modified.
