@@ -184,3 +184,12 @@ Execution boundary:
 - Asset sourcing test workflow: run 47363330446 — success.
 - CI follow-up fixes: corrected the FakeModel test fixture and added OpenCV dependencies to the Topic + Script full-suite workflow after it exposed a pre-existing missing test dependency.
 - CI validates repository unit tests and JSON assets only. It does not constitute real-media audio listening, Blender rendering, camera-ground-truth recovery, model-weight fine-tuning or production publishing validation.
+
+
+## Eight-video second-pass audit update — 2026-12-04
+
+The multi-video intelligence branch now includes a deeper follow-up audit and structured measurement file:
+- `knowledge/eight_video_deep_audit_addendum_2026-12-04.md`
+- `knowledge/eight_video_deep_audit_evidence_2026-12-04.json`
+
+This adds sampled visual progression by clip, motion-proxy statistics, histogram cut candidates, mixed-audio RMS/spectral measurements and role-specific department actions. It does not claim literal every-frame inspection, calibrated camera speed, source rig/curve recovery, exact music/BPM/SFX identification or model-weight fine-tuning. Re-run CI on the new branch head before calling this follow-up verified. Next department remains gated by completion of Department 3A asset binaries/provenance and Blender import smoke tests.
