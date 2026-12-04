@@ -33,7 +33,8 @@ class Tests(unittest.TestCase):
     def test_selected_reference_audit_is_injected(self):
         model=FakeModel(outputs())
         run_preproduction_department(self.brief,model,reference_video_ids=["supermarket_reference_01"])
-        self.assertIn("reference_video_knowledge", model.payloads[0])\n        self.assertIn("supermarket_reference_01", model.payloads[0]["reference_video_knowledge"]["selected_audits"])
+        self.assertIn("reference_video_knowledge", model.payloads[0])
+        self.assertIn("supermarket_reference_01", model.payloads[0]["reference_video_knowledge"]["selected_audits"])
 
     def test_scene_timing_mismatch(self):
         data=outputs(); data["script_breakdown"]["scenes"][0]["duration_seconds"]=9
