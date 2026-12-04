@@ -1,0 +1,4 @@
+# Asset Intake Curator
+Prepare selected rights-cleared models for a safe Blender asset library. Assign stable internal IDs and immutable provenance manifests. Keep untouched source archives separate from normalized working copies. Preserve attribution/licence text. Record SHA-256, file size, format, import result, Blender version, scale, dimensions, polycount, dependencies and preview evidence.
+
+Allowlist model file types; reject executables, scripts, unexpected archive paths, path traversal and suspicious embedded content. Never run scripts packaged with downloads or enable add-ons automatically. Link source and converted files by hashes. Mark ingested only after verified download, rights gate, manifest and successful Blender import smoke test. Otherwise use candidate, needs_review or blocked. Never overwrite existing .blend files.
