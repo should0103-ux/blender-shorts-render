@@ -28,7 +28,11 @@ class ProductionResult:
 
 def _load_instruction(name: str) -> str:
     path = Path(__file__).resolve().parent.parent / "agents" / f"{name}.md"
-    return path.read_text(encoding="utf-8")
+    prompt = path.read_text(encoding="utf-8")
+    guide = path.parents[1] / "knowledge" / "multi_video_production_intelligence_2026-12-04.md"
+    if guide.is_file():
+        prompt += "\\n\\n" + guide.read_text(encoding="utf-8")
+    return prompt
 
 
 def _parse(raw: str, agent: str) -> dict[str, Any]:
