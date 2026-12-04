@@ -70,3 +70,11 @@ run_preproduction_department(
 ```
 
 The runtime loads the general visual grammar plus the selected frame audit and includes them in the agent payload. This keeps unrelated projects from being silently biased by a reference clip. Unknown clip IDs are surfaced in `unavailable_reference_video_ids`; agents must not invent missing audit data.
+
+### Second-pass motion analysis and remaining boundaries
+
+The supermarket clip now has camera-compensated image-motion estimates stored in `knowledge/reference_video_motion_analysis_supermarket_01.json`. The reproducible analyzer is `tools/analyze_reference_video.py`. It uses tracked image features and RANSAC affine fitting for every adjacent frame pair, then estimates residual dense flow at approximately 10 Hz. The runtime injects both the frame audit and structured motion metrics into the selected agents.
+
+The affine transform is a camera-motion proxy, not guaranteed ground truth; no semantic static-background mask is bundled. Residual flow is not an individual character/limb track. A verified person detector/segmentation/pose model and weights are not yet part of this repository, so exact body-part speeds remain explicitly unmeasured. Do not fabricate those values. A future tracker adapter must provide persistent person IDs, masks/bounding boxes, keypoints, confidence and frame timestamps; the agent prompts already accept that evidence and otherwise require nulls/qualitative phases.
+
+The latest automated tests cover structured reference-motion injection. This is the strongest reproducible image-motion analysis available with the current OpenCV-only dependencies; it does not claim physically calibrated camera speed or full semantic mocap.
