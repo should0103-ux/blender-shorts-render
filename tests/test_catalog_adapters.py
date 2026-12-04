@@ -1,7 +1,7 @@
 import unittest
 from creator_studio.catalog_adapters import (
     search_polyhaven_models, search_github_model_repositories,
-    search_sketchfab_models, normalize_meshy_tasks
+    search_sketchfab_models, normalize_meshy_tasks, normalize_meshy_community_results
 )
 
 class CatalogAdapterTests(unittest.TestCase):
@@ -42,6 +42,18 @@ class CatalogAdapterTests(unittest.TestCase):
         self.assertEqual(rows[0]["source_type"],"Meshy")
         self.assertIsNone(rows[0]["download_url"])
         self.assertFalse(rows[0]["license_verified"])
+        self.assertEqual(rows[0]["rights_decision"],"needs_human_review")
+
+    def test_meshy_community_library_results_are_candidates_not_downloads(self):
+        rows=normalize_meshy_community_results([
+            {"title":"Oak Tree","id":"oak-1","url":"https://www.meshy.ai/3d-models/oak-1","author":"creator","format":"glb"},
+            {"title":"Bad host","id":"bad","url":"https://example.com/3d-models/bad"}
+        ])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["source_type"],"Meshy Community Library")
+        self.assertEqual(rows[0]["license_id"],"CC0")
+        self.assertFalse(rows[0]["license_verified"])
+        self.assertIsNone(rows[0]["download_url"])
         self.assertEqual(rows[0]["rights_decision"],"needs_human_review")
 
     def test_empty_queries_rejected(self):
