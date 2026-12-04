@@ -82,3 +82,13 @@ This file is the durable index for completed and in-progress department work. Up
 - Evidence limits: optical-flow is an image-motion proxy, not physical camera speed; sampled frames are not every-frame pose/rig analysis; audio RMS/spectral metrics do not identify music, BPM, voice or SFX. No source project, audio stems or model-weight fine-tuning were available.
 - Verification: code and docs committed to branch; automated CI and local tests have not yet been confirmed. Do not call this production-ready or claim model weights were fine-tuned.
 - Next gate: open PR and require green tests on latest head; then run a listening-based audio pass and, where needed, denser per-shot/frame analysis before treating camera/audio detail as validated.
+
+
+### Verification update — 2026-12-04
+
+- PR #7: https://github.com/should0103-ux/blender-shorts-render/pull/7 (open, unmerged; base feature/production-asset-sourcing-v1).
+- Latest verified head: d8d736be14ab78f62c830b3fd264f040663d1b37.
+- Pre-production / full unit-test workflow: run 47363022353 — success.
+- Asset sourcing test workflow: run 47363022393 — success.
+- The first PR run exposed a FakeModel fixture storage bug in the new Topic + Script knowledge-injection test; the fixture was corrected and both workflows passed on the subsequent head.
+- CI validates repository unit tests and JSON assets only. It does not constitute real-media audio listening, Blender rendering, camera-ground-truth recovery, model-weight fine-tuning or production publishing validation.
