@@ -23,7 +23,12 @@ class AssetSourcingResult:
     handoff: dict[str, Any] = field(default_factory=dict)
 
 def _load_instruction(name: str) -> str:
-    return (Path(__file__).resolve().parent.parent / "agents" / (name + ".md")).read_text(encoding="utf-8")
+    root = Path(__file__).resolve().parent.parent
+    prompt = (root / "agents" / (name + ".md")).read_text(encoding="utf-8")
+    guide = root / "knowledge" / "multi_video_production_intelligence_2026-12-04.md"
+    if guide.is_file():
+        prompt += "\\n\\n" + guide.read_text(encoding="utf-8")
+    return prompt
 
 def _parse(raw: str, agent: str) -> dict[str, Any]:
     try: value = json.loads(raw)
