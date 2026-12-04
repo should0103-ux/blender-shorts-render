@@ -84,7 +84,7 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
         except Exception as exc: return AssetSourcingResult(status="needs_revision", errors=[str(exc)])
         if outputs[name].get("blockers"):
             return AssetSourcingResult(status="blocked", candidates=discovered, errors=[name + " reported blockers"])
-    reviews = outputs.get("asset_license_reviewer", {}).get("reviews", [])
+    if not discovered:\n        discovered = [dict(x) for x in outputs.get("asset_scout", {}).get("candidates", []) if isinstance(x, dict)]\n    reviews = outputs.get("asset_license_reviewer", {}).get("reviews", [])
     review_by_id = {x.get("candidate_id"): x for x in reviews if isinstance(x, dict)}
     ranked = []
     for raw in discovered:
