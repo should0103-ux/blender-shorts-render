@@ -1,7 +1,7 @@
 import unittest
 from creator_studio.catalog_adapters import (
     search_polyhaven_models, search_github_model_repositories,
-    search_sketchfab_models, normalize_meshy_tasks, normalize_meshy_community_results
+    search_sketchfab_models, search_gobkit_models, normalize_meshy_tasks, normalize_meshy_community_results
 )
 
 class CatalogAdapterTests(unittest.TestCase):
@@ -55,6 +55,32 @@ class CatalogAdapterTests(unittest.TestCase):
         self.assertFalse(rows[0]["license_verified"])
         self.assertIsNone(rows[0]["download_url"])
         self.assertEqual(rows[0]["rights_decision"],"needs_human_review")
+
+    def test_gobkit_public_manifest_returns_only_cc0_glb_candidates(self):
+        def fake(url, headers):
+            self.assertEqual(url, "https://gobkit.com/api/free")
+            return {"packs":[
+                {"id":"nature","name":"Nature Kit","kind":"environment","license":"CC0 1.0","models":[
+                    {"id":"tree","name":"Oak Tree","format":"glb","url":"https://gobkit.com/freebies/environment/OakTree.glb","license":"CC0 1.0","rigged":False}
+                ]},
+                {"id":"unknown","name":"Unknown","kind":"other","license":"CC0 1.0","models":[
+                    {"id":"x","name":"Unknown Prop","format":"glb","url":"https://gobkit.com/freebies/x.glb"}
+                ]}
+            ]}
+        rows=search_gobkit_models("tree",fake)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["source_type"],"Gobkit CC0 Library")
+        self.assertEqual(rows[0]["license_id"],"CC0-1.0")
+        self.assertTrue(rows[0]["license_verified"])
+        self.assertEqual(rows[0]["format"],"glb")
+        self.assertEqual(rows[0]["rights_decision"],"needs_human_review")
+
+    def test_gobkit_rejects_non_gobkit_urls(self):
+        def fake(url, headers):
+            return {"packs":[{"id":"nature","kind":"environment","license":"CC0","models":[
+                {"id":"bad","name":"Tree","format":"glb","url":"https://example.com/tree.glb","license":"CC0"}
+            ]}]}
+        self.assertEqual(search_gobkit_models("tree",fake), [])
 
     def test_empty_queries_rejected(self):
         with self.assertRaises(ValueError): search_github_model_repositories("",lambda *_:{})
