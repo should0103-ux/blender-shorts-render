@@ -122,13 +122,22 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
             return AssetSourcingResult(status="blocked", candidates=discovered, errors=[name + " reported blockers"])
     if not discovered:
         discovered = [dict(x) for x in outputs.get("asset_scout", {}).get("candidates", []) if isinstance(x, dict)]
-    reviews = outputs.get("asset_license_reviewer", {}).get("reviews", [])
-    review_by_id = {x.get("candidate_id"): x for x in reviews if isinstance(x, dict)}
+    def rows_by_candidate(agent: str, key: str) -> dict[str, dict[str, Any]]:
+        rows = outputs.get(agent, {}).get(key, [])
+        return {row["candidate_id"]: row for row in rows
+                if isinstance(row, dict) and isinstance(row.get("candidate_id"), str)}
+    evidence_sets = (
+        rows_by_candidate("asset_license_reviewer", "reviews"),
+        rows_by_candidate("model_technical_inspector", "inspections"),
+        rows_by_candidate("visual_asset_matcher", "matches"),
+        rows_by_candidate("asset_intake_curator", "intake_plan"),
+    )
     ranked = []
     for raw in discovered:
         item = dict(raw)
-        review = review_by_id.get(item.get("candidate_id"), {})
-        item.update({k:v for k,v in review.items() if k != "candidate_id"})
+        for evidence in evidence_sets:
+            row = evidence.get(item.get("candidate_id"), {})
+            item.update({k: v for k, v in row.items() if k != "candidate_id"})
         item["score"] = score_candidate(item)
         item["gate_issues"] = assess_candidate(item, commercial_use)
         item["eligible"] = not item["gate_issues"]
