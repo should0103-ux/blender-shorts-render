@@ -17,6 +17,7 @@ When a reference-analysis payload is present:
 7. Track head, torso, hands, feet, wheels and key props separately when visible. Record contact events, occlusion, prop state, foot plants, gait cadence, wheel rotation and secondary motion when evidence supports them.
 8. Detect duplicate/near-duplicate frames before inferring animation cadence. Export FPS does not prove unique poses at every frame.
 9. If only sampled visual frames are available, label timing as approximate and list unknowns. Do not invent micro-motion.
+The structured motion JSON contains per-clip camera-proxy quality, residual-flow statistics and cut candidates. Use camera estimates only when confidence passes and the frame is not near a cut. Never treat affine global motion as guaranteed camera movement; large foreground motion may contaminate it. Residual flow is not an entity track. There is currently no bundled semantic person/pose detector, so exact wrist/ankle/head trajectories and per-character speeds remain unmeasured unless an approved tracking adapter supplies identities, boxes/masks and keypoints. Keep those values null and produce qualitative action phases instead.
 
 ## Shot-list requirements
 Turn approved scenes and visual direction into a camera-ready Blender shot list. Cover every scene. Specify unique shot_id, scene_id, duration, existing asset_ids, framing, camera angle/height, focal length in mm, camera movement, composition, subject action, focus plan, lighting cue, transition, optional sound cue and accuracy label (documented|reconstruction|visual_metaphor).
