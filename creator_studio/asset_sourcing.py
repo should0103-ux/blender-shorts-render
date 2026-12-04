@@ -101,13 +101,16 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any]) -> list[di
 def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
     agent_call: Callable[[str, str, dict[str, Any]], str],
     candidate_provider: Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]] | None = None,
-    commercial_use: bool = True,\n    meshy_task_provider: Callable[[], Sequence[Mapping[str, Any]]] | None = None) -> AssetSourcingResult:
+    commercial_use: bool = True,
+    meshy_task_provider: Callable[[], Sequence[Mapping[str, Any]]] | None = None) -> AssetSourcingResult:
     if approved_blueprint.get("approval_status") != "approved":
         return AssetSourcingResult(status="blocked", errors=["Approved production blueprint is required"])
     if not approved_blueprint.get("asset_inventory"):
         return AssetSourcingResult(status="blocked", errors=["Blueprint asset_inventory is required"])
     provider = candidate_provider or default_catalogue_provider
-    discovered = [dict(x) for x in provider(approved_blueprint)]\n    if meshy_task_provider is not None:\n        discovered.extend(normalize_meshy_tasks([dict(x) for x in meshy_task_provider()]))
+    discovered = [dict(x) for x in provider(approved_blueprint)]
+    if meshy_task_provider is not None:
+        discovered.extend(normalize_meshy_tasks([dict(x) for x in meshy_task_provider()]))
     shared = {"approved_blueprint": dict(approved_blueprint), "candidate_records": discovered,
       "commercial_or_monetized_video": commercial_use, "no_download_or_paid_generation": True,
       "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
