@@ -34,11 +34,12 @@ def assess_candidate(candidate: Mapping[str, Any], commercial_use: bool = True) 
         if not candidate.get(key): issues.append("missing " + key)
     if candidate.get("license_verified") is not True: issues.append("licence evidence is not verified")
     license_id = str(candidate.get("license_id") or "").upper().replace("_", "-")
-    if commercial_use and any(marker in license_id for marker in BLOCKED_LICENSE_MARKERS):
+    normalized_license = license_id.replace(" ", "").replace("/", "-")
+    if commercial_use and any(marker in normalized_license for marker in BLOCKED_LICENSE_MARKERS):
         issues.append("licence is incompatible with monetized/commercial production")
     if not candidate.get("download_url"): issues.append("download URL is not verified")
-    fmt = str(candidate.get("format") or "").lower()
-    if fmt and not any(fmt.endswith(ext) for ext in ALLOWED_FORMATS): issues.append("unsupported model format: " + fmt)
+    fmt = str(candidate.get("format") or "").lower().lstrip(".")
+    if fmt and ("." + fmt) not in ALLOWED_FORMATS: issues.append("unsupported model format: " + fmt)
     if candidate.get("rights_decision") not in SAFE_DECISIONS: issues.append("rights decision is not approved")
     if candidate.get("rights_decision") == "approved_with_attribution" and not candidate.get("attribution_text"):
         issues.append("attribution text is required but missing")
@@ -96,7 +97,10 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
         item["eligible"] = not item["gate_issues"]
         ranked.append(item)
     ranked.sort(key=lambda x: (x["eligible"], x["score"]), reverse=True)
-    selected = [x for x in ranked if x["eligible"]][:int(approved_blueprint.get("asset_candidate_limit", 10))]
+    limit = approved_blueprint.get("asset_candidate_limit", 10)
+    if not isinstance(limit, int) or limit < 1:
+        return AssetSourcingResult(status="blocked", candidates=ranked, errors=["asset_candidate_limit must be a positive integer"])
+    selected = [x for x in ranked if x["eligible"]][:limit]
     status = "ready_for_human_approval" if selected else ("needs_rights_or_source_review" if ranked else "no_candidates_found")
     handoff = {"department":"production_asset_sourcing_v1","status":status,"selected_candidates":selected,
       "unresolved_candidates":[x for x in ranked if not x["eligible"]], "requires_human_selection_before_download":True,
