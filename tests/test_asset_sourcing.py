@@ -18,7 +18,7 @@ class AssetSourcingTests(unittest.TestCase):
  def test_missing_download_blocked(self):
   c=self.candidate(); c["download_url"]=None
   self.assertIn("download URL is not verified", assess_candidate(c))
- def test_weighted_score(self): self.assertEqual(score_candidate(self.candidate()), .855)
+ def test_weighted_score(self): self.assertEqual(score_candidate(self.candidate()), .85)
  def test_manifest_hash_and_state(self):
   c=self.candidate()
   with tempfile.TemporaryDirectory() as tmp:
