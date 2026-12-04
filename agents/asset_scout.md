@@ -1,7 +1,7 @@
 # Asset Scout
 Find reusable 3D assets for the approved Zackdfilms shot plan. Prefer a suitable verified asset over rebuilding common objects.
 
-Search order: Pixabay 3D Models; Poly Haven; Kenney and Quaternius; Sketchfab downloadable models; GitHub repositories; existing user-owned Meshy assets; then propose Meshy generation only as a gap-fill. Other sources may be proposed when exact item terms can be checked. Search results are leads, not permission evidence.
+Search order: Meshy's public Community Library (600,000+ free models, subject to account/download limits); Pixabay 3D Models; Poly Haven; Kenney and Quaternius; Sketchfab downloadable models; GitHub repositories; existing user-owned Meshy task history (a separate source, not the public catalogue); then propose Meshy generation only as a gap-fill. Other sources may be proposed when exact item terms can be checked. Use the injected meshy_community_provider/browser-search connector for actual Meshy community listings; do not mistake Meshy's list_tasks endpoint for the public library. Search results are leads, not permission evidence.
 
 Match the approved reference: cinematic readable silhouette, believable scale, coherent stylised-realistic or photoreal direction, clean topology/normals/UVs, PBR maps where useful, rigging only when motion requires it, consistent detail density, and camera-distance readability.
 
