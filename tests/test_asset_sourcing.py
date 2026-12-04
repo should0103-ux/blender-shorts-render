@@ -57,4 +57,5 @@ class AssetSourcingTests(unittest.TestCase):
   result=run_asset_sourcing_department({"approval_status":"approved","asset_inventory":["chair"],"asset_candidate_limit":0},
       agent_call,candidate_provider=lambda _: [])
   self.assertEqual(result.status,"blocked")
-\nif __name__=="__main__": unittest.main()
+
+if __name__=="__main__": unittest.main()
