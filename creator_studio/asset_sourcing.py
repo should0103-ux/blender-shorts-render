@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-from .catalog_adapters import search_polyhaven_models, search_github_model_repositories, search_sketchfab_models, normalize_meshy_tasks
+from .catalog_adapters import search_polyhaven_models, search_github_model_repositories, search_sketchfab_models, normalize_meshy_tasks, normalize_meshy_community_results
 
 AGENTS = ("asset_scout", "asset_license_reviewer", "model_technical_inspector", "visual_asset_matcher", "asset_intake_curator")
 ALLOWED_FORMATS = {".blend", ".glb", ".gltf", ".fbx", ".obj", ".usd", ".usdz"}
@@ -69,7 +69,7 @@ def build_asset_manifest(candidate: Mapping[str, Any], source_file: str | Path, 
             "source_filename": path.name, "format": suffix[1:], "file_size_bytes": path.stat().st_size,
             "sha256": digest, "status": "source_file_verified_pending_blender_import", "blender_import_tested": False}
 
-def default_catalogue_provider(approved_blueprint: Mapping[str, Any]) -> list[dict[str, Any]]:
+def default_catalogue_provider(approved_blueprint: Mapping[str, Any],\n    meshy_community_provider: Callable[[str], Sequence[Mapping[str, Any]]] | None = None) -> list[dict[str, Any]]:
     """Search public Poly Haven and GitHub catalogues for each approved inventory item."""
     inventory = approved_blueprint.get("asset_inventory", [])
     candidates: list[dict[str, Any]] = []
@@ -83,7 +83,8 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any]) -> list[di
         if isinstance(query, str) and query.strip() and query.strip() not in queries:
             queries.append(query.strip())
     for query in queries[:8]:
-        for source, searcher in (("Poly Haven", search_polyhaven_models),
+        if meshy_community_provider is not None:
+            try:\n                raw_meshy = meshy_community_provider(query)\n                candidates.extend(normalize_meshy_community_results([dict(x, catalogue_query=query) for x in raw_meshy]))\n            except Exception as exc:\n                warnings.append(f"Meshy community search failed for {query!r}: {exc}")\n        for source, searcher in (("Poly Haven", search_polyhaven_models),
                                  ("Sketchfab", search_sketchfab_models),
                                  ("GitHub", search_github_model_repositories)):
             try:
@@ -106,12 +107,12 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
     agent_call: Callable[[str, str, dict[str, Any]], str],
     candidate_provider: Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]] | None = None,
     commercial_use: bool = True,
-    meshy_task_provider: Callable[[], Sequence[Mapping[str, Any]]] | None = None) -> AssetSourcingResult:
+    meshy_task_provider: Callable[[], Sequence[Mapping[str, Any]]] | None = None,\n    meshy_community_provider: Callable[[str], Sequence[Mapping[str, Any]]] | None = None) -> AssetSourcingResult:
     if approved_blueprint.get("approval_status") != "approved":
         return AssetSourcingResult(status="blocked", errors=["Approved production blueprint is required"])
     if not approved_blueprint.get("asset_inventory"):
         return AssetSourcingResult(status="blocked", errors=["Blueprint asset_inventory is required"])
-    provider = candidate_provider or default_catalogue_provider
+    provider = candidate_provider or (lambda blueprint: default_catalogue_provider(blueprint, meshy_community_provider))
     try:
         discovered = [dict(x) for x in provider(approved_blueprint)]
         if meshy_task_provider is not None:
@@ -123,7 +124,7 @@ def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
       "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
        "GitHub":"model files need explicit applicable licence; code licence alone is insufficient",
        "Sketchfab":"verify exact downloadable model licence", "Poly Haven/Kenney/Quaternius":"verify exact asset or pack terms",
-       "Meshy":"existing tasks may be injected through meshy_task_provider; new generation may consume credits and needs explicit approval"}}
+       "Meshy":"public community-library results may be injected through meshy_community_provider; list_tasks is only the user personal task library via meshy_task_provider; no generation or credit spend during discovery"}}
     outputs = {}
     for name in AGENTS:
         try: outputs[name] = _parse(agent_call(name, _load_instruction(name), {**shared, "previous_outputs": outputs}), name)
