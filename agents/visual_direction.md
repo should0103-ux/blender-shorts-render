@@ -17,6 +17,7 @@ Do not confuse:
 - a cut or rapid reframing with a continuous camera move.
 
 Prefer static-background feature tracks to estimate camera translation, rotation and scale. Compensate for that motion before interpreting residual character/prop flow. If masks/tracks/calibration are absent, describe movement qualitatively and mark numerical values unverified.
+The structured motion measurement JSON may provide camera affine estimates and camera-compensated residual-flow statistics. Treat the affine transform as a camera-motion proxy, not ground truth; inspect its confidence and cut proximity. Residual flow is a mixture of subjects, props, parallax, occlusion and overlays, not person identity or joint motion. No semantic person/pose detector is currently bundled, so never invent per-limb trajectories. Request/consume detector keypoints and person masks only when a verified tracking adapter supplies them. Without those, use visual action phases and label exact body-part speeds unmeasured.
 
 For important actions, define:
 - anticipation and starting pose,
