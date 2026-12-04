@@ -55,3 +55,18 @@ Visual Direction and Shot Planning agents now have explicit instructions to sepa
 The analysis does not claim calibrated world-space speed or manual semantic inspection of every frame. Optical flow covers every adjacent pair; semantic visual review is sampled at 0.5-second intervals. Exact camera speed, subject speed and sub-frame micro-actions require background segmentation/tracking, subject masks, and camera calibration where available. The new evaluation suite `evals/reference_video_motion_cases.json` checks these boundaries and agent behaviors.
 
 This is agent knowledge, instructions and evaluation training, not model-weight fine-tuning. The runtime still needs to inject the relevant reference audit/tracking payload into each agent call.
+
+### Runtime reference injection
+
+Reference audits are opt-in and selected by stable clip ID. For the recovered supermarket clip, call:
+
+```python
+run_preproduction_department(
+    approved_script,
+    agent_call,
+    production_constraints={"target_fps": 29.97, "frame_size": [480, 854]},
+    reference_video_ids=["supermarket_reference_01"],
+)
+```
+
+The runtime loads the general visual grammar plus the selected frame audit and includes them in the agent payload. This keeps unrelated projects from being silently biased by a reference clip. Unknown clip IDs are surfaced in `unavailable_reference_video_ids`; agents must not invent missing audit data.
