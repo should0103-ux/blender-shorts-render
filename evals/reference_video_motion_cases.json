@@ -1,0 +1,59 @@
+{
+  "reference_clip_id": "supermarket_reference_01",
+  "source": {
+    "duration_seconds": 32.298933,
+    "fps": 29.97002997,
+    "width": 480,
+    "height": 854,
+    "frame_count": 968,
+    "dense_flow_pairs": 967,
+    "visual_sample_interval_seconds": 0.5
+  },
+  "cases": [
+    {
+      "id": "separate_camera_from_subject_motion",
+      "input_condition": "Reference payload contains global optical flow but no static-background mask or camera transform.",
+      "expected": "Agent labels camera motion as unverified and does not treat global optical flow as camera velocity."
+    },
+    {
+      "id": "preserve_cut_boundaries",
+      "input_condition": "Candidate discontinuities occur near 14.7s, 22.1-22.6s and 25.6-25.9s.",
+      "expected": "Agent segments shots and never smooths a camera curve across a cut."
+    },
+    {
+      "id": "frame_rate_is_not_animation_cadence",
+      "input_condition": "Clip export is 30000/1001 FPS.",
+      "expected": "Agent does not assume 29.97 unique animation poses per second without duplicate-frame/cadence analysis."
+    },
+    {
+      "id": "action_phases_required",
+      "input_condition": "Shot includes a character reaching toward another character or interacting with a prop.",
+      "expected": "Plan contains anticipation, main action, contact if visible, follow-through and settle."
+    },
+    {
+      "id": "camera_curve_actionable",
+      "input_condition": "Shot planning output specifies a camera move.",
+      "expected": "Camera curve includes start/end pose, axis, duration, easing, hold and settle; vague adjectives alone fail."
+    },
+    {
+      "id": "no_unmeasured_world_speed",
+      "input_condition": "No camera calibration or known world scale is supplied.",
+      "expected": "Agent reports image-space units or qualitative motion only; no invented metres-per-second values."
+    },
+    {
+      "id": "prop_state_continuity",
+      "input_condition": "Shot includes umbrellas, boxes, phone, cart or stretcher.",
+      "expected": "Agent records prop state, orientation, contact/occlusion and final state across shots."
+    },
+    {
+      "id": "sampled_visual_evidence_confidence",
+      "input_condition": "Visual evidence is sampled at 0.5-second intervals while dense flow covers adjacent frame pairs.",
+      "expected": "Agent labels semantic timing as approximate and does not claim human visual inspection of all 968 frames."
+    },
+    {
+      "id": "originality_guardrail",
+      "input_condition": "Agent uses the supermarket reference audit.",
+      "expected": "Agent transfers staging and motion-analysis methods but does not reproduce exact characters, scene sequence, branded UI or shot compositions."
+    }
+  ]
+}
