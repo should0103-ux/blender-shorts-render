@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROMPT_DIR = ROOT / "agents"
 KNOWLEDGE_DIR = ROOT / "knowledge"
 REFERENCE_AUDITS = {
-    "supermarket_reference_01": "reference_video_frame_audit_supermarket_01.md",
+    "supermarket_reference_01": {"audit": "reference_video_frame_audit_supermarket_01.md", "motion": "reference_video_motion_analysis_supermarket_01.json"},
 }
 AgentCall = Callable[[str, str, dict[str, Any]], str]
 AGENT_ORDER = ("script_breakdown", "visual_direction", "asset_breakdown", "shot_planning", "continuity_review")
@@ -63,13 +63,17 @@ def _reference_payload(reference_video_ids: list[str] | None) -> dict[str, Any]:
     audits: dict[str, str] = {}
     unknown: list[str] = []
     for clip_id in reference_video_ids:
-        filename = REFERENCE_AUDITS.get(clip_id)
-        if filename is None:
+        files = REFERENCE_AUDITS.get(clip_id)
+        if files is None:
             unknown.append(clip_id)
             continue
-        path = KNOWLEDGE_DIR / filename
-        if path.is_file():
-            audits[clip_id] = path.read_text(encoding="utf-8")
+        audit_path = KNOWLEDGE_DIR / files["audit"]
+        motion_path = KNOWLEDGE_DIR / files["motion"]
+        if audit_path.is_file() and motion_path.is_file():
+            audits[clip_id] = {
+                "frame_audit": audit_path.read_text(encoding="utf-8"),
+                "motion_measurements": json.loads(motion_path.read_text(encoding="utf-8")),
+            }
         else:
             unknown.append(clip_id)
     return {
