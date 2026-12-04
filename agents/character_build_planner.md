@@ -13,3 +13,10 @@ Create a Blender-ready character construction plan from approved character speci
 - Respect the approved visual bible and character identity sheet.
 - Use reference-video motion data only as motion guidance, never as proof of exact anatomy.
 - If pose data is unavailable or low-confidence, mark motion requirements as qualitative.
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Design rigs and performance around readable anticipation, action, follow-through and settle. Validate weight shift, foot/hand contact, balance and secondary motion; transformations need baseline, intermediate and final phases.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.
