@@ -58,4 +58,9 @@ class AssetSourcingTests(unittest.TestCase):
       agent_call,candidate_provider=lambda _: [])
   self.assertEqual(result.status,"blocked")
 
+
+ def test_no_derivatives_requires_human_review_for_adaptation(self):
+  c=self.candidate(); c["license_id"]="CC-BY-ND-4.0"
+  self.assertIn("NoDerivatives licence requires human review when model adaptation is planned", assess_candidate(c))
+
 if __name__=="__main__": unittest.main()
