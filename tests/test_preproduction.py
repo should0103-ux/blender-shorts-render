@@ -40,6 +40,14 @@ class Tests(unittest.TestCase):
         self.assertIn("motion_measurements", selected)
         self.assertEqual(selected["motion_measurements"]["source"]["frame_count"], 968)
 
+    def test_per_frame_pose_analysis_is_injected(self):
+        model=FakeModel(outputs())
+        pose={"source":{"frame_count":968},"frames":[{"frame":0,"people":[{"track_id":1,"joints":[{"name":"left_wrist","x_px":100,"y_px":120,"visibility":0.95}]}]}]}
+        run_preproduction_department(self.brief,model,reference_video_ids=["supermarket_reference_01"],reference_pose_analyses={"supermarket_reference_01":pose})
+        selected=model.payloads[0]["reference_video_knowledge"]["selected_audits"]["supermarket_reference_01"]
+        self.assertEqual(selected["per_frame_pose_analysis"]["source"]["frame_count"],968)
+        self.assertEqual(selected["per_frame_pose_analysis"]["frames"][0]["people"][0]["track_id"],1)
+
     def test_scene_timing_mismatch(self):
         data=outputs(); data["script_breakdown"]["scenes"][0]["duration_seconds"]=9
         with self.assertRaises(PreproductionOutputError): run_preproduction_department(self.brief,FakeModel(data))
