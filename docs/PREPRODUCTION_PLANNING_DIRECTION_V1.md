@@ -10,6 +10,16 @@ The second Zackdfilms department converts an approved script into a production b
 4. Shot Planning — creates a timed shot list with framing, lens, camera movement, action, asset references and accuracy labels.
 5. Continuity Review — checks coverage, timing, asset references, continuity, feasibility and creates an ordered production handoff.
 
+## Reference-video training
+The department now includes `knowledge/reference_video_visual_grammar.md`, based on visual observations recorded from reference videos previously supplied in the Zackdfilms project:
+- Misty countryside with a stone staircase, railway tracks and a distant mountain monument.
+- Storm field with storm clouds, wind-blown debris, bending trees and a path leading toward a tree.
+- Stylized 3D supermarket sequence, previously analysed at approximately 32.3 seconds, 968 frames, 29.97 FPS and 480×854, with characters, props, camera work, lighting, reflections and editing.
+
+The knowledge pack turns these observations into transferable principles for scene composition, atmosphere, environmental animation, camera intent, character/prop continuity, lighting and sound planning. The visual-direction and shot-planning agents are instructed to consult it. The goal is original Zackdfilms production, not shot-for-shot imitation.
+
+Important: the pack records earlier analysis; it is not a claim that all original video files were reopened and re-audited in this implementation session. For a future clip-specific run, pass actual video-derived annotations. Inspect at native FPS; claim frame-by-frame review only when every frame was actually inspected. Mark uncertain details as inferred or unknown.
+
 ## Runtime contract
 Entry point: creator_studio.preproduction.run_preproduction_department(approved_script, agent_call, production_constraints=...). The injected callable accepts agent name, instruction text and payload, and returns strict JSON text. No model provider or credentials are embedded.
 
