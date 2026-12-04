@@ -39,3 +39,19 @@ Timed scene breakdown; visual direction bible; asset inventory and reuse plan; c
 
 ## Boundaries
 This is a testable orchestration and validation layer, not an autonomous Blender renderer. It does not create meshes, rig characters, animate scenes, render frames or publish videos. A live run needs an injected model adapter. A result marked ready_for_human_approval still requires a human decision.
+
+
+## Frame-aware reference-video audit — Supermarket Clip 01
+
+The recovered `video.mp4` reference has now received an all-frame computational motion pass and a timestamped visual review:
+- 32.298933 seconds, 480×854 portrait, 30000/1001 FPS, 968 frames.
+- Dense optical flow computed for all 967 consecutive frame pairs at reduced analysis resolution.
+- Visual review sampled every 0.5 seconds (65 timestamps), with extra attention to the strongest discontinuity regions.
+- Candidate transition regions were detected around 14.7s, 22.1–22.6s and 25.6–25.9s.
+- The audit records the shot/action progression, camera-vs-subject motion limitations, animation phase checklist, prop continuity and frame-aware analysis schema in `knowledge/reference_video_frame_audit_supermarket_01.md`.
+
+Visual Direction and Shot Planning agents now have explicit instructions to separate camera movement from character/prop movement, avoid interpreting global optical flow as camera velocity, define easing and action phases, and preserve confidence/unknown labels. Their outputs now request actionable camera curves and frame-based animation timing.
+
+The analysis does not claim calibrated world-space speed or manual semantic inspection of every frame. Optical flow covers every adjacent pair; semantic visual review is sampled at 0.5-second intervals. Exact camera speed, subject speed and sub-frame micro-actions require background segmentation/tracking, subject masks, and camera calibration where available. The new evaluation suite `evals/reference_video_motion_cases.json` checks these boundaries and agent behaviors.
+
+This is agent knowledge, instructions and evaluation training, not model-weight fine-tuning. The runtime still needs to inject the relevant reference audit/tracking payload into each agent call.
