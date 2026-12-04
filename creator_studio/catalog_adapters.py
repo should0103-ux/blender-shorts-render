@@ -106,3 +106,27 @@ def search_sketchfab_models(query: str, fetch_json: JsonFetcher = _fetch_json, l
             "rights_notes": "Confirm exact model licence and authenticate the user before requesting its download."
         })
     return results
+
+def normalize_meshy_tasks(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Turn existing succeeded Meshy tasks into review-only candidates; never starts generation."""
+    results = []
+    for task in tasks:
+        if task.get("status") != "SUCCEEDED" or task.get("task_type") not in (None, "model"):
+            continue
+        task_id = task.get("task_id")
+        if not task_id:
+            continue
+        results.append({
+            "candidate_id": f"meshy:{task_id}", "asset_id": f"meshy_{task_id}",
+            "source_name": "Existing Meshy library model", "source_type": "Meshy",
+            "asset_page_url": None, "download_url": None, "author": None,
+            "license_id": None, "license_url": None, "license_verified": False,
+            "attribution_text": None, "format": None, "dimensions_m": None,
+            "polycount": None, "rigged": None, "animated": None, "texture_maps": [],
+            "thumbnail_url": task.get("thumbnail_url"), "preview_model_url": task.get("preview_model_url"),
+            "available_formats": task.get("formats", []), "task_id": task_id,
+            "task_prompt": task.get("prompt"), "textured": task.get("textured"),
+            "rights_decision": "needs_human_review",
+            "rights_notes": "Existing Meshy task found. Confirm account ownership and applicable Meshy terms; download only after human selection."
+        })
+    return results
