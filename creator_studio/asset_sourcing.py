@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-from .catalog_adapters import search_polyhaven_models, search_github_model_repositories
+from .catalog_adapters import search_polyhaven_models, search_github_model_repositories, search_sketchfab_models, normalize_meshy_tasks
 
 AGENTS = ("asset_scout", "asset_license_reviewer", "model_technical_inspector", "visual_asset_matcher", "asset_intake_curator")
 ALLOWED_FORMATS = {".blend", ".glb", ".gltf", ".fbx", ".obj", ".usd", ".usdz"}
@@ -101,19 +101,19 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any]) -> list[di
 def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
     agent_call: Callable[[str, str, dict[str, Any]], str],
     candidate_provider: Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]] | None = None,
-    commercial_use: bool = True) -> AssetSourcingResult:
+    commercial_use: bool = True,\n    meshy_task_provider: Callable[[], Sequence[Mapping[str, Any]]] | None = None) -> AssetSourcingResult:
     if approved_blueprint.get("approval_status") != "approved":
         return AssetSourcingResult(status="blocked", errors=["Approved production blueprint is required"])
     if not approved_blueprint.get("asset_inventory"):
         return AssetSourcingResult(status="blocked", errors=["Blueprint asset_inventory is required"])
     provider = candidate_provider or default_catalogue_provider
-    discovered = [dict(x) for x in provider(approved_blueprint)]
+    discovered = [dict(x) for x in provider(approved_blueprint)]\n    if meshy_task_provider is not None:\n        discovered.extend(normalize_meshy_tasks([dict(x) for x in meshy_task_provider()]))
     shared = {"approved_blueprint": dict(approved_blueprint), "candidate_records": discovered,
       "commercial_or_monetized_video": commercial_use, "no_download_or_paid_generation": True,
       "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
        "GitHub":"model files need explicit applicable licence; code licence alone is insufficient",
        "Sketchfab":"verify exact downloadable model licence", "Poly Haven/Kenney/Quaternius":"verify exact asset or pack terms",
-       "Meshy":"reuse existing user assets first; new generation may consume credits and needs explicit approval"}}
+       "Meshy":"existing tasks may be injected through meshy_task_provider; new generation may consume credits and needs explicit approval"}}
     outputs = {}
     for name in AGENTS:
         try: outputs[name] = _parse(agent_call(name, _load_instruction(name), {**shared, "previous_outputs": outputs}), name)
