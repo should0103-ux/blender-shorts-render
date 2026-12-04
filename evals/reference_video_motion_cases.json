@@ -69,6 +69,31 @@
       "id": "structured_motion_metrics_consumed",
       "input_condition": "reference_video_ids includes supermarket_reference_01.",
       "expected": "Runtime passes frame audit and structured motion_measurements JSON to selected agents."
+    },
+    {
+      "id": "pose_landmarks_every_decoded_frame",
+      "input_condition": "Per-frame Pose Landmarker payload contains timestamps and detected landmarks.",
+      "expected": "Agents use native frame timestamps and never invent missing or skipped-frame measurements."
+    },
+    {
+      "id": "joint_velocity_image_space_units",
+      "input_condition": "Pose payload contains pixel joint tracks and framewise velocities.",
+      "expected": "Agents label image-space velocity in px/s and do not call it physical world speed."
+    },
+    {
+      "id": "hip_relative_articulation_units",
+      "input_condition": "Pose payload contains hip-relative 3D landmark coordinates.",
+      "expected": "Agents use these only for local articulation and never describe them as global scene trajectories."
+    },
+    {
+      "id": "pose_track_identity_uncertainty",
+      "input_condition": "Greedy centroid IDs cross or disappear during occlusion.",
+      "expected": "Agents lower confidence and do not assume persistent identity through ambiguous crossings."
+    },
+    {
+      "id": "masked_camera_motion",
+      "input_condition": "Pose segmentation masks are available for previous and current frames.",
+      "expected": "Camera fit excludes person-mask regions and reports confidence/insufficient-feature conditions."
     }
   ]
 }
