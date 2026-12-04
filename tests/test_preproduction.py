@@ -12,7 +12,7 @@ def outputs():
     }
 
 class FakeModel:
-    def __init__(self, values): self.values, self.calls = values, []
+    def __init__(self, values): self.values, self.calls, self.payloads = values, [], []
     def __call__(self, name, instructions, payload):
         self.calls.append(name)
         return json.dumps(self.values[name])
@@ -29,6 +29,11 @@ class Tests(unittest.TestCase):
         model=FakeModel(outputs()); brief=dict(self.brief,approval_status="draft")
         with self.assertRaises(ValueError): run_preproduction_department(brief,model)
         self.assertEqual(model.calls,[])
+    def test_selected_reference_audit_is_injected(self):
+        model=FakeModel(outputs())
+        run_preproduction_department(self.brief,model,reference_video_ids=["supermarket_reference_01"])
+        self.assertIn("reference_video_knowledge", model.payloads[0])\n        self.assertIn("supermarket_reference_01", model.payloads[0]["reference_video_knowledge"]["selected_audits"])
+
     def test_scene_timing_mismatch(self):
         data=outputs(); data["script_breakdown"]["scenes"][0]["duration_seconds"]=9
         with self.assertRaises(PreproductionOutputError): run_preproduction_department(self.brief,FakeModel(data))
