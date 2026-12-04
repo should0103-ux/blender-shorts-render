@@ -81,6 +81,7 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any]) -> list[di
             queries.append(query.strip())
     for query in queries[:8]:
         for source, searcher in (("Poly Haven", search_polyhaven_models),
+                                 ("Sketchfab", search_sketchfab_models),
                                  ("GitHub", search_github_model_repositories)):
             try:
                 candidates.extend(searcher(query, limit=10))
