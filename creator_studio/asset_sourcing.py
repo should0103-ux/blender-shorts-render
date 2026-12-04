@@ -10,7 +10,7 @@ from .catalog_adapters import search_polyhaven_models, search_github_model_repos
 
 AGENTS = ("asset_scout", "asset_license_reviewer", "model_technical_inspector", "visual_asset_matcher", "asset_intake_curator")
 ALLOWED_FORMATS = {".blend", ".glb", ".gltf", ".fbx", ".obj", ".usd", ".usdz"}
-BLOCKED_LICENSE_MARKERS = ("CC-BY-NC", "BY-NC", "NONCOMMERCIAL", "CC-BY-ND", "BY-ND")
+NONCOMMERCIAL_LICENSE_MARKERS = ("BY-NC", "NONCOMMERCIAL")\nNO_DERIVATIVES_MARKERS = ("BY-ND",)
 SAFE_DECISIONS = {"approved", "approved_with_attribution"}
 
 @dataclass
