@@ -69,3 +69,16 @@ This file is the durable index for completed and in-progress department work. Up
 - Topic + Script PR #3: https://github.com/should0103-ux/blender-shorts-render/pull/3
 - Pre-production PR #4: https://github.com/should0103-ux/blender-shorts-render/pull/4
 - Last recorded PR #4 CI run: https://github.com/should0103-ux/blender-shorts-render/actions/runs/47235759244
+
+
+## Multi-video Production Intelligence — 2026-12-04
+
+- New branch: feature/multivideo-production-intelligence-v1 (based on Department 3A branch; PR pending).
+- Analysed all eight uploaded MP4s: cats macro explainer, armored executive car, Thanos argument explainer, upright-walking dog story, morgue-light mystery, possible-Picasso inheritance story, supermarket reference, and gaming memorial story.
+- Durable knowledge: knowledge/multi_video_production_intelligence_2026-12-04.md; measured metadata/audio/motion evidence: knowledge/multi_video_production_evidence_2026-12-04.json; evaluation fixtures: evals/multi_video_production_intelligence_cases.json.
+- Updated all 20 specialist prompts across Topic + Script, Pre-production, Blender Asset & Scene Production, and Asset Sourcing & Intake with role-specific use of the new reference knowledge and evidence discipline.
+- Runtime wiring: Topic + Script loads the multi-video pack into reference_knowledge; Pre-production injects only explicitly selected reference IDs and selected clip evidence; Blender Asset & Scene Production and Asset Sourcing & Intake append the shared pack to specialist instructions.
+- Added tests in tests/test_preproduction.py for selected multi-video evidence and unknown IDs.
+- Evidence limits: optical-flow is an image-motion proxy, not physical camera speed; sampled frames are not every-frame pose/rig analysis; audio RMS/spectral metrics do not identify music, BPM, voice or SFX. No source project, audio stems or model-weight fine-tuning were available.
+- Verification: code and docs committed to branch; automated CI and local tests have not yet been confirmed. Do not call this production-ready or claim model weights were fine-tuned.
+- Next gate: open PR and require green tests on latest head; then run a listening-based audio pass and, where needed, denser per-shot/frame analysis before treating camera/audio detail as validated.
