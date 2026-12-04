@@ -83,6 +83,11 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any],
             query = str(item)
         if isinstance(query, str) and query.strip() and query.strip() not in queries:
             queries.append(query.strip())
+    if queries:
+        try:
+            candidates.extend(search_gobkit_models(" ".join(queries), limit=100))
+        except Exception as exc:
+            warnings.append(f"Gobkit search failed: {exc}")
     for query in queries[:8]:
         if meshy_community_provider is not None:
             try:
@@ -90,8 +95,7 @@ def default_catalogue_provider(approved_blueprint: Mapping[str, Any],
                 candidates.extend(normalize_meshy_community_results([dict(x, catalogue_query=query) for x in raw_meshy]))
             except Exception as exc:
                 warnings.append(f"Meshy community search failed for {query!r}: {exc}")
-        for source, searcher in (("Gobkit", search_gobkit_models),
-                                 ("Poly Haven", search_polyhaven_models),
+        for source, searcher in (("Poly Haven", search_polyhaven_models),
                                  ("Sketchfab", search_sketchfab_models),
                                  ("GitHub", search_github_model_repositories)):
             try:
