@@ -1,0 +1,18 @@
+name: Blender Asset Scene Production Tests
+on:
+  push:
+    branches: [feature/blender-asset-scene-production-v1]
+  pull_request:
+    branches: [feature/preproduction-planning-direction-v1, feature/topic-script-department-v1]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run department tests
+        run: python -m unittest tests.test_production
+      - name: Validate JSON assets
+        run: python -m json.tool schemas/production_outputs.json > /dev/null && python -m json.tool evals/production_cases.json > /dev/null
