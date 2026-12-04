@@ -28,5 +28,10 @@ Meshy's official public page advertises 600,000+ free community models. Browsing
 ## Run
 `search_gobkit_models(query)`, `search_polyhaven_models(query)`, `search_sketchfab_models(query)`, and `search_github_model_repositories(query)` are read-only metadata functions. Meshy public results are injected through `meshy_community_provider(query)`; personal Meshy tasks are injected separately through `meshy_task_provider()`.
 
+## Curated seed catalogue
+- `knowledge/free_asset_seed_catalog.json` contains 16 individually identified candidates: a CC0 nature scene, environment props, rigged animated animal GLBs, and one Sketchfab retail-interior blockout candidate.
+- The Gobkit candidates are CC0 according to its public free manifest and include exact direct GLB URLs. The retail interior is CC BY-labelled on its item page, requires authenticated download and attribution review, and is not auto-approved.
+- The seed catalogue records that the current runtime could not resolve external DNS; therefore it is a source manifest, not proof that the binary files have been downloaded or imported.
+
 ## Rights and intake gates
 All catalogue results remain candidates. Exact item-page terms, third-party rights, human selection, provenance manifest, file hash and Blender import smoke test remain mandatory. No archive extraction, arbitrary script execution, paid generation or existing `.blend` mutation occurs during discovery.
