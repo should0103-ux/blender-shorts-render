@@ -40,6 +40,23 @@ class Tests(unittest.TestCase):
         self.assertIn("motion_measurements", selected)
         self.assertEqual(selected["motion_measurements"]["source"]["frame_count"], 968)
 
+    def test_multi_video_reference_evidence_is_injected(self):
+        model=FakeModel(outputs())
+        run_preproduction_department(self.brief,model,reference_video_ids=["ref_dog_upright","ref_morgue_light"])
+        knowledge=model.payloads[0]["reference_video_knowledge"]
+        self.assertIn("multi_video_production_guide",knowledge)
+        self.assertIn("Department 2",knowledge["multi_video_production_guide"])
+        selected=knowledge["selected_audits"]
+        self.assertEqual(selected["ref_dog_upright"]["video_analysis"]["duration_s"],32.098733)
+        self.assertEqual(selected["ref_morgue_light"]["video_analysis"]["audio"]["sample_rate_hz"],44100)
+        self.assertEqual(selected["ref_dog_upright"]["analysis_method"]["motion_sampling_hz"],10)
+
+    def test_unknown_multi_video_reference_is_reported(self):
+        model=FakeModel(outputs())
+        run_preproduction_department(self.brief,model,reference_video_ids=["ref_not_present"])
+        knowledge=model.payloads[0]["reference_video_knowledge"]
+        self.assertIn("ref_not_present",knowledge["unavailable_reference_video_ids"])
+
     def test_per_frame_pose_analysis_is_injected(self):
         model=FakeModel(outputs())
         pose={"source":{"frame_count":968},"frames":[{"frame":0,"people":[{"track_id":1,"joints":[{"name":"left_wrist","x_px":100,"y_px":120,"visibility":0.95}]}]}]}
