@@ -7,6 +7,10 @@ from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_DIR = ROOT / "agents"
+KNOWLEDGE_DIR = ROOT / "knowledge"
+REFERENCE_AUDITS = {
+    "supermarket_reference_01": "reference_video_frame_audit_supermarket_01.md",
+}
 AgentCall = Callable[[str, str, dict[str, Any]], str]
 AGENT_ORDER = ("script_breakdown", "visual_direction", "asset_breakdown", "shot_planning", "continuity_review")
 REQUIRED = {
@@ -50,21 +54,49 @@ def _call(agent_call: AgentCall, name: str, payload: dict[str, Any]) -> dict[str
         raise FileNotFoundError(f"Missing prompt: {prompt}")
     return _parse(agent_call(name, prompt.read_text(encoding="utf-8"), payload), name)
 
+def _reference_payload(reference_video_ids: list[str] | None) -> dict[str, Any]:
+    """Load only explicitly selected reference knowledge; never silently bias unrelated projects."""
+    if not reference_video_ids:
+        return {}
+    grammar_path = KNOWLEDGE_DIR / "reference_video_visual_grammar.md"
+    grammar = grammar_path.read_text(encoding="utf-8") if grammar_path.is_file() else ""
+    audits: dict[str, str] = {}
+    unknown: list[str] = []
+    for clip_id in reference_video_ids:
+        filename = REFERENCE_AUDITS.get(clip_id)
+        if filename is None:
+            unknown.append(clip_id)
+            continue
+        path = KNOWLEDGE_DIR / filename
+        if path.is_file():
+            audits[clip_id] = path.read_text(encoding="utf-8")
+        else:
+            unknown.append(clip_id)
+    return {
+        "reference_video_knowledge": {
+            "general_visual_grammar": grammar,
+            "selected_audits": audits,
+            "unavailable_reference_video_ids": unknown,
+            "instruction": "Use only selected audits relevant to this story. Separate observed evidence, inference and unknowns. Do not copy distinctive expression.",
+        }
+    }
+
 def _unique_ids(items: list[dict[str, Any]], key: str, label: str) -> set[str]:
     values = [str(item.get(key, "")) for item in items]
     if not values or not all(values) or len(values) != len(set(values)):
         raise PreproductionOutputError(f"{label} IDs must be present and unique")
     return set(values)
 
-def run_preproduction_department(approved_script: dict[str, Any], agent_call: AgentCall, *, production_constraints: dict[str, Any] | None = None) -> PreproductionRun:
-    """Run five specialists; an explicitly approved script is mandatory."""
+def run_preproduction_department(approved_script: dict[str, Any], agent_call: AgentCall, *, production_constraints: dict[str, Any] | None = None, reference_video_ids: list[str] | None = None) -> PreproductionRun:
+    """Run five specialists; approved script is mandatory; reference audits are opt-in by clip ID."""
     if approved_script.get("approval_status") != "approved":
         raise ValueError("Pre-production requires approval_status='approved'")
     target = int(approved_script.get("target_duration_seconds", 0))
     narration = approved_script.get("narration")
     if target <= 0 or not isinstance(narration, str) or not narration.strip():
         raise ValueError("Approved script requires narration and positive target duration")
-    base = {"approved_script": approved_script, "production_constraints": production_constraints or {}}
+    base = {"approved_script": approved_script, "production_constraints": production_constraints or {},
+            **_reference_payload(reference_video_ids)}
     breakdown = _call(agent_call, "script_breakdown", base)
     scenes = breakdown["scenes"]
     if not isinstance(scenes, list) or not scenes:
