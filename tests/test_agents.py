@@ -44,9 +44,13 @@ class FakeModel:
     def __init__(self, payloads):
         self.payloads = payloads
         self.calls = []
+        self.instructions = []
+        self.payloads = []
 
     def __call__(self, name, instructions, payload):
         self.calls.append(name)
+        self.instructions.append(instructions)
+        self.payloads.append(payload)
         return json.dumps(self.payloads[name])
 
 
@@ -57,6 +61,12 @@ class AgentPipelineTests(unittest.TestCase):
         self.assertEqual(model.calls, ["topic_discovery","hook_analysis","story_structure","script_research","original_script_writer"])
         self.assertEqual(result.status, "ready_for_human_review")
         self.assertIsNotNone(result.script)
+
+    def test_multi_video_knowledge_is_injected(self):
+        model = FakeModel(outputs())
+        run_topic_script_department({"seed":"scale","target_duration_seconds":30}, model)
+        self.assertIn("Shared production grammar", model.payloads[0]["reference_knowledge"])
+        self.assertIn("Multi-video reference intelligence", model.instructions[-1])
 
     def test_blocked_research_prevents_writer(self):
         model = FakeModel(outputs("blocked"))
