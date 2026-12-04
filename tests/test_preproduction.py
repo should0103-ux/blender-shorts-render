@@ -35,6 +35,10 @@ class Tests(unittest.TestCase):
         run_preproduction_department(self.brief,model,reference_video_ids=["supermarket_reference_01"])
         self.assertIn("reference_video_knowledge", model.payloads[0])
         self.assertIn("supermarket_reference_01", model.payloads[0]["reference_video_knowledge"]["selected_audits"])
+        selected=model.payloads[0]["reference_video_knowledge"]["selected_audits"]["supermarket_reference_01"]
+        self.assertIn("frame_audit", selected)
+        self.assertIn("motion_measurements", selected)
+        self.assertEqual(selected["motion_measurements"]["source"]["frame_count"], 968)
 
     def test_scene_timing_mismatch(self):
         data=outputs(); data["script_breakdown"]["scenes"][0]["duration_seconds"]=9
