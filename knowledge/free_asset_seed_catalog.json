@@ -267,12 +267,81 @@
       "rigged": false,
       "animated": false,
       "visual_fit": "small low-poly retail interior blockout; not final photoreal hero scene"
+    },
+    {
+      "asset_id": "sketchfab_indian_shop",
+      "name": "Indian Shop",
+      "category": "retail_interior_blockout",
+      "source": "Sketchfab",
+      "asset_page_url": "https://sketchfab.com/3d-models/indian-shop-dad04bbb505443129a86cebd89d77610",
+      "download_url": null,
+      "format": "glTF/GLB via authenticated Sketchfab download flow",
+      "license_id": "CC Attribution (item-page label; exact version to confirm)",
+      "license_url": null,
+      "license_verified": false,
+      "author": "anandmohan662",
+      "polycount": 2000,
+      "rigged": false,
+      "animated": false,
+      "visual_fit": "Indian grocery-shop blockout; very low-poly; requires attribution review"
+    },
+    {
+      "asset_id": "sketchfab_shopping_cart_adrianxy",
+      "name": "Shopping Cart",
+      "category": "retail_prop",
+      "source": "Sketchfab",
+      "asset_page_url": "https://sketchfab.com/3d-models/shopping-cart-b96f896453b240ae804d0399f1faf027",
+      "download_url": null,
+      "format": "glTF/GLB via authenticated Sketchfab download flow",
+      "license_id": "CC Attribution (item-page label; exact version to confirm)",
+      "license_url": null,
+      "license_verified": false,
+      "author": "AdrianXY",
+      "polycount": 2200,
+      "rigged": false,
+      "animated": false,
+      "visual_fit": "generic retail prop; low-poly; requires attribution review"
+    },
+    {
+      "asset_id": "sketchfab_store_shelves",
+      "name": "Store Shelves",
+      "category": "retail_prop",
+      "source": "Sketchfab",
+      "asset_page_url": "https://sketchfab.com/3d-models/store-shelves-8406794ee19b4af49e0ccc02d1132915",
+      "download_url": null,
+      "format": "glTF/GLB via authenticated Sketchfab download flow",
+      "license_id": "CC Attribution (item-page label; exact version to confirm)",
+      "license_url": null,
+      "license_verified": false,
+      "author": "Peter_D",
+      "polycount": 81100,
+      "rigged": false,
+      "animated": false,
+      "visual_fit": "modular retail shelving; mid-detail; requires attribution review"
+    },
+    {
+      "asset_id": "sketchfab_cashier_stand",
+      "name": "PSX Cashier Stand",
+      "category": "retail_prop_blockout",
+      "source": "Sketchfab",
+      "asset_page_url": "https://sketchfab.com/3d-models/psx-cashier-stand-5ae8eb6f93474724bf827b7544123187",
+      "download_url": null,
+      "format": "glTF/GLB via authenticated Sketchfab download flow",
+      "license_id": "CC Attribution (item-page label; exact version to confirm)",
+      "license_url": null,
+      "license_verified": false,
+      "author": "Brainsick Games",
+      "polycount": 284,
+      "rigged": false,
+      "animated": false,
+      "visual_fit": "extremely low-poly cashier counter blockout; requires attribution review"
     }
   ],
   "notes": [
     "The Gobkit API manifest explicitly identifies its free packs and model files as CC0 1.0; this catalogue stores candidate metadata and exact file URLs.",
     "The current execution container could not resolve external DNS, so direct GLB downloads were attempted but could not be completed.",
     "No asset is marked Blender-import-tested. The low-poly Gobkit set is useful as a supporting/blockout library, not a claim of visual parity with the cinematic reference videos.",
-    "The Sketchfab storefront candidate requires user authentication for download and attribution review."
+    "The Sketchfab storefront candidate requires user authentication for download and attribution review.",
+    "Sketchfab retail candidates were added from item pages: Indian Shop, Shopping Cart, Store Shelves and PSX Cashier Stand. Their pages display CC Attribution, but exact licence versions and download access remain unverified; none is auto-approved."
   ]
 }
