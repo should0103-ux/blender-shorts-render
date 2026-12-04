@@ -23,3 +23,28 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_asset_sourcing.py'
       - name: Catalogue adapter tests
         run: python -m unittest discover -s tests -p 'test_catalog_adapters.py'
+  blender-import-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Download exact CC0 Gobkit samples and record provenance
+        run: |
+          python tools/validate_asset_imports.py --download-dir artifacts/asset-import-validation/assets --manifest artifacts/asset-import-validation/provenance.json
+      - name: Import every sample in Blender and smoke-render
+        run: |
+          blender --background --factory-startup --python tools/blender_asset_smoke_test.py -- --asset-dir artifacts/asset-import-validation/assets --report artifacts/asset-import-validation/blender-report.json
+      - name: Upload validated assets, hashes and Blender smoke renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: department-3a-asset-import-validation
+          path: artifacts/asset-import-validation/
+          if-no-files-found: error
+          retention-days: 30
