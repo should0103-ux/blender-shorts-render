@@ -1,0 +1,561 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-12-04",
+  "source_count": 8,
+  "method": {
+    "frame_sampling_seconds": 2.5,
+    "motion_sampling_hz": 10,
+    "motion_proxy": "partial affine transform on frames downscaled to one-third",
+    "audio": "mono 22.05kHz decode; RMS and spectral centroid",
+    "limitations": [
+      "No reliable ASR",
+      "No source separation",
+      "No soundtrack identification",
+      "Camera proxy contaminated by subject/prop motion, parallax, cuts and reframing",
+      "No source Blender projects or animation curves"
+    ]
+  },
+  "videos": [
+    {
+      "id": "ref_cats_snap",
+      "filename": "How-A-Cats-SnapYT.App.mp4",
+      "duration_s": 30.293333,
+      "width": 360,
+      "height": 640,
+      "fps": 29.97003,
+      "audio": {
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "rms_median": 0.17158,
+        "rms_p90": 0.24556,
+        "centroid_median_hz": 2768.57,
+        "loudest_seconds": [
+          9,
+          21,
+          14,
+          20,
+          15
+        ]
+      },
+      "visual_tags": [
+        "macro biology",
+        "cat grooming",
+        "fur/tongue close-up",
+        "cyan background",
+        "human demonstration",
+        "tool insert"
+      ],
+      "story_beats": [
+        "macro reveal",
+        "mechanism detail",
+        "hook/spine close-up",
+        "human demonstration",
+        "result close-up"
+      ],
+      "camera_observations": [
+        "extreme macro framing",
+        "reframes between microscopic detail and demonstrator",
+        "restrained camera during detail inspection"
+      ],
+      "animation_observations": [
+        "fur/tongue contact",
+        "small hook geometry",
+        "human hand/tool demonstration"
+      ],
+      "effects_observed": [
+        "no dominant spectacle VFX"
+      ],
+      "unknowns": [
+        "lens/focal length",
+        "rig/geometry",
+        "soundtrack identity",
+        "BPM/SFX stems"
+      ]
+    },
+    {
+      "id": "ref_armored_car",
+      "filename": "vidssave.com Inside An Armored Executive Car 😮 480P.mp4",
+      "duration_s": 43.710333,
+      "width": 480,
+      "height": 854,
+      "fps": 29.97003,
+      "audio": {
+        "sample_rate_hz": 44100,
+        "channels": 2,
+        "rms_median": 0.19693,
+        "rms_p90": 0.30014,
+        "centroid_median_hz": 2354.31,
+        "loudest_seconds": [
+          19,
+          20,
+          15,
+          35,
+          25
+        ]
+      },
+      "visual_tags": [
+        "stylized 3D vehicle",
+        "urban street",
+        "interior controls",
+        "door locks",
+        "reinforced windows",
+        "action demonstration"
+      ],
+      "story_beats": [
+        "occupant setup",
+        "control insert",
+        "external action",
+        "door/lock feature",
+        "impact demonstration",
+        "escape/reveal"
+      ],
+      "camera_observations": [
+        "interior mediums",
+        "control close-ups",
+        "exterior wides",
+        "low vehicle angles"
+      ],
+      "animation_observations": [
+        "character reactions",
+        "vehicle movement",
+        "mechanism choreography"
+      ],
+      "effects_observed": [
+        "electric glow",
+        "sparks",
+        "smoke/impact accents"
+      ],
+      "unknowns": [
+        "camera transforms",
+        "physical speed",
+        "soundtrack identity",
+        "exact SFX labels"
+      ]
+    },
+    {
+      "id": "ref_thanos_argument",
+      "filename": "vidssave.com Why You Might Sympathize With Thanos 🤔 720P.mp4",
+      "duration_s": 60.466667,
+      "width": 720,
+      "height": 1280,
+      "fps": 30,
+      "audio": {
+        "sample_rate_hz": 44100,
+        "channels": 2,
+        "rms_median": 0.1714,
+        "rms_p90": 0.25215,
+        "centroid_median_hz": 2421.28,
+        "loudest_seconds": [
+          36,
+          55,
+          5,
+          40,
+          0
+        ]
+      },
+      "visual_tags": [
+        "fictional armored antagonist",
+        "population graphic",
+        "industrial/urban inserts",
+        "historical context",
+        "domestic reaction",
+        "phone/TV"
+      ],
+      "story_beats": [
+        "dramatic opener",
+        "scale graphic",
+        "character argument",
+        "social context",
+        "domestic consequence",
+        "viewer question"
+      ],
+      "camera_observations": [
+        "close character shots alternate with wide context",
+        "graphics and domestic cutaways reset attention"
+      ],
+      "animation_observations": [
+        "character performance",
+        "crowd/environment scenes",
+        "graphic inserts"
+      ],
+      "effects_observed": [
+        "battle atmosphere",
+        "fire/smoke-like cues",
+        "graphic overlays"
+      ],
+      "unknowns": [
+        "soundtrack/BPM",
+        "camera/lens metadata",
+        "asset rights"
+      ]
+    },
+    {
+      "id": "ref_dog_upright",
+      "filename": "vidssave.com The Dog That Learned To Walk Upright 😢 480P.mp4",
+      "duration_s": 32.098733,
+      "width": 480,
+      "height": 854,
+      "fps": 29.97003,
+      "audio": {
+        "sample_rate_hz": 44100,
+        "channels": 2,
+        "rms_median": 0.21646,
+        "rms_p90": 0.3231,
+        "centroid_median_hz": 2484.47,
+        "loudest_seconds": [
+          2,
+          8,
+          4,
+          29,
+          28
+        ]
+      },
+      "visual_tags": [
+        "stylized dog",
+        "suburban exterior",
+        "recovery props",
+        "mobility aid",
+        "upright gait"
+      ],
+      "story_beats": [
+        "incident setup",
+        "recovery/care",
+        "assisted movement",
+        "upright adaptation",
+        "full-body proof"
+      ],
+      "camera_observations": [
+        "low dog-height tracking",
+        "close inserts",
+        "full-body gait proof"
+      ],
+      "animation_observations": [
+        "baseline gait",
+        "gradual adaptation",
+        "balance and foot contacts",
+        "tail/ear secondary motion"
+      ],
+      "effects_observed": [
+        "no dominant VFX"
+      ],
+      "unknowns": [
+        "rig/gait curves",
+        "soundtrack identity",
+        "true camera speed"
+      ]
+    },
+    {
+      "id": "ref_morgue_light",
+      "filename": "vidssave.com Why This Morgue Left The Light On 😢 480P.mp4",
+      "duration_s": 33.166467,
+      "width": 480,
+      "height": 854,
+      "fps": 29.97003,
+      "audio": {
+        "sample_rate_hz": 44100,
+        "channels": 2,
+        "rms_median": 0.10946,
+        "rms_p90": 0.1719,
+        "centroid_median_hz": 1749.63,
+        "loudest_seconds": [
+          20,
+          13,
+          0,
+          30,
+          3
+        ]
+      },
+      "visual_tags": [
+        "morgue/cold room",
+        "blue palette",
+        "wall switch",
+        "night exterior",
+        "covered beds",
+        "reaction close-ups"
+      ],
+      "story_beats": [
+        "cold-room setup",
+        "switch interaction",
+        "night exterior",
+        "room inserts",
+        "reaction",
+        "return to switch/door"
+      ],
+      "camera_observations": [
+        "switch insert",
+        "wide exterior",
+        "room geography",
+        "reaction close-ups"
+      ],
+      "animation_observations": [
+        "hand reaches switch",
+        "worker movement",
+        "light-state continuity"
+      ],
+      "effects_observed": [
+        "cool lighting",
+        "controlled light-state changes"
+      ],
+      "unknowns": [
+        "music score",
+        "flicker implementation",
+        "camera transforms"
+      ]
+    },
+    {
+      "id": "ref_picasso_inheritance",
+      "filename": "vidssave.com He Inherited A Possible Picasso 😮 480P.mp4",
+      "duration_s": 34.567867,
+      "width": 480,
+      "height": 854,
+      "fps": 29.97003,
+      "audio": {
+        "sample_rate_hz": 44100,
+        "channels": 2,
+        "rms_median": 0.17449,
+        "rms_p90": 0.27853,
+        "centroid_median_hz": 2306,
+        "loudest_seconds": [
+          3,
+          17,
+          22,
+          10,
+          6
+        ]
+      },
+      "visual_tags": [
+        "family/sickroom",
+        "newspaper",
+        "painting evidence",
+        "historical street",
+        "studio inspection",
+        "signature close-up"
+      ],
+      "story_beats": [
+        "inheritance context",
+        "newspaper discovery",
+        "artwork discovery",
+        "historical context",
+        "testing",
+        "signature/valuation"
+      ],
+      "camera_observations": [
+        "newspaper/artwork inserts",
+        "reaction shots",
+        "controlled evidence push-in"
+      ],
+      "animation_observations": [
+        "character interaction",
+        "object handling",
+        "painting continuity"
+      ],
+      "effects_observed": [
+        "no dominant spectacle VFX"
+      ],
+      "unknowns": [
+        "art source/licensing",
+        "soundtrack identity",
+        "camera/lens settings"
+      ]
+    },
+    {
+      "id": "ref_supermarket_01",
+      "filename": "video.mp4",
+      "duration_s": 32.298933,
+      "width": 480,
+      "height": 854,
+      "fps": 29.97003,
+      "audio": {
+        "sample_rate_hz": 44100,
+        "channels": 2,
+        "rms_median": 0.13078,
+        "rms_p90": 0.20967,
+        "centroid_median_hz": 2344.46,
+        "loudest_seconds": [
+          6,
+          2,
+          26,
+          28,
+          27
+        ]
+      },
+      "visual_tags": [
+        "stylized supermarket",
+        "blue store interior",
+        "shelves",
+        "staff/customers",
+        "boxes",
+        "umbrellas",
+        "overhead aisle"
+      ],
+      "story_beats": [
+        "store setup",
+        "staff/customer action",
+        "overhead geography",
+        "prop choreography",
+        "reaction"
+      ],
+      "camera_observations": [
+        "character mediums",
+        "low action angle",
+        "overhead layout",
+        "wide aisle axis"
+      ],
+      "animation_observations": [
+        "character blocking",
+        "prop movement",
+        "body/prop interaction"
+      ],
+      "effects_observed": [
+        "no dominant VFX"
+      ],
+      "unknowns": [
+        "camera path",
+        "soundtrack identity",
+        "source Blender scene"
+      ]
+    },
+    {
+      "id": "ref_gamers_ruined",
+      "filename": "How-Gamers-Ruined-SnapYT.App.mp4",
+      "duration_s": 37.162667,
+      "width": 360,
+      "height": 640,
+      "fps": 29.97003,
+      "audio": {
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "rms_median": 0.15993,
+        "rms_p90": 0.24554,
+        "centroid_median_hz": 1856.05,
+        "loudest_seconds": [
+          34,
+          27,
+          33,
+          30,
+          17
+        ]
+      },
+      "visual_tags": [
+        "snowy game world",
+        "player avatars",
+        "group memorial",
+        "photo props",
+        "campfire",
+        "fantasy interruption"
+      ],
+      "story_beats": [
+        "gameplay setup",
+        "player group",
+        "memorial close-up",
+        "community interaction",
+        "emotional beat",
+        "action interruption"
+      ],
+      "camera_observations": [
+        "wide multiplayer geography",
+        "memorial/photo insert",
+        "group coverage",
+        "late action cut"
+      ],
+      "animation_observations": [
+        "group blocking",
+        "character idle/performance",
+        "action interruption"
+      ],
+      "effects_observed": [
+        "warm firelight",
+        "glow/energy burst",
+        "snowy-night atmosphere"
+      ],
+      "unknowns": [
+        "music/SFX",
+        "BPM",
+        "camera transforms",
+        "source game assets"
+      ]
+    }
+  ],
+  "global_motion_proxy_summary": {
+    "sample_hz": 10,
+    "frame_scale": 0.3333,
+    "per_clip": {
+      "ref_cats_snap": {
+        "accepted_samples": 221,
+        "median_abs_x_px_s_analysis": 29.31,
+        "p90_abs_x_px_s_analysis": 146.65,
+        "median_abs_y_px_s_analysis": 49.3,
+        "p90_abs_y_px_s_analysis": 159.82,
+        "median_abs_rotation_deg_s": 8.09,
+        "p90_abs_rotation_deg_s": 32.61
+      },
+      "ref_armored_car": {
+        "accepted_samples": 339,
+        "median_abs_x_px_s_analysis": 26.94,
+        "p90_abs_x_px_s_analysis": 139.69,
+        "median_abs_y_px_s_analysis": 40.64,
+        "p90_abs_y_px_s_analysis": 158.58,
+        "median_abs_rotation_deg_s": 3.52,
+        "p90_abs_rotation_deg_s": 19.11
+      },
+      "ref_thanos_argument": {
+        "accepted_samples": 520,
+        "median_abs_x_px_s_analysis": 19.82,
+        "p90_abs_x_px_s_analysis": 128.59,
+        "median_abs_y_px_s_analysis": 20.83,
+        "p90_abs_y_px_s_analysis": 135.28,
+        "median_abs_rotation_deg_s": 1.17,
+        "p90_abs_rotation_deg_s": 8.18
+      },
+      "ref_dog_upright": {
+        "accepted_samples": 265,
+        "median_abs_x_px_s_analysis": 22.03,
+        "p90_abs_x_px_s_analysis": 90.57,
+        "median_abs_y_px_s_analysis": 24.63,
+        "p90_abs_y_px_s_analysis": 144.55,
+        "median_abs_rotation_deg_s": 3.45,
+        "p90_abs_rotation_deg_s": 19.65
+      },
+      "ref_morgue_light": {
+        "accepted_samples": 303,
+        "median_abs_x_px_s_analysis": 22.72,
+        "p90_abs_x_px_s_analysis": 106.41,
+        "median_abs_y_px_s_analysis": 22.18,
+        "p90_abs_y_px_s_analysis": 135.98,
+        "median_abs_rotation_deg_s": 3.62,
+        "p90_abs_rotation_deg_s": 20.16
+      },
+      "ref_picasso_inheritance": {
+        "accepted_samples": 280,
+        "median_abs_x_px_s_analysis": 43.84,
+        "p90_abs_x_px_s_analysis": 174.56,
+        "median_abs_y_px_s_analysis": 36.82,
+        "p90_abs_y_px_s_analysis": 141.59,
+        "median_abs_rotation_deg_s": 8.05,
+        "p90_abs_rotation_deg_s": 32.67
+      },
+      "ref_supermarket_01": {
+        "accepted_samples": 257,
+        "median_abs_x_px_s_analysis": 29.21,
+        "p90_abs_x_px_s_analysis": 116.05,
+        "median_abs_y_px_s_analysis": 45.68,
+        "p90_abs_y_px_s_analysis": 195.81,
+        "median_abs_rotation_deg_s": 3.2,
+        "p90_abs_rotation_deg_s": 16.87
+      },
+      "ref_gamers_ruined": {
+        "accepted_samples": 325,
+        "median_abs_x_px_s_analysis": 17.84,
+        "p90_abs_x_px_s_analysis": 89.03,
+        "median_abs_y_px_s_analysis": 17.92,
+        "p90_abs_y_px_s_analysis": 122.46,
+        "median_abs_rotation_deg_s": 3.2,
+        "p90_abs_rotation_deg_s": 17.42
+      }
+    }
+  },
+  "cut_detection": {
+    "method": "10 Hz sampled RGB histogram Bhattacharyya distance >0.48",
+    "note": "candidate markers only; movement/lighting can create false positives; manual review required"
+  }
+}
