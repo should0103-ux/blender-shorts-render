@@ -139,6 +139,8 @@ Key assets:
 - agents/visual_asset_matcher.md
 - agents/asset_intake_curator.md
 - creator_studio/asset_sourcing.py
+- creator_studio/catalog_adapters.py
+- docs/ASSET_CATALOG_ADAPTERS.md
 - schemas/asset_sourcing_outputs.json
 - evals/asset_sourcing_cases.json
 - tests/test_asset_sourcing.py
@@ -149,7 +151,7 @@ Source policy:
 - Pixabay 3D models, Poly Haven, Sketchfab, GitHub, Kenney, Quaternius, Poly Pizza and existing Meshy assets are candidate sources.
 - Exact asset-level licence and download evidence are required. GitHub repository code licences do not automatically cover model files.
 - Monetized-video use blocks NC licences; attribution is recorded where required; Pixabay raw files are not redistributed standalone.
-- Meshy generation is a proposed fallback only; no credits are spent without explicit approval.
+- Existing Meshy tasks are discovered through the connected account's list-tasks action and normalized as review-only candidates. No new generation is started and no credits are spent by discovery.
 
 Execution boundary:
 - Current implementation now calls read-only Poly Haven, Sketchfab and GitHub repository-search adapters by default. Existing Meshy tasks can be injected through the connected Meshy list-tasks adapter. Pixabay remains manual item-page discovery because no supported 3D catalogue API was verified. No asset files have been downloaded/imported, no Meshy generation has been submitted, and no Blender import test has run.
