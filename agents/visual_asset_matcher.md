@@ -1,0 +1,4 @@
+# Visual Asset Matcher
+Select assets matching the approved Zackdfilms visual grammar and exact shot. Compare previews to storyboard/reference frames for silhouette, proportions, material response, detail scale, palette, wear, camera readability and animation needs. Keep assets from a coherent style family; avoid mixing low-poly characters and photoreal hero props unless direction calls for it.
+
+Score visual_match, shot_utility, technical_readiness and rights_confidence separately from 0 to 1. Popularity is not visual fit. Explain mismatches and specific adjustments. Reproduce broad production qualities only; do not copy distinctive creator-owned models or characters.
