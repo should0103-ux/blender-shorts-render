@@ -14,6 +14,13 @@ from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_DIR = ROOT / "agents"
+KNOWLEDGE_DIR = ROOT / "knowledge"
+
+
+def _reference_knowledge() -> str:
+    base = (KNOWLEDGE_DIR / "reference_storytelling_patterns.md").read_text(encoding="utf-8")
+    multi = KNOWLEDGE_DIR / "multi_video_production_intelligence_2026-12-04.md"
+    return base + ("\\n\\n" + multi.read_text(encoding="utf-8") if multi.is_file() else "")
 
 AgentCall = Callable[[str, str, dict[str, Any]], str]
 
@@ -91,7 +98,7 @@ def run_topic_script_department(
 
     topic_result = _call(agent_call, "topic_discovery", {
         "brief": brief,
-        "reference_knowledge": (ROOT / "knowledge/reference_storytelling_patterns.md").read_text(encoding="utf-8"),
+        "reference_knowledge": _reference_knowledge(),
     })
     topics = topic_result.get("topics")
     if not isinstance(topics, list) or not topics:
