@@ -20,7 +20,7 @@ KNOWLEDGE_DIR = ROOT / "knowledge"
 def _reference_knowledge() -> str:
     base = (KNOWLEDGE_DIR / "reference_storytelling_patterns.md").read_text(encoding="utf-8")
     multi = KNOWLEDGE_DIR / "multi_video_production_intelligence_2026-12-04.md"
-    return base + ("\\n\\n" + multi.read_text(encoding="utf-8") if multi.is_file() else "")
+    return base + ("\n\n" + multi.read_text(encoding="utf-8") if multi.is_file() else "")
 
 AgentCall = Callable[[str, str, dict[str, Any]], str]
 
