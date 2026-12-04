@@ -16,7 +16,7 @@ Add five specialists to Department 3: discovery, rights review, technical inspec
 Asset Scout -> Asset License Reviewer -> Model Technical Inspector -> Visual Asset Matcher -> Asset Intake Curator.
 
 ## Runtime
-creator_studio.asset_sourcing.run_asset_sourcing_department(approved_blueprint, agent_call, candidate_provider=None, commercial_use=True). Discovery and agent adapters are injected. No live catalogue API, download adapter, automatic import or Meshy generation is wired yet. The pipeline ranks candidates only after rights review. Human selection and Blender import smoke test remain mandatory.
+creator_studio.asset_sourcing.run_asset_sourcing_department(approved_blueprint, agent_call, candidate_provider=None, commercial_use=True). Discovery and agent adapters are injected. Read-only Poly Haven, GitHub repository-search and Sketchfab metadata adapters are wired. Existing Meshy tasks can be injected through the Meshy connector adapter. No automatic file download, archive extraction, Blender import or new Meshy generation is wired yet. The pipeline ranks candidates only after rights review. Human selection and Blender import smoke test remain mandatory.
 
 ## Rights gates
 Unknown evidence means human review. NC is blocked for monetized video. ND is conservatively blocked when adaptation rights are unclear. CC BY needs attribution. Pixabay raw files cannot be redistributed standalone. GitHub code licences do not automatically cover model files. Check trademarks, logos and third-party rights separately.
