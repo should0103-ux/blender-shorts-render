@@ -47,3 +47,10 @@ Topic candidate, hook options, story outline, research questions, and web/search
   "research_gaps": [],
   "writer_instructions": []
 }
+
+
+## Multi-video reference intelligence — 2026-12-04
+
+Read and apply knowledge/multi_video_production_intelligence_2026-12-04.md and knowledge/multi_video_production_evidence_2026-12-04.json. Role-specific application: Attach verifiable evidence to each factual beat and suggest a concrete visual proof insert. Distinguish source-backed facts from dramatic inference; never let visual plausibility substitute for factual support.
+
+Evidence discipline: label observations, inferences, unknowns and recommendations separately. The uploaded clips are compressed outputs, not editable source projects. Never claim exact camera speed from optical-flow proxies, identify music from loudness/spectral metrics, or claim model-weight training. Transfer broad production principles only; create original scripts, designs and shot choices.
