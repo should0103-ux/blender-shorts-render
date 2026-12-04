@@ -4,6 +4,7 @@ import json
 import os
 import urllib.parse
 import urllib.request
+from urllib.parse import urlparse
 from typing import Any, Callable
 
 JsonFetcher = Callable[[str, dict[str, str]], Any]
@@ -130,3 +131,57 @@ def normalize_meshy_tasks(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "rights_notes": "Existing Meshy task found. Confirm account ownership and applicable Meshy terms; download only after human selection."
         })
     return results
+
+
+MESHY_COMMUNITY_LIBRARY_URL = "https://www.meshy.ai/free-3d-models"
+# Keep catalogue intake focused on neutral storytelling assets.
+_BLOCKED_CONTENT_MARKERS = ("weapon", "firearm", "gun", "knife", "ammunition", "explosive", "drug", "tobacco", "alcohol", "gambling")
+
+def normalize_meshy_community_results(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Normalize results obtained by a permitted browser/search connector from Meshy's public community library.
+
+    Meshy's public catalogue is a website, not the user's personal list_tasks endpoint.
+    This function intentionally does not invent a private API or download URL.
+    """
+    normalized = []
+    for row in results:
+        if not isinstance(row, dict):
+            continue
+        title = str(row.get("title") or row.get("name") or "").strip()
+        page_url = row.get("asset_page_url") or row.get("url")
+        if not title or not isinstance(page_url, str):
+            continue
+        parsed = urlparse(page_url)
+        if parsed.scheme != "https" or parsed.hostname not in {"meshy.ai", "www.meshy.ai"}:
+            continue
+        safety_text = " ".join(str(row.get(key) or "") for key in ("title", "name", "category", "tags", "description")).lower()
+        if any(marker in safety_text for marker in _BLOCKED_CONTENT_MARKERS):
+            continue
+        stable_id = str(row.get("model_id") or row.get("id") or parsed.path.rstrip("/").split("/")[-1]).strip()
+        if not stable_id:
+            continue
+        normalized.append({
+            "candidate_id": f"meshy-community:{stable_id}",
+            "asset_id": f"meshy_community_{stable_id}",
+            "source_name": "Meshy Community Library",
+            "source_type": "Meshy Community Library",
+            "asset_page_url": page_url,
+            "download_url": None,
+            "author": row.get("author") or row.get("creator"),
+            "license_id": row.get("license_id") or "CC0",
+            "license_url": row.get("license_url") or "https://creativecommons.org/publicdomain/zero/1.0/",
+            "license_verified": False,
+            "attribution_text": row.get("attribution_text"),
+            "format": row.get("format"),
+            "dimensions_m": row.get("dimensions_m"),
+            "polycount": row.get("polycount"),
+            "rigged": row.get("rigged"),
+            "animated": row.get("animated"),
+            "texture_maps": row.get("texture_maps") or [],
+            "thumbnail_url": row.get("thumbnail_url"),
+            "description": row.get("description"),
+            "catalogue_query": row.get("catalogue_query"),
+            "rights_decision": "needs_human_review",
+            "rights_notes": "Meshy community library listing. Confirm the exact item page, current community terms, third-party rights and account download eligibility before intake."
+        })
+    return normalized
