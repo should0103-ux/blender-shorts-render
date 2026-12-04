@@ -1,0 +1,22 @@
+[
+  {
+    "id": "stable-asset-id",
+    "expect": "Duplicate asset IDs are rejected"
+  },
+  {
+    "id": "missing-dependency",
+    "expect": "Unknown asset dependencies are rejected"
+  },
+  {
+    "id": "unknown-shot-reference",
+    "expect": "Scene assembly cannot reference shots absent from approved blueprint"
+  },
+  {
+    "id": "non-destructive-gate",
+    "expect": "Handoff is plan-only and requires human approval before Blender execution"
+  },
+  {
+    "id": "unapproved-blueprint",
+    "expect": "Unapproved blueprint blocks the department"
+  }
+]

@@ -22,6 +22,7 @@ For every new department:
 |---|---|---|---|---|
 | 1. Topic + Script | Topic discovery, story structure, hook analysis, script research, original script writing | `feature/topic-script-department-v1` | [PR #3](https://github.com/should0103-ux/blender-shorts-render/pull/3) | Implemented as a provider-neutral orchestration and validation layer; external model/research adapters still need wiring and live verification |
 | 2. Pre-production, Planning & Direction | Script breakdown, visual direction, asset breakdown, shot planning, continuity review | `feature/preproduction-planning-direction-v1` | [PR #4](https://github.com/should0103-ux/blender-shorts-render/pull/4) | Implemented as a provider-neutral orchestration and validation layer; human approval required before asset creation/animation |
+| 3. Blender Asset & Scene Production | Asset specification, character build planning, environment/prop planning, materials/lookdev, scene assembly validation | `feature/blender-asset-scene-production-v1` | [PR #5](https://github.com/should0103-ux/blender-shorts-render/pull/5) | Initial implementation committed; PR open. Plan-only handoff, no Blender execution or real asset creation yet; CI pending |
 
 ## Department 1 — Topic + Script
 
@@ -71,7 +72,7 @@ Key assets:
 - `evals/reference_video_motion_cases.json`
 - `tests/test_preproduction.py`
 - `docs/PREPRODUCTION_PLANNING_DIRECTION_V1.md`
-- `docs/POSE_TRACKING_SETUP.md` (if present on this branch)
+- `docs/POSE_TRACKING_SETUP.md`
 
 Reference-video analysis boundaries:
 - The supermarket clip's image-motion analysis is committed as reusable knowledge.
@@ -80,12 +81,42 @@ Reference-video analysis boundaries:
 - Pose tracking must not be described as verified on the reference clip until model inference has actually been run and its output inspected.
 - Model-weight fine-tuning has not been performed; current training consists of prompts, structured knowledge, runtime wiring, and evaluation fixtures.
 
+## Department 3 — Blender Asset & Scene Production
+
+Specialists:
+- Asset Specification
+- Character Build Planner
+- Environment & Prop Build Planner
+- Materials & Look Development Planner
+- Scene Assembly & Validation
+
+Key assets:
+- `agents/asset_specification.md`
+- `agents/character_build_planner.md`
+- `agents/environment_prop_build_planner.md`
+- `agents/materials_lookdev_planner.md`
+- `agents/scene_assembly_validator.md`
+- `creator_studio/production.py`
+- `schemas/production_outputs.json`
+- `evals/production_cases.json`
+- `tests/test_production.py`
+- `docs/BLENDER_ASSET_SCENE_PRODUCTION_V1.md`
+- `.github/workflows/production-tests.yml`
+
+Execution boundaries:
+- Current implementation generates a validated plan-only handoff.
+- It does not create or modify Blender assets/scenes or render frames.
+- Existing .blend files and renderer baseline remain read-only.
+- A Blender execution adapter, versioned output/rollback policy and real-scene validation remain future work.
+- Human approval is mandatory before execution.
+
 ## Verification ledger
 
 - Topic + Script: previous CI pass recorded in project handoff (run 47232136787); re-check current branch/PR before merging.
 - Pre-production: CI pass recorded for commit `bac3527fe03aa0c1dddd460b503f221839a01101` (run [47235759244](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47235759244)).
+- Blender Asset & Scene Production: workflow added; CI pending as of this registry update.
 - Pull requests are not considered merged merely because CI passes. Confirm merge state in GitHub before calling a department integrated into the base branch.
 
 ## Next department
 
-Do not start the next department by recreating these assets. Build on the existing branches and interfaces, inspect this registry and the canonical project brief first, and record the next department here as soon as its first durable milestone is committed.
+Continue from this department's validated plan contract. The next logical production layer is a non-destructive Blender execution/automation adapter, but only after this department's tests and PR are validated. Do not recreate existing analysis or modify the renderer baseline.
