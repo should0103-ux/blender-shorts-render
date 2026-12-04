@@ -1,0 +1,108 @@
+"""Read-only catalogue adapters. Search metadata only; never download or execute assets."""
+from __future__ import annotations
+import json
+import os
+import urllib.parse
+import urllib.request
+from typing import Any, Callable
+
+JsonFetcher = Callable[[str, dict[str, str]], Any]
+
+def _fetch_json(url: str, headers: dict[str, str] | None = None) -> Any:
+    request = urllib.request.Request(url, headers={"User-Agent":"ZackdfilmsAssetScout/1.0", **(headers or {})})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        if response.status != 200:
+            raise RuntimeError(f"catalogue returned HTTP {response.status}")
+        return json.loads(response.read().decode("utf-8"))
+
+def _tokens(query: str) -> set[str]:
+    return {part.lower() for part in query.replace("-", " ").replace("_", " ").split() if len(part) > 1}
+
+def search_polyhaven_models(query: str, fetch_json: JsonFetcher = _fetch_json, limit: int = 30) -> list[dict[str, Any]]:
+    """Search Poly Haven's public CC0 model catalogue; no key required."""
+    if limit < 1 or limit > 100:
+        raise ValueError("limit must be between 1 and 100")
+    url = "https://api.polyhaven.com/assets?type=models"
+    data = fetch_json(url, {})
+    terms = _tokens(query)
+    results = []
+    for asset_id, row in data.items():
+        haystack = " ".join([str(row.get("name", "")), str(row.get("description", "")),
+            str(row.get("category", "")), " ".join(row.get("tags", []))]).lower()
+        if terms and not all(term in haystack for term in terms):
+            continue
+        results.append({
+            "candidate_id": f"polyhaven:{asset_id}", "asset_id": f"polyhaven_{asset_id}",
+            "source_name": "Poly Haven", "source_type": "Poly Haven",
+            "asset_page_url": f"https://polyhaven.com/a/{urllib.parse.quote(asset_id)}",
+            "download_url": None, "download_options_endpoint": f"https://api.polyhaven.com/files/{urllib.parse.quote(asset_id)}",
+            "author": ", ".join(row.get("authors", {}).keys()) or None,
+            "license_id": "CC0-1.0", "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "license_verified": True, "attribution_text": None, "format": None,
+            "dimensions_m": None, "polycount": row.get("polycount"), "rigged": None, "animated": None,
+            "texture_maps": [], "thumbnail_url": row.get("thumbnail_url"),
+            "description": row.get("description"), "source_metadata": row,
+            "rights_decision": "needs_human_review"
+        })
+    results.sort(key=lambda item: (item.get("polycount") is not None, item.get("download_count", 0)), reverse=True)
+    return results[:limit]
+
+def get_polyhaven_download_options(asset_id: str, fetch_json: JsonFetcher = _fetch_json) -> dict[str, Any]:
+    if not asset_id or "/" in asset_id or ".." in asset_id:
+        raise ValueError("invalid Poly Haven asset ID")
+    return fetch_json(f"https://api.polyhaven.com/files/{urllib.parse.quote(asset_id)}", {})
+
+def search_github_model_repositories(query: str, fetch_json: JsonFetcher = _fetch_json,
+                                     token: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
+    """Find repository leads only. Never treat repository code licence as model-file permission."""
+    if not query.strip():
+        raise ValueError("query is required")
+    params = urllib.parse.urlencode({"q": query + " 3d model", "per_page": min(max(limit, 1), 30)})
+    headers = {"Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}
+    token = token or os.getenv("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    payload = fetch_json("https://api.github.com/search/repositories?" + params, headers)
+    results = []
+    for repo in payload.get("items", []):
+        full_name = repo.get("full_name")
+        if not full_name:
+            continue
+        results.append({
+            "candidate_id": f"github-repo:{full_name}", "asset_id": f"github_{full_name.replace('/', '_')}",
+            "source_name": "GitHub repository lead", "source_type": "GitHub",
+            "asset_page_url": repo.get("html_url"), "download_url": None, "author": (repo.get("owner") or {}).get("login"),
+            "license_id": ((repo.get("license") or {}).get("spdx_id")) or None,
+            "license_url": ((repo.get("license") or {}).get("url")) or None,
+            "license_verified": False, "attribution_text": None, "format": None,
+            "description": repo.get("description"), "stars": repo.get("stargazers_count"),
+            "rights_decision": "needs_human_review",
+            "rights_notes": "Repository metadata is a discovery lead only; verify licence coverage of exact model files."
+        })
+    return results
+
+def search_sketchfab_models(query: str, fetch_json: JsonFetcher = _fetch_json, limit: int = 20) -> list[dict[str, Any]]:
+    """Search public Sketchfab model metadata; downloading requires user OAuth."""
+    if not query.strip():
+        raise ValueError("query is required")
+    params = urllib.parse.urlencode({"type":"models", "q":query, "downloadable":"true", "count":min(max(limit,1),30)})
+    payload = fetch_json("https://api.sketchfab.com/v3/search?" + params, {})
+    results = []
+    for model in payload.get("results", []):
+        uid = model.get("uid")
+        if not uid:
+            continue
+        license_info = model.get("license") or {}
+        results.append({
+            "candidate_id": f"sketchfab:{uid}", "asset_id": f"sketchfab_{uid}",
+            "source_name": "Sketchfab", "source_type": "Sketchfab",
+            "asset_page_url": model.get("viewerUrl") or f"https://sketchfab.com/3d-models/{uid}",
+            "download_url": None, "author": (model.get("user") or {}).get("displayName"),
+            "license_id": license_info.get("label"), "license_url": license_info.get("url"),
+            "license_verified": False, "attribution_text": None, "format": None,
+            "thumbnail_url": ((model.get("thumbnails") or {}).get("images") or [{}])[0].get("url"),
+            "description": model.get("description"), "downloadable": model.get("isDownloadable", False),
+            "rights_decision": "needs_human_review",
+            "rights_notes": "Confirm exact model licence and authenticate the user before requesting its download."
+        })
+    return results
