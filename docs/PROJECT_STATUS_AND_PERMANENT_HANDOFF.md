@@ -69,3 +69,13 @@ This file is the durable index for completed and in-progress department work. Up
 - Topic + Script PR #3: https://github.com/should0103-ux/blender-shorts-render/pull/3
 - Pre-production PR #4: https://github.com/should0103-ux/blender-shorts-render/pull/4
 - Last recorded PR #4 CI run: https://github.com/should0103-ux/blender-shorts-render/actions/runs/47235759244
+
+
+## 3A import-validation automation update — 2026-12-04
+
+The latest asset-sourcing branch adds:
+- A live Gobkit manifest fetcher that selects three representative CC0 models (environment prop, animated animal, animated human), validates exact model/pack licence evidence and allowlisted source URLs, downloads GLB binaries, checks the binary glTF signature, and records SHA-256, byte size and source provenance.
+- A Blender background smoke-test script that imports each binary in a fresh scene, checks mesh objects plus rig/action metadata, and renders a small PNG.
+- A CI job that installs Blender, executes the download/import/render sequence, and uploads the test assets and evidence bundle for 30 days.
+
+This closes the **automation implementation gap**, not the validation gate itself. The chat runtime cannot resolve external DNS and does not have Blender installed. Department 3A remains blocked until a latest-head GitHub Actions run passes both unit tests and the real Blender import/smoke-render job, and the resulting artifact is inspected. No actual import pass is claimed and no existing `.blend` files are changed.
