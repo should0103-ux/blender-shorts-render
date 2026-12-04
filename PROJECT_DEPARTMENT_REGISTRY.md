@@ -159,3 +159,14 @@ Execution boundary:
 - Eligible candidates still require human selection, verified download, provenance manifest and Blender import smoke test.
 - Existing .blend files remain untouched.
 - Asset Sourcing PR #6: fixed the undefined licence-marker constant, separated NC and ND checks, hardened catalogue failure handling, and added Meshy community normalizer tests. GitHub returned no push or pull_request run for head 1fba6f3337221ecc263476581ffca299060faad4; CI remains unverified. Local test execution could not run because the container could not resolve github.com. Committed tests do not equal passing CI.
+
+
+## 3A import-validation automation update — 2026-12-04
+
+Committed on `feature/production-asset-sourcing-v1`:
+- `tools/validate_asset_imports.py`: fetches the live Gobkit manifest, selects exact environment/animal/human model entries, requires explicit CC0 evidence, downloads only allowlisted HTTPS Gobkit GLBs, validates binary glTF headers, and writes source/licence/size/SHA-256 provenance.
+- `tools/blender_asset_smoke_test.py`: imports each downloaded GLB in a clean Blender background scene, checks mesh/armature/action presence, and produces a low-resolution PNG smoke render.
+- `.github/workflows/asset-sourcing-tests.yml`: adds a dedicated `blender-import-validation` job and uploads model binaries, provenance, Blender report and smoke renders as a 30-day artifact.
+- `docs/PRODUCTION_ASSET_SOURCING_V1.md`: documents the exact acceptance gate and run procedure.
+
+**Status: automation committed; gate still pending.** The current chat runtime cannot resolve external DNS and has no local Blender executable. The new GitHub Actions run must complete successfully, and its artifact must be inspected before 3A is marked validated. No assets are claimed as downloaded/imported yet. Existing `.blend` files remain untouched.
