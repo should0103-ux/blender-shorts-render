@@ -1,0 +1,105 @@
+"""Provider-neutral 3D asset sourcing, rights gating and intake manifests."""
+from __future__ import annotations
+import hashlib, json
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any, Callable, Mapping, Sequence
+
+AGENTS = ("asset_scout", "asset_license_reviewer", "model_technical_inspector", "visual_asset_matcher", "asset_intake_curator")
+ALLOWED_FORMATS = {".blend", ".glb", ".gltf", ".fbx", ".obj", ".usd", ".usdz"}
+BLOCKED_LICENSE_MARKERS = ("CC-BY-NC", "BY-NC", "NONCOMMERCIAL", "CC-BY-ND", "BY-ND")
+SAFE_DECISIONS = {"approved", "approved_with_attribution"}
+
+@dataclass
+class AssetSourcingResult:
+    status: str
+    candidates: list[dict[str, Any]] = field(default_factory=list)
+    selected: list[dict[str, Any]] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    handoff: dict[str, Any] = field(default_factory=dict)
+
+def _load_instruction(name: str) -> str:
+    return (Path(__file__).resolve().parent.parent / "agents" / (name + ".md")).read_text(encoding="utf-8")
+
+def _parse(raw: str, agent: str) -> dict[str, Any]:
+    try: value = json.loads(raw)
+    except (TypeError, json.JSONDecodeError) as exc: raise ValueError(f"{agent} returned invalid JSON: {exc}") from exc
+    if not isinstance(value, dict): raise ValueError(f"{agent} output must be a JSON object")
+    return value
+
+def assess_candidate(candidate: Mapping[str, Any], commercial_use: bool = True) -> list[str]:
+    issues = []
+    for key in ("candidate_id", "asset_id", "source_name", "asset_page_url", "license_id", "license_url"):
+        if not candidate.get(key): issues.append("missing " + key)
+    if candidate.get("license_verified") is not True: issues.append("licence evidence is not verified")
+    license_id = str(candidate.get("license_id") or "").upper().replace("_", "-")
+    if commercial_use and any(marker in license_id for marker in BLOCKED_LICENSE_MARKERS):
+        issues.append("licence is incompatible with monetized/commercial production")
+    if not candidate.get("download_url"): issues.append("download URL is not verified")
+    fmt = str(candidate.get("format") or "").lower()
+    if fmt and not any(fmt.endswith(ext) for ext in ALLOWED_FORMATS): issues.append("unsupported model format: " + fmt)
+    if candidate.get("rights_decision") not in SAFE_DECISIONS: issues.append("rights decision is not approved")
+    if candidate.get("rights_decision") == "approved_with_attribution" and not candidate.get("attribution_text"):
+        issues.append("attribution text is required but missing")
+    return issues
+
+def score_candidate(candidate: Mapping[str, Any]) -> float:
+    weights = (("visual_match", .40), ("shot_utility", .25), ("technical_readiness", .20), ("rights_confidence", .15))
+    return round(sum(max(0.0, min(1.0, float(candidate.get(k, 0)))) * w
+                     for k, w in weights if isinstance(candidate.get(k), (int, float))), 4)
+
+def build_asset_manifest(candidate: Mapping[str, Any], source_file: str | Path, checked_on: str | None = None) -> dict[str, Any]:
+    path = Path(source_file)
+    if not path.is_file(): raise FileNotFoundError(path)
+    suffix = path.suffix.lower()
+    if suffix not in ALLOWED_FORMATS: raise ValueError("unsupported asset format: " + suffix)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return {"asset_id": candidate["asset_id"], "candidate_id": candidate["candidate_id"],
+            "source_name": candidate["source_name"], "asset_page_url": candidate["asset_page_url"],
+            "author": candidate.get("author"), "license_id": candidate["license_id"],
+            "license_url": candidate["license_url"], "license_verified": candidate.get("license_verified") is True,
+            "attribution_text": candidate.get("attribution_text"), "checked_on": checked_on or date.today().isoformat(),
+            "source_filename": path.name, "format": suffix[1:], "file_size_bytes": path.stat().st_size,
+            "sha256": digest, "status": "source_file_verified_pending_blender_import", "blender_import_tested": False}
+
+def run_asset_sourcing_department(approved_blueprint: Mapping[str, Any],
+    agent_call: Callable[[str, str, dict[str, Any]], str],
+    candidate_provider: Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]] | None = None,
+    commercial_use: bool = True) -> AssetSourcingResult:
+    if approved_blueprint.get("approval_status") != "approved":
+        return AssetSourcingResult(status="blocked", errors=["Approved production blueprint is required"])
+    if not approved_blueprint.get("asset_inventory"):
+        return AssetSourcingResult(status="blocked", errors=["Blueprint asset_inventory is required"])
+    discovered = [dict(x) for x in (candidate_provider(approved_blueprint) if candidate_provider else [])]
+    shared = {"approved_blueprint": dict(approved_blueprint), "candidate_records": discovered,
+      "commercial_or_monetized_video": commercial_use, "no_download_or_paid_generation": True,
+      "source_policy": {"Pixabay":"verify exact item page and Pixabay License; no standalone raw-file redistribution",
+       "GitHub":"model files need explicit applicable licence; code licence alone is insufficient",
+       "Sketchfab":"verify exact downloadable model licence", "Poly Haven/Kenney/Quaternius":"verify exact asset or pack terms",
+       "Meshy":"reuse existing user assets first; new generation may consume credits and needs explicit approval"}}
+    outputs = {}
+    for name in AGENTS:
+        try: outputs[name] = _parse(agent_call(name, _load_instruction(name), {**shared, "previous_outputs": outputs}), name)
+        except Exception as exc: return AssetSourcingResult(status="needs_revision", errors=[str(exc)])
+        if outputs[name].get("blockers"):
+            return AssetSourcingResult(status="blocked", candidates=discovered, errors=[name + " reported blockers"])
+    reviews = outputs.get("asset_license_reviewer", {}).get("reviews", [])
+    review_by_id = {x.get("candidate_id"): x for x in reviews if isinstance(x, dict)}
+    ranked = []
+    for raw in discovered:
+        item = dict(raw)
+        review = review_by_id.get(item.get("candidate_id"), {})
+        item.update({k:v for k,v in review.items() if k != "candidate_id"})
+        item["score"] = score_candidate(item)
+        item["gate_issues"] = assess_candidate(item, commercial_use)
+        item["eligible"] = not item["gate_issues"]
+        ranked.append(item)
+    ranked.sort(key=lambda x: (x["eligible"], x["score"]), reverse=True)
+    selected = [x for x in ranked if x["eligible"]][:int(approved_blueprint.get("asset_candidate_limit", 10))]
+    status = "ready_for_human_approval" if selected else ("needs_rights_or_source_review" if ranked else "no_candidates_found")
+    handoff = {"department":"production_asset_sourcing_v1","status":status,"selected_candidates":selected,
+      "unresolved_candidates":[x for x in ranked if not x["eligible"]], "requires_human_selection_before_download":True,
+      "requires_import_smoke_test_before_ingestion":True, "paid_generation_performed":False,
+      "existing_blend_files_mutated":False}
+    return AssetSourcingResult(status=status, candidates=ranked, selected=selected, handoff=handoff)
