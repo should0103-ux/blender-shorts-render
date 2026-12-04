@@ -143,6 +143,8 @@ def normalize_meshy_community_results(results: list[dict[str, Any]]) -> list[dic
     Meshy's public catalogue is a website, not the user's personal list_tasks endpoint.
     This function intentionally does not invent a private API or download URL.
     """
+    if not isinstance(results, list):
+        return []
     normalized = []
     for row in results:
         if not isinstance(row, dict):
