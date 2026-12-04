@@ -187,3 +187,66 @@ def normalize_meshy_community_results(results: list[dict[str, Any]]) -> list[dic
             "rights_notes": "Meshy community library listing. Confirm the exact item page, current community terms, third-party rights and account download eligibility before intake."
         })
     return normalized
+
+
+GOBKIT_FREE_API = "https://gobkit.com/api/free"
+GOBKIT_ALLOWED_KINDS = {"characters", "animals", "environment"}
+
+def search_gobkit_models(query: str, fetch_json: JsonFetcher = _fetch_json, limit: int = 50) -> list[dict[str, Any]]:
+    """Search Gobkit's public no-auth CC0 manifest for GLB models in neutral asset packs."""
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("query is required")
+    if limit < 1 or limit > 200:
+        raise ValueError("limit must be between 1 and 200")
+    payload = fetch_json(GOBKIT_FREE_API, {})
+    packs = payload.get("packs", []) if isinstance(payload, dict) else []
+    terms = _tokens(query)
+    results = []
+    for pack in packs:
+        if not isinstance(pack, dict) or pack.get("kind") not in GOBKIT_ALLOWED_KINDS:
+            continue
+        pack_license = str(pack.get("license") or payload.get("license") or "")
+        if "CC0" not in pack_license.upper():
+            continue
+        pack_name = str(pack.get("name") or "")
+        for model in pack.get("models", []):
+            if not isinstance(model, dict) or str(model.get("format") or "").lower() != "glb":
+                continue
+            name = str(model.get("name") or "").strip()
+            url = model.get("url")
+            parsed = urlparse(url) if isinstance(url, str) else None
+            if not name or parsed is None or parsed.scheme != "https" or parsed.hostname != "gobkit.com" or not parsed.path.lower().endswith(".glb"):
+                continue
+            model_license = str(model.get("license") or pack_license)
+            if "CC0" not in model_license.upper():
+                continue
+            haystack = (pack_name + " " + name + " " + str(model.get("description") or "")).lower()
+            if terms and not any(term in haystack for term in terms):
+                continue
+            model_id = str(model.get("id") or name.lower().replace(" ", "-"))
+            animations = model.get("animations") or pack.get("animations") or []
+            results.append({
+                "candidate_id": f"gobkit:{pack.get('id', 'pack')}:{model_id}",
+                "asset_id": f"gobkit_{pack.get('id', 'pack')}_{model_id}".replace(" ", "_"),
+                "source_name": "Gobkit",
+                "source_type": "Gobkit CC0 Library",
+                "asset_page_url": "https://gobkit.com/freebies",
+                "download_url": url,
+                "author": pack.get("author"),
+                "license_id": "CC0-1.0",
+                "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "license_verified": True,
+                "attribution_text": None,
+                "format": "glb",
+                "rigged": bool(model.get("rigged", pack.get("rigged", False))),
+                "animated": bool(animations),
+                "fps": model.get("fps", pack.get("fps")),
+                "animations": animations,
+                "thumbnail_url": model.get("thumbnail_url"),
+                "description": f"{pack_name}: {name}",
+                "rights_decision": "needs_human_review",
+                "rights_notes": "Official Gobkit free manifest marks this pack CC0; retain exact source URL and verify the downloaded file hash before use.",
+                "source_metadata": {"pack_id": pack.get("id"), "pack_name": pack_name, "model_id": model_id}
+            })
+    results.sort(key=lambda row: (row.get("rigged", False), row.get("animated", False)), reverse=True)
+    return results[:limit]
