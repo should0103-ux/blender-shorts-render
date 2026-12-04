@@ -104,3 +104,8 @@ This file is the durable index for completed and in-progress department work. Up
 - Limits: no literal every-frame human audit, calibrated camera speed, source rig/animation-curve recovery, reliable ASR, source separation or exact soundtrack identification. Rough tempo estimates are not confirmed BPM.
 - PR #7 was verified open/unmerged at head `9ebcfe18827937b9d5769b7eda9812a562d94aa3` before this follow-up; new evidence commits now advance that branch and require fresh CI verification.
 - **Next-department gate remains closed:** Department 3A Asset Sourcing & Intake still needs latest-head green CI, rights-cleared model binaries, SHA256/provenance, representative Blender imports and a smoke render. Do not begin Blender Execution & Automation until those checks pass.
+
+
+### Department 3A CI status correction — 2026-12-04
+
+The latest Department 3A branch head `67020042ffaee10eef93601dc03f8eb902a78850` **does have a successful CI run**: [Asset sourcing tests](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47242377927). PR #6 remains open/unmerged. Remaining gate items are actual rights-cleared asset binaries, SHA256/provenance manifests, representative Blender imports and a smoke render. Blender is not installed in the current execution container, and previous direct asset downloads failed DNS resolution.
