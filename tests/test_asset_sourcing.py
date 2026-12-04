@@ -59,6 +59,14 @@ class AssetSourcingTests(unittest.TestCase):
   self.assertEqual(result.status,"blocked")
 
 
+ def test_catalogue_provider_failure_returns_revision_state(self):
+  def fail(_): raise RuntimeError("offline")
+  def agent_call(*_): raise AssertionError("agents must not run when discovery fails")
+  result=run_asset_sourcing_department({"approval_status":"approved","asset_inventory":["tree"]},
+      agent_call,candidate_provider=fail)
+  self.assertEqual(result.status,"needs_revision")
+  self.assertIn("catalogue provider failed",result.errors[0])
+
  def test_no_derivatives_requires_human_review_for_adaptation(self):
   c=self.candidate(); c["license_id"]="CC-BY-ND-4.0"
   self.assertIn("NoDerivatives licence requires human review when model adaptation is planned", assess_candidate(c))
