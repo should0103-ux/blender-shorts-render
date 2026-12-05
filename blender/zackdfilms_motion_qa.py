@@ -51,6 +51,11 @@ def _rotation_delta(a,b):
     return math.degrees(a.to_quaternion().rotation_difference(b.to_quaternion()).angle)
 
 
+def _angular_velocity_vector(a,b):
+    axis,angle=a.to_quaternion().rotation_difference(b.to_quaternion()).to_axis_angle()
+    return axis * math.degrees(angle)
+
+
 def audit_loop(armature, action=None, frames=None, tolerance_degrees=0.5, tolerance_meters=0.001):
     if armature.type!="ARMATURE":
         raise ValueError("Loop audit requires an armature")
@@ -75,17 +80,26 @@ def audit_loop(armature, action=None, frames=None, tolerance_degrees=0.5, tolera
             loc=(a.translation-b.translation).length
             if rot>tolerance_degrees or loc>tolerance_meters:
                 pops.append({"bone":name,"rotation_delta_degrees":round(rot,4),"translation_delta_m":round(loc,6)})
-        speed=[]
+        speed=[]; angular_speed=[]
         for name,a0 in p_before.items():
             a1=p1[name]; b0=p0[name]; b1=p_after[name]
             incoming=(a1.translation-a0.translation).length
             outgoing=(b1.translation-b0.translation).length
             if max(incoming,outgoing)>tolerance_meters and abs(incoming-outgoing)>tolerance_meters:
                 speed.append({"bone":name,"incoming_m_per_frame":round(incoming,6),"outgoing_m_per_frame":round(outgoing,6)})
-        return {"ok":not pops and not speed,"armature":armature.name,"action":act.name,"frames":[f0,f1],
+            in_omega=_angular_velocity_vector(a0,a1)
+            out_omega=_angular_velocity_vector(b0,b1)
+            delta=(in_omega-out_omega).length
+            if delta>tolerance_degrees:
+                angular_speed.append({"bone":name,"incoming_degrees_per_frame":round(in_omega.length,4),
+                                      "outgoing_degrees_per_frame":round(out_omega.length,4),
+                                      "velocity_vector_delta_degrees":round(delta,4)})
+        return {"ok":not pops and not speed and not angular_speed,"armature":armature.name,"action":act.name,"frames":[f0,f1],
                 "pose_pops":pops[:30],"translation_speed_discontinuities":speed[:30],
+                "angular_velocity_discontinuities":angular_speed[:30],
                 "pose_pop_count":len(pops),"translation_speed_discontinuity_count":len(speed),
-                "note":"Read-only loop seam audit; both pose continuity and per-bone translation speed continuity are release gates. Review rotational velocity and playback visually too."}
+                "angular_velocity_discontinuity_count":len(angular_speed),
+                "note":"Read-only loop seam audit; pose, translation velocity and angular velocity continuity are release gates. Review playback visually too."}
     finally:
         scene.frame_set(old_frame)
         armature.animation_data.action=previous
