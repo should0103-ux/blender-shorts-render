@@ -19,6 +19,17 @@ REQUIRED_HANDOFF = {
     "blockers", "next_agent", "schema_version",
 }
 VALID_STATUSES = {"complete", "needs_review", "blocked"}
+DEPENDENCIES = {
+    "ZF-07": ("ZF-06",), "ZF-08": ("ZF-06",),
+    "ZF-09": ("ZF-06", "ZF-07", "ZF-08"),
+    "ZF-10": ("ZF-06", "ZF-07", "ZF-08", "ZF-09"),
+    "ZF-11": ("ZF-10",), "ZF-16": ("ZF-15",),
+    "ZF-21": ("ZF-20",), "ZF-26": ("ZF-21", "ZF-22"),
+    "ZF-28": ("ZF-26",), "ZF-29": ("ZF-28",),
+    "ZF-31": ("ZF-29",), "ZF-36": ("ZF-31", "ZF-32"),
+    "ZF-41": ("ZF-36",), "ZF-43": ("ZF-36",),
+    "ZF-45": ("ZF-41", "ZF-43"),
+}
 Executor = Callable[[dict[str, Any], str, dict[str, Any]], Mapping[str, Any]]
 
 
@@ -78,7 +89,7 @@ def execute_agent(
             f"role is not execution-enabled (registry status: {agent['status']})"
         ])
     deps = dependency_handoffs or {}
-    required = agent.get("depends_on", [])
+    required = tuple(agent.get("depends_on", [])) or DEPENDENCIES.get(agent_id, ())
     for dep_id in required:
         dep = deps.get(dep_id)
         if not dep or dep.get("status") != "complete":
