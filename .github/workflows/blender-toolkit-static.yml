@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - "feature/blender-python-production-toolkit-v1"
+      - "feature/blender-python-production-toolkit-v2"
 
 jobs:
   static-validation:
@@ -19,6 +20,13 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile Blender Python scripts without importing bpy
-        run: python -m py_compile blender/zackdfilms_scene_builder.py
+        run: python -m compileall -q blender
       - name: Validate example configuration JSON
         run: python -m json.tool production/shot_config.example.json > /dev/null
+          python -m json.tool production/blender_pipeline.example.json > /dev/null
+      - name: Verify modular toolkit files
+        run: |
+          test -f blender/zackdfilms/asset_intake.py
+          test -f blender/zackdfilms/animation.py
+          test -f blender/zackdfilms/camera.py
+          test -f blender/zackdfilms/qa.py
