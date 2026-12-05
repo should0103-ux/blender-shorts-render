@@ -60,7 +60,7 @@ def build_ffmpeg_command(
         raise ValueError("At least one rendered clip is required")
     if width <= 0 or height <= 0 or fps <= 0:
         raise ValueError("Output dimensions and FPS must be positive")
-    args = ["ffmpeg", "-hide_banner", "-y"]
+    args = ["ffmpeg", "-hide_banner", "-n"]
     for path in clip_paths:
         args += ["-i", str(path)]
     audio_index = None
@@ -148,4 +148,4 @@ def write_assembly_report(result: AssemblyResult, report_path: str) -> None:
     path.write_text(json.dumps({
         "status": result.status, "output_path": result.output_path,
         "command": result.command, "errors": result.errors or [],
-    }, indent=2) + "\\n", encoding="utf-8")
+    }, indent=2) + "\n", encoding="utf-8")
