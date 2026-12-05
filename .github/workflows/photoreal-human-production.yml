@@ -1,0 +1,74 @@
+name: Free Photoreal Human Blender Production
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/photoreal-human-production.yml"
+  push:
+    branches:
+      - "feature/blender-human-realism-v1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  photoreal-human:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils unzip libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+      - name: Install official Blender 4.2.3 LTS
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version
+      - name: Fetch pinned MPFB2 and CC0 MakeHuman system asset pack
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          git -C /tmp/mpfb2 checkout d9648f3257a0b9712281d466245f30d656250154
+          cd /tmp/mpfb2/src/mpfb
+          zip -qr /tmp/mpfb2-extension.zip .
+          "$HOME/blender/blender" --background --command extension install-file -r user_default -e /tmp/mpfb2-extension.zip
+          curl --fail --location --retry 3 "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o /tmp/makehuman_system_assets_cc0.zip
+          mkdir -p /tmp/mh-system-assets
+          unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh-system-assets
+          find /tmp/mh-system-assets -maxdepth 2 -type d | head -40
+          test -n "$(find /tmp/mh-system-assets -name 'young_asian_male.mhmat' -print -quit)"
+          test -n "$(find /tmp/mh-system-assets -name 'male_casualsuit01.mhclo' -print -quit)"
+      - name: Generate dressed adult human, skin, hair, eyes, clothes, Rigify and Cycles render
+        run: |
+          set -euo pipefail
+          mkdir -p output/photoreal-human
+          ASSET_ROOT="$(find /tmp/mh-system-assets -type f -name 'young_asian_male.mhmat' -printf '%h\n' | sed 's#/skins$##' | head -1)"
+          "$HOME/blender/blender" --background --factory-startup --python blender/photoreal_human_production.py -- \
+            --assets-root "$ASSET_ROOT" \
+            --render output/photoreal-human/zackdfilms-human.png \
+            --blend output/photoreal-human/zackdfilms-human.blend \
+            --report output/photoreal-human/production-report.json
+      - name: Verify complete character deliverables
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          p=json.load(open("output/photoreal-human/production-report.json",encoding="utf-8"))
+          assert p["status"]=="pass",p
+          assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=100,p
+          assert len(p["equipped_assets"])>=7,p
+          for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human.blend"):
+              assert os.path.isfile(f) and os.path.getsize(f)>10000,f
+          print("Verified full MPFB2 character, CC0 skin/hair/eyes/clothing, Rigify, .blend and Cycles render.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zackdfilms-photoreal-human-v1
+          path: output/photoreal-human/
+          if-no-files-found: warn
+          retention-days: 14
