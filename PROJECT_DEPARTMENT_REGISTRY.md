@@ -341,3 +341,12 @@ Department 3 has now generated and rendered a dressed adult human with official 
 - All three images were visually inspected. The samples are deliberately low-poly validation fixtures; this proves the binary/provenance/import/rig-action path, not final production asset fidelity or material/lookdev quality.
 - The smoke test uses Blender Workbench solid rendering and actual RGB pixel coverage, because source GLB material/EEVEE alpha behavior was not a reliable geometry visibility signal.
 - Department 3A representative import/provenance gate is passed. Per-project asset rights and visual suitability review remains mandatory for each chosen asset.
+
+## Foot-bone-aligned footwear and CI efficiency — 2026-12-05
+
+- Visual inspection of artifact 15935020517 found that the shoes could pass a camera-ray test yet still be detached from the feet. The previous ray test proved visibility, not anatomical alignment.
+- The current shoe fitter uses each Rigify DEF-foot bone's world-space head/tail midpoint and axis, orients the shoe toe along that axis, and constrains each shoe to the matching foot bone with an explicit Child Of inverse matrix.
+- Per-side shoe fit diagnostics record the foot-bone midpoint, shoe origin, axis and horizontal alignment error. CI requires each horizontal error below 5 cm, bilateral shoe ray visibility, the footwear close-up, and the trouser-hem adjustment.
+- The trouser-hem QA threshold is calibrated to the measured 6.09 cm adjustment in the verified build; it now requires at least 5 cm plus at least 10 moved vertices.
+- The full photoreal-human workflow no longer runs twice on push and pull_request events. It runs on the PR event or manual dispatch to conserve GitHub Actions usage. The separate Blender 4.2.3 runtime smoke and other lightweight contracts remain.
+- Latest source code has passed static contracts; the new bone-aligned MPFB2/Cycles render is pending. Previous detached-shoe artifact is not accepted as final.
