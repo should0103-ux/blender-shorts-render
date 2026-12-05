@@ -135,7 +135,8 @@ def main():
             "file": asset_path.name, "status": "passed",
             "mesh_objects": len(meshes), "armatures": len(armatures),
             "animation_actions": actions, "smoke_render": render_path.name,
-            "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],\n            "material_override": "opaque geometry-only smoke shader",
+            "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],
+            "material_override": "opaque geometry-only smoke shader",
             "pixel_alpha_coverage": frame_occupancy["pixel_alpha_coverage"]
         })
         print(f"ASSET_IMPORT_PASS {asset_path.name}: meshes={len(meshes)} armatures={len(armatures)} actions={len(actions)}")
