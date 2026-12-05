@@ -20,7 +20,7 @@ class OrchestratorTests(unittest.TestCase):
         self.assertTrue(any("evidence" in e for e in validate_handoff("ZF-01", value)))
 
     def test_unknown_or_plan_only_role_fails_closed(self):
-        result = execute_agent("ZF-33", {"brief": "x"}, lambda *args: good("ZF-33"))
+        result = execute_agent("ZF-48", {"brief": "x"}, lambda *args: good("ZF-48"))
         self.assertEqual(result.status, "blocked")
         self.assertTrue(result.errors)
 
