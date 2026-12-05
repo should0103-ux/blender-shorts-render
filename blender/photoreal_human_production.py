@@ -79,6 +79,42 @@ def add_skin_microdetail(material):
     links.new(noise.outputs["Fac"],bump.inputs["Height"])
     links.new(bump.outputs["Normal"],bs.inputs["Normal"])
 
+
+def raise_trouser_hems(trouser_obj, body_world, body_height):
+    """Lift only the lower garment hem with a smooth world-Z taper.
+
+    Returns measurable evidence for the CI gate. Vertices are transformed in
+    world space so the adjustment remains correct if the imported garment has
+    a non-identity object transform.
+    """
+    if not trouser_obj or trouser_obj.type != "MESH":
+        raise RuntimeError("MPFB trouser garment mesh missing")
+    if not body_world or body_height <= 0:
+        raise RuntimeError("Cannot adjust trouser hem without valid body bounds")
+    world_vertices = [trouser_obj.matrix_world @ v.co for v in trouser_obj.data.vertices]
+    garment_min = min(v.z for v in world_vertices)
+    max_raise = body_height * 0.11
+    transition = body_height * 0.20
+    threshold = garment_min + body_height * 0.06
+    inverse_basis = trouser_obj.matrix_world.inverted().to_3x3()
+    moved = 0
+    for vertex, world in zip(trouser_obj.data.vertices, world_vertices):
+        t = max(0.0, min(1.0, (world.z - threshold) / transition))
+        smooth = t * t * (3.0 - 2.0 * t)
+        weight = 1.0 - smooth
+        delta = max_raise * weight
+        if delta > 1e-5:
+            vertex.co += inverse_basis @ Vector((0.0, 0.0, delta))
+            moved += 1
+    trouser_obj.data.update()
+    return {
+        "moved_vertices": moved,
+        "max_raise_m": round(max_raise, 4),
+        "transition_m": round(transition, 4),
+        "threshold_world_z": round(threshold, 4),
+    }
+
+
 def main():
     a=cli()
     # Fresh CI scene; this file is generated in a disposable runner, never overwrites user .blend.
