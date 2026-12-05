@@ -78,7 +78,7 @@ jobs:
       - name: Reopen saved blend and run independent rig and feet QA
         run: |
           set -euo pipefail
-          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background output/photoreal-human/zackdfilms-human.blend --python blender/zackdfilms_motion_qa.py -- --armature ZF_HeroHuman_Rigify_Control > output/photoreal-human/rig-motion-qa.json
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background output/photoreal-human/zackdfilms-human.blend --python blender/zackdfilms_motion_qa.py -- --armature ZF_HeroHuman_Rigify_Control --action ZF_HeroHuman_Breathing_Idle_QA --frames 1 49 > output/photoreal-human/rig-motion-qa.json
       - name: Verify complete character deliverables
         run: |
           set -euo pipefail
@@ -97,6 +97,7 @@ jobs:
           assert full["feet_geometry"]["body_feet_geometry_present"] and full["feet_geometry"]["paired_shoe_geometry_present"],full
           rigqa=json.load(open("output/photoreal-human/rig-motion-qa.json",encoding="utf-8"))
           assert rigqa["rig"]["ok"],rigqa
+          assert rigqa.get("loop",{}).get("ok",False),rigqa
           for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human-face-closeup.png","output/photoreal-human/zackdfilms-human.blend"):
               assert os.path.isfile(f) and os.path.getsize(f)>10000,f
           print("Verified MPFB2 character, CC0 assets, Rigify, .blend and Cycles render.")
