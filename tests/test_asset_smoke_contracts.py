@@ -20,6 +20,8 @@ class AssetSmokeContracts(unittest.TestCase):
         self.assertIn("world_bg.inputs[\"Strength\"].default_value=0.0",source)
         self.assertIn("obj.hide_render=False",source)
         self.assertIn("ZF_AssetSmoke_Opaque",source)
+        self.assertIn("obj.visible_get(view_layer=bpy.context.view_layer)",source)
+        self.assertIn('"mesh_details": mesh_details',source)
         self.assertIn('"material_override": "opaque geometry-only smoke shader"',source)
         self.assertIn('"projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"]',source)
         self.assertIn("if .52 <= span <= .68:",source)
