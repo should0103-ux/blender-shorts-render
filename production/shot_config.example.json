@@ -1,0 +1,177 @@
+{
+  "project_name": "Reference_Shot_Blockout",
+  "reference_video_ids": [],
+  "frame_start": 1,
+  "frame_end": 90,
+  "materials": [
+    {
+      "name": "MAT_ZF_Concrete",
+      "role": "environment_surface",
+      "base_color": [
+        0.32,
+        0.34,
+        0.36,
+        1
+      ],
+      "roughness": 0.86,
+      "metallic": 0,
+      "reference_note": "Replace with measured reference texture and calibrated values."
+    },
+    {
+      "name": "MAT_ZF_Metal",
+      "role": "metal_prop",
+      "base_color": [
+        0.22,
+        0.24,
+        0.27,
+        1
+      ],
+      "roughness": 0.32,
+      "metallic": 0.85
+    }
+  ],
+  "objects": [
+    {
+      "name": "SM_Env_Ground_Blockout",
+      "type": "plane",
+      "role": "environment_blockout",
+      "location": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        8,
+        8,
+        1
+      ],
+      "material": "MAT_ZF_Concrete"
+    },
+    {
+      "name": "SM_Prop_Hero_Blockout",
+      "type": "cube",
+      "role": "hero_prop_blockout",
+      "location": [
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1.2,
+        0.8,
+        1.8
+      ],
+      "material": "MAT_ZF_Metal",
+      "bevel": {
+        "width": 0.025,
+        "segments": 4
+      }
+    }
+  ],
+  "camera": {
+    "name": "CAM_ZF_Hero",
+    "location": [
+      5,
+      -7,
+      3.5
+    ],
+    "target": [
+      0,
+      0,
+      1
+    ],
+    "lens_mm": 50,
+    "dof_enabled": false,
+    "move": [
+      {
+        "frame": 1,
+        "location": [
+          5,
+          -7,
+          3.5
+        ],
+        "target": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 90,
+        "location": [
+          3.5,
+          -5.2,
+          2.8
+        ],
+        "target": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "lights": [
+    {
+      "name": "LGT_Key_Area",
+      "type": "AREA",
+      "power_w": 1800,
+      "size_m": 4,
+      "location": [
+        -3,
+        -4,
+        6
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "LGT_Fill_Area",
+      "type": "AREA",
+      "power_w": 650,
+      "size_m": 5,
+      "location": [
+        4,
+        -1,
+        3
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "LGT_Rim_Area",
+      "type": "AREA",
+      "power_w": 1200,
+      "size_m": 3,
+      "location": [
+        1,
+        4,
+        4
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "render": {
+    "engine": "CYCLES",
+    "resolution_x": 1080,
+    "resolution_y": 1920,
+    "resolution_percentage": 50,
+    "fps": 30,
+    "samples": 64,
+    "denoise": true,
+    "max_bounces": 8,
+    "image_format": "PNG",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast"
+  }
+}
