@@ -3,14 +3,12 @@ from __future__ import annotations
 import bpy
 import math
 from mathutils import Vector
+from .common import action_fcurves
 
 def set_interpolation(obj, interpolation="BEZIER"):
     if not obj.animation_data or not obj.animation_data.action:
         return 0
-    action = obj.animation_data.action
-    curves = getattr(action, "fcurves", None)
-    if curves is None:
-        raise RuntimeError("This Blender Action API requires a version-specific FCurve adapter")
+    curves = action_fcurves(obj)
     count = 0
     for curve in curves:
         for point in curve.keyframe_points:
