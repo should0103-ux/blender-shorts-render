@@ -22,30 +22,41 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
-      - name: Install official Blender 4.2.3 LTS
+      - name: Restore pinned Blender and MPFB2 source cache
+        id: mpfb-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/zackdfilms-blender-4.2.3
+            ${{ runner.temp }}/mpfb2-src
+            ${{ runner.temp }}/mpfb2-extension.zip
+          key: ${{ runner.os }}-zackdfilms-mpfb2-runtime-d9648f3257a0b9712281d466245f30d656250154-v1
+      - name: Install official Blender 4.2.3 LTS (cache miss only)
+        if: steps.mpfb-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
-          mkdir -p "$HOME/blender"
-          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
-          "$HOME/blender/blender" --version
-      - name: Fetch pinned open-source MPFB2
+          mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
+      - name: Fetch pinned open-source MPFB2 (cache miss only)
+        if: steps.mpfb-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --filter=blob:none https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
-          git -C /tmp/mpfb2 checkout d9648f3257a0b9712281d466245f30d656250154
-          test -f /tmp/mpfb2/src/mpfb/data/3dobjs/base.obj
-          test -f /tmp/mpfb2/src/mpfb/data/rigs/standard/weights.default.json
-      - name: Install MPFB2 as a Blender extension
+          git clone --filter=blob:none https://github.com/makehumancommunity/mpfb2.git "$RUNNER_TEMP/mpfb2-src"
+          git -C "$RUNNER_TEMP/mpfb2-src" checkout d9648f3257a0b9712281d466245f30d656250154
+          test -f "$RUNNER_TEMP/mpfb2-src/src/mpfb/data/3dobjs/base.obj"
+          test -f "$RUNNER_TEMP/mpfb2-src/src/mpfb/data/rigs/standard/weights.default.json"
+          cd "$RUNNER_TEMP/mpfb2-src/src/mpfb"
+          zip -qr "$RUNNER_TEMP/mpfb2-extension.zip" .
+      - name: Install cached MPFB2 as a Blender extension
         run: |
           set -euo pipefail
-          cd /tmp/mpfb2/src/mpfb
-          zip -qr /tmp/mpfb2-extension.zip .
-          "$HOME/blender/blender" --background --command extension install-file -r user_default -e /tmp/mpfb2-extension.zip
+          test -s "$RUNNER_TEMP/mpfb2-extension.zip"
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --command extension install-file -r user_default -e "$RUNNER_TEMP/mpfb2-extension.zip"
       - name: Generate MPFB2 human, rig, idle, blend and Cycles preview
         run: |
           set -euo pipefail
           mkdir -p output/mpfb2-human
-          "$HOME/blender/blender" --background --factory-startup --python blender/mpfb2_human_character_smoke.py -- \
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/mpfb2_human_character_smoke.py -- \
             --render output/mpfb2-human/mpfb2-human-preview.png \
             --blend output/mpfb2-human/mpfb2-human.blend \
             --report output/mpfb2-human/mpfb2-human-report.json
