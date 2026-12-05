@@ -226,3 +226,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Updated paired sneakers: larger width/length/height, forward toe cap, brighter outsole and parenting to left/right DEF foot bones. Added camera-ray visibility checks for both shoes and a dedicated 640×640 footwear close-up render.
 - The workflow now requires the foot-close-up file and both shoe-visibility checks to pass before accepting the human artifact. Regression tests cover the visibility gate and new output.
 - Latest corrected human source/workflow is pending a fresh Blender build and visual inspection. Do not claim final feet/character approval until the new render visibly shows both shoes and the face/body/feet images are reviewed.
+
+## Trouser and footwear visibility gate — 2026-12-05
+
+- The latest full-body render revealed that the custom shoe meshes were still hidden by the long trouser hems. A camera-ray test correctly failed both sides; the model was not accepted.
+- The current builder adds a tapered lower-hem raise to the MPFB casual-suit trousers (minimum 10 lower-leg vertices, max raise 7.5% of body height) before fitting the shoes. This is recorded in the production report and asserted in CI.
+- Shoes remain fitted to the actual base-mesh foot bounds and are weighted to each Rigify DEF foot group through Armature modifiers, preserving world-space placement while following future foot animation.
+- A dedicated footwear close-up render and bilateral camera-ray visibility checks are mandatory outputs. The workflow also checks the production report, full-body PNG, face PNG, footwear PNG and .blend immediately after Blender returns.
+- Latest human code head da1a966d47bc953523e6927bef99be9b94ef3d47 passed static contracts; fresh Blender render and visual approval are still pending.
