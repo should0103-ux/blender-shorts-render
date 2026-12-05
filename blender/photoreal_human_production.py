@@ -85,6 +85,35 @@ def raise_trouser_hems(clothes_obj, body_world, height):
     if moved<10: raise RuntimeError("Trouser hem adjustment found too few lower-leg vertices")
     return {"moved_vertices":moved,"max_raise_m":round(max_raise,4),"cutoff_height_m":round(cutoff-ground,4)}
 
+def align_shoes_to_floor(shoe_obj, floor_z, clearance=0.004):
+    """Lift the evaluated MPFB shoe mesh above the cyclorama floor without changing its rig."""
+    if not shoe_obj or shoe_obj.type != "MESH":
+        raise RuntimeError("Original MPFB footwear mesh is missing")
+    bpy.context.view_layer.update()
+    depsgraph=bpy.context.evaluated_depsgraph_get()
+    evaluated=shoe_obj.evaluated_get(depsgraph)
+    mesh=evaluated.to_mesh()
+    if not mesh or not mesh.vertices:
+        if mesh: evaluated.to_mesh_clear()
+        raise RuntimeError("Original MPFB footwear mesh has no evaluated vertices")
+    world_vertices=[evaluated.matrix_world @ vertex.co for vertex in mesh.vertices]
+    evaluated.to_mesh_clear()
+    before=min(point.z for point in world_vertices)
+    lift=max(0.0, float(floor_z)+float(clearance)-before)
+    if lift>1e-6:
+        world=shoe_obj.matrix_world.copy()
+        world.translation.z+=lift
+        shoe_obj.matrix_world=world
+        bpy.context.view_layer.update()
+    return {
+        "floor_z":round(float(floor_z),5),
+        "bottom_before":round(before,5),
+        "lift_m":round(lift,5),
+        "bottom_after":round(before+lift,5),
+        "clearance_m":round(float(clearance),5),
+    }
+
+
 def add_skin_microdetail(material):
     if not material or not material.use_nodes: return
     nodes=material.node_tree.nodes; links=material.node_tree.links
@@ -270,6 +299,7 @@ def main():
     mesh=bpy.data.meshes.new("ZF_Cyclorama_Mesh"); mesh.from_pydata(verts,[],faces); mesh.materials.append(cyc_mat); mesh.update()
     cyc=bpy.data.objects.new("ZF_Studio_Cyclorama",mesh); scene.collection.objects.link(cyc)
     for poly in mesh.polygons: poly.use_smooth=True
+    shoe_floor_alignment=align_shoes_to_floor(original_shoe_obj,floor_z)
     # Set the final portrait aspect before solving camera framing.
     scene.render.resolution_x=1024; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
     # Solve full-body framing from every character mesh bound rather than guessing a camera distance.
@@ -377,6 +407,7 @@ def main():
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"render_samples":{"full_body":full_body_samples,"face":face_samples,"feet":foot_samples},"bounds_height":round(height,4),
       "trouser_hem_adjustment":trouser_hem_adjustment,
       "original_shoe_asset":{"object":original_shoe_obj.name,"vertices":len(original_shoe_obj.data.vertices),"polygons":len(original_shoe_obj.data.polygons)},
+      "shoe_floor_alignment":shoe_floor_alignment,
       "shoe_visibility_diagnostics":shoe_visibility,
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
