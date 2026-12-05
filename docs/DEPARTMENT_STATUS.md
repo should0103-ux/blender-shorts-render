@@ -105,3 +105,11 @@ PR #8 head fa3551ffa44a8119ab3811dcba675eba7d5ec6ff triggered the non-Blender de
 - Topic Script Department Tests: run 47508790133 — success.
 
 The non-Blender workflow ran the new postproduction unit tests and validated the schema/evaluation JSON. These checks validate code contracts only; they do not constitute live audio mixing, rendered-master QA, social publishing, or platform analytics. PR #8 remains open and unmerged.
+
+
+## Blender Skills Pack Study — 2026-12-05
+
+- Added `knowledge/blender_skills_pack_integration_audit_2026-12-05.md` on branch `feature/blender-skills-integration-readiness-v1`.
+- Reviewed upstream orchestration, realistic-style, modeling, PBR/texture, rigging, animation, camera, lighting, lookdev, rendering, QA and MCP integration references.
+- This is instruction/knowledge coverage, not proof of Blender execution. The Bldner connector must be re-inspected and mapped to the upstream skill expectations after reconnection. In particular, arbitrary `bpy` execution and general asset import were not present in the previously inspected tool inventory.
+- Photorealistic output remains unverified until representative scene and animation tests are rendered and reviewed.
