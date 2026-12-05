@@ -43,9 +43,9 @@ class OrchestratorTests(unittest.TestCase):
     def test_readiness_does_not_claim_live_agents(self):
         snapshot = readiness_snapshot()
         self.assertEqual(snapshot["registered"], 50)
-        self.assertEqual(snapshot["implemented_contracts"], 39)
+        self.assertEqual(snapshot["implemented_contracts"], 40)
         self.assertEqual(snapshot["partial_execution"], 7)
-        self.assertEqual(snapshot["not_ready_or_restricted"], 4)
+        self.assertEqual(snapshot["not_ready_or_restricted"], 3)
         self.assertFalse(snapshot["all_agents_live"])
         self.assertTrue(snapshot["provider_execution_required"])
 
