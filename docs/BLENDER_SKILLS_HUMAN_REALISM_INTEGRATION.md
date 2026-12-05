@@ -41,3 +41,15 @@
 - The GitHub integration can store and statically test Blender Python, but the connected Blender MCP must be available for import, scene inspection, render and screenshot QA.
 - Historical MCP inventory did not expose arbitrary Python execution or general asset import. Reinspect current schemas at reconnect; use the verified local Blender CLI route if available.
 - Meshy balance was checked: 100 credits. A generic adult character pipeline using reference image + smart-topology model + texture + rig check + rig + one animation is estimated at 33 credits. No credits have been spent. Obtain explicit approval for the 33-credit run before generation.
+
+
+## Live connected Blender runtime diagnostic (2026-12-05)
+The connected MCP diagnostic was queried after integration and returned:
+- MCP endpoint healthy; 30 tools registered; one persistent OAuth connection.
+- Blender executable unavailable; `blenderAvailable=false`; no Blender version reported.
+- Xvfb unavailable and no active virtual display.
+- Headless render probe unavailable because Blender executable is missing.
+- Workspace storage: approximately 3 GiB free; CPU-only runtime.
+- Blender Skills service reports 94 skills and 175 references verified against the 30-tool MCP registry.
+
+**Result:** the skills are installed and recognized by the service, but the Blender runtime is not ready to execute a character build. Do not create a production project, submit a final render, or claim a photorealistic human asset until the Blender binary and render probe are healthy. The current service guidance points to its root Dockerfile installing Blender 4.2.3 LTS, Xvfb and Mesa libraries; deployment access is not exposed through the current MCP tool catalog, so this code session cannot patch/redeploy the running service.
