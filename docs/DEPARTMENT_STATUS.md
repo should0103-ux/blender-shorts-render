@@ -300,3 +300,9 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added `creator_studio/audio_mix.py` for supplied voice/music/SFX/ambience stems: per-stem gain and delay, resampling, summed mix, peak limiting, AAC export, rights/approval gate, and no-overwrite behavior.
 - Added unit tests plus a real FFmpeg synthetic voice/music integration test; FFprobe verifies AAC at 48 kHz. The FFmpeg workflow now runs both video assembly and audio-mix integration suites.
 - This is an audio post-production execution adapter for user-supplied/rights-cleared stems. It does not generate narration, compose music, or grant rights to any source.
+
+
+### Final-master QA adapter — 2026-12-05
+- Added `creator_studio/master_qa.py`: real FFprobe stream inspection for H.264 video, vertical resolution, FPS, duration and required audio codec, with evidence-backed pass/revision/block outcomes.
+- Extended the FFmpeg synthetic render integration test to run the new QA gate against the generated MP4. The FFmpeg workflow now tests assembly, audio mix and final-master QA together.
+- No production master has yet passed because there are no approved real story renders/audio stems assembled into a user video. Synthetic integration proves the toolchain only.
