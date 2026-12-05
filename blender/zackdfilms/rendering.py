@@ -18,6 +18,10 @@ def configure_profile(profile, base=None):
     scene.render.resolution_y = int(spec.get("resolution_y", 1920))
     scene.render.resolution_percentage = int(spec["resolution_percentage"])
     scene.render.fps = int(spec.get("fps", 30))
+    scene.frame_start = int(spec.get("frame_start", 1))
+    scene.frame_end = int(spec.get("frame_end", 90))
+    if scene.frame_end <= scene.frame_start:
+        raise ValueError("frame_end must be greater than frame_start")
     if engine == "CYCLES":
         scene.cycles.samples = int(spec["samples"])
         scene.cycles.use_denoising = bool(spec["denoise"])
