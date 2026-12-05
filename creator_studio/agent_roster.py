@@ -36,7 +36,7 @@ def list_agents(department: str | None = None) -> list[dict[str, Any]]:
 
 def get_agent(agent_id_or_name: str) -> dict[str, Any]:
     for item in load_roster()["agents"]:
-        if item["id"] == agent_id_or_name or item["name"].casefold() == agent_id_or_name.casefold():
+        if item["id"].casefold() == agent_id_or_name.casefold() or item["name"].casefold() == agent_id_or_name.casefold():
             return item
     raise KeyError(f"Unknown Zackdfilms agent: {agent_id_or_name}")
 
