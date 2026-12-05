@@ -109,3 +109,23 @@ This file is the durable index for completed and in-progress department work. Up
 ### Department 3A CI status correction — 2026-12-04
 
 The latest Department 3A branch head `67020042ffaee10eef93601dc03f8eb902a78850` **does have a successful CI run**: [Asset sourcing tests](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47242377927). PR #6 remains open/unmerged. Remaining gate items are actual rights-cleared asset binaries, SHA256/provenance manifests, representative Blender imports and a smoke render. Blender is not installed in the current execution container, and previous direct asset downloads failed DNS resolution.
+
+
+## Non-Blender department training extension — 2026-12-05
+
+A new branch, feature/non-blender-departments-training-v1, extends the existing eight-video knowledge to departments that do not need Blender execution to specify and test their workflows.
+
+Implemented as prompts/knowledge/schema/evaluation/runtime/test scaffolding:
+- Department 8 Audio & Sound Design.
+- Department 10 Editing & Final Assembly (editorial timeline and EDL only).
+- Department 11 Post-production QA.
+- Department 12 Publishing & Distribution (draft metadata/export packaging only; no posting).
+- Department 13 Performance Analytics (only with real supplied metrics).
+
+Main artifacts: knowledge/non_blender_department_training_2026-12-05.md; five agent prompts under agents/; creator_studio/postproduction.py; schemas/non_blender_departments_outputs.json; evals/non_blender_departments_cases.json; tests/test_postproduction.py; docs/NON_BLENDER_DEPARTMENTS_V1.md; .github/workflows/postproduction-tests.yml.
+
+Pipeline: audio cue sheet → editorial timeline → QA → publishing draft only when QA passes. Analytics is invoked only when actual metrics are supplied. No social account is accessed, no content is published/scheduled, and no final video is rendered.
+
+Deferred at the user's request until Blender MCP is connected: Department 4 Blender execution, Department 5 rigging/animation, Department 6 camera execution, Department 7 lighting/VFX implementation, Department 9 rendering/compositing, and Department 3A actual Blender import validation. Department 3A remains a gate; the earlier CI import job produced a false-positive success despite a Blender Python NumPy import error, so it must be corrected and rerun before acceptance.
+
+Fresh CI for this extension is pending. The branch is saved in Git; PR not yet opened at the time of this note. This is prompt/runtime/evaluation training, not model-weight fine-tuning or production deployment.
