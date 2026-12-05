@@ -20,6 +20,8 @@ REQUIRED_HANDOFF = {
 }
 VALID_STATUSES = {"complete", "needs_review", "blocked"}
 DEPENDENCIES = {
+    "ZF-04": ("ZF-01", "ZF-03"), "ZF-05": ("ZF-04",),
+    "ZF-06": ("ZF-04", "ZF-05"),
     "ZF-07": ("ZF-06",), "ZF-08": ("ZF-06",),
     "ZF-09": ("ZF-06", "ZF-07", "ZF-08"),
     "ZF-10": ("ZF-06", "ZF-07", "ZF-08", "ZF-09"),
