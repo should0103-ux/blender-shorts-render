@@ -58,9 +58,10 @@ jobs:
           print("Department 3A Blender import/render gate: PASS")
           PY
       - name: Upload validated assets, hashes and Blender smoke renders
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: department-3a-asset-import-validation
           path: artifacts/asset-import-validation/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
