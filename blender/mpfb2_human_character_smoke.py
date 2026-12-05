@@ -70,13 +70,13 @@ def main():
     bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.01)); floor=bpy.context.object; floor.name="ZF_Studio_Floor"; floor.data.materials.append(floor_mat)
     # Find evaluated bounds for reliable framing.
     bpy.context.view_layer.update()
-    corners=[rig.matrix_world @ Vector(corner) for corner in basemesh.bound_box]
+    corners=[basemesh.matrix_world @ Vector(corner) for corner in basemesh.bound_box]
     center=sum(corners,Vector())/8
     height=max(v.z for v in corners)-min(v.z for v in corners)
-    bpy.ops.object.camera_add(location=(2.1,-4.6,center.z+height*.82))
+    bpy.ops.object.camera_add(location=(2.1,-4.6,center.z+height*.62))
     cam=bpy.context.object; cam.name="ZF_MPFB_ThreeQuarter_Camera"
     cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.lens=50; scene.camera=cam
+    cam.data.lens=58; scene.camera=cam
     def light(name,loc,power,size,color):
         bpy.ops.object.light_add(type="AREA",location=loc); o=bpy.context.object; o.name=name
         o.data.energy=power; o.data.shape="DISK"; o.data.size=size; o.data.color=color
