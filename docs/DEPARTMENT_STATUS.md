@@ -400,3 +400,13 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - FFmpeg Video Assembly Runtime run 47529539619: success.
 - Blender 4.2.3 runtime smoke, MPFB2 runtime and free-human runtime were still in progress; latest photoreal full build queued. The previously inspected photoreal artifact 15936600558 passed both footwear visibility rays and produced the .blend/full-body/face/footwear images.
 - The 41 implemented contracts still use injected execution providers; this is not proof of 41 separately deployed autonomous model instances. Seven roles remain partial, so final animation/render approval is not yet complete.
+
+
+## 50-agent roster consistency repair — 2026-12-05
+
+- Audited all 50 canonical agent entries against their embedded system prompts.
+- Found 23 prompt/registry status mismatches (for example, roles marked `implemented_contract` whose prompt still said `planned` or `metadata_only`).
+- Corrected all 23 prompt status declarations to match the canonical registry and added a regression assertion in `tests/test_agent_roster.py` so future drift fails CI.
+- Current registry distribution: 41 `implemented_contract`, 2 `blender_runtime_partial`, 1 `motion_qa_only`, 4 `toolkit_partial`, 1 `rights_gated`, 1 `policy_gate`.
+- The 41 implemented entries mean tested role contracts/modules, not 41 independently hosted autonomous model workers. A real executor/provider still must be configured for live multi-agent inference. ZF-02 remains rights-gated and ZF-50 remains a non-bypassable safety/policy gate.
+- Latest roster repair commit: `b74669c5f17f08774d62fc3d004cf9fd05c5db98`. CI for this commit is running; do not mark the repair fully verified until all triggered checks finish.
