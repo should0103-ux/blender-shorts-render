@@ -265,3 +265,15 @@ Department 3 has a validated free human-generation runtime in GitHub Actions: of
 
 ## Human character production runtime milestone (2026-12-05)
 Department 3 has now generated and rendered a dressed adult human with official Blender 4.2.3 LTS in GitHub Actions. Successful workflow `47516447744`; MPFB2 v2.0.18 pinned, CC0 system assets, enhanced SSS skin, eyes/eyebrows/eyelashes/teeth/hair/clothes/shoes, Rigify control rig (1,090 bones), 363 vertex groups, Cycles 1024×1536 PNG and saved .blend. This passes first-pass character assembly/render gate only; final photorealism, facial sculpt, bespoke groom, deformation and wardrobe QA remain pending. No paid credits or BlenderCloud used.
+
+
+## Reusable Blender production workflow and department training — 2026-12-05
+
+- Successful character build is the verified baseline: Blender 4.2.3 LTS, MPFB2 2.0.18 pinned at d9648f3257a0b9712281d466245f30d656250154, official MakeHuman system assets (CC0 core pack), Rigify and Cycles CPU. Evidence: GitHub Actions run 47516447744 and artifact inspected in the conversation.
+- Reusable workflow: .github/workflows/photoreal-human-production.yml. It now supports workflow_call and workflow_dispatch, and caches the pinned Blender distribution, MPFB2 extension archive and installed extension, and CC0 asset pack. Cache eviction is possible; pinned-source reinstall is the fallback. This avoids repeated setup when the cache is available, not a permanent guarantee that setup will never be needed.
+- The build still runs the detailed script blender/photoreal_human_production.py and produces a new .blend, PNG and JSON report in a fresh CI workspace. Existing user .blend files are not modified. GitHub Actions artifacts expire after 14 days; repository scripts/configuration are durable.
+- Added knowledge/blender_production_workflow_intelligence_2026-12-05.md, based on the real build, Blender Skills and production QA principles. Department 3 runtime now injects this pack into all five planning specialists.
+- Added Blender execution, rigging/animation, camera, lighting/VFX and rendering/compositing specialist prompts for Departments 4, 5, 6, 7 and 9, plus evals/blender_department_workflow_cases.json.
+- The training is persistent agent instruction/knowledge/evaluation updates, not model-weight fine-tuning. Departments 4–7 and 9 have specialist contracts and reusable procedures, but their separate runtime adapters and end-to-end production validation remain outstanding. Department 3 remains plan-only until an approved Blender execution adapter is wired.
+- Free-only baseline retained: no BlenderCloud, Meshy, paid APIs, subscriptions, generation credits or metered cloud rendering. Local Blender or pinned free GitHub Actions execution only; note GitHub Actions availability/cache are subject to platform limits.
+- Latest cache-workflow change must pass its own Actions run before this workflow update is accepted. Do not claim the new cache restore path has been validated until that run completes successfully.
