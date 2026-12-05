@@ -297,3 +297,22 @@ Department 3 has now generated and rendered a dressed adult human with official 
 - Extended independent reopen QA to evaluate the generated breathing-idle action seam over frames 1–49, and made the workflow fail if the loop audit does not pass.
 - Latest verification triggered by commit 8d95d34f2137c50fd3e83e67a2321dddf9bfa4ba: photoreal-human run 47519494791; human static validation 47519494787; MPFB2 runtime 47519494786; Blender 4.2.3 smoke 47519494887; free human runtime 47519494836. All were queued when recorded. Do not mark the gate complete until results and image artifacts are inspected.
 - The EL4CTEO skills remain vendored knowledge/reference only; no 3D Animator or BlenderCloud connector is part of the production path. No polished walk-cycle or mocap-retarget pass has yet been validated.
+
+## Verification follow-up — 2026-12-05 (continued)
+
+### Department 3A live asset import
+- Official Blender 4.2.3 LTS downloaded three live Gobkit CC0 GLBs and recorded exact source URLs, licence evidence, file sizes and SHA-256 in artifact 15931874359 (run 47519564516).
+- Import evidence: TreeHigh_001 = 3 meshes; Corgi = 3 meshes + 1 armature + 4 actions; Cashier = 2 meshes + 1 armature + 7 actions. Both unit-test jobs and the Blender import/render job succeeded.
+- First smoke renders were visually too small in frame. A normalized-scale camera/framing gate was added, with projected-bounds assertions and standard-library regression tests. The source was syntax-corrected in commit f3102120a97508ca7cb3c8071045fdee2f18c72c. New asset workflow runs are queued; the improved smoke images still require visual inspection. Therefore Department 3A's binary/import/provenance gate passed, while visual acceptance remains pending.
+- The stacked Topic Script workflow exposed a missing OpenCV dependency in run 47520195126. The workflow now installs NumPy and OpenCV before running the full test suite; revalidation is queued.
+
+### Human model and Blender execution
+- A new official Blender 4.2.3 scene-builder smoke run passed: run 47520481283; artifact 15932791824. This verifies the base Blender executable, scene-builder invocation, .blend save, PNG render and artifact upload, not a full human production scene.
+- The fresh human build downloaded Blender, imported MPFB2 and downloaded the CC0 assets, but its first new run failed at the character script due to a literal escaped newline in the report dictionary. Fixed in commit b888c5b39a489018e961830f84db0f81ea8cdf9c.
+- The current human head also adds explicit paired procedural sneakers parented to the left/right Rigify foot bones; the independent loop audit now fails on pose, translation-velocity or angular-velocity discontinuities and writes JSON directly to a file.
+- Fresh human Blender build and static checks on the corrected head are queued. No claim is made that the corrected shoes, full-body render or face close-up have passed until the new artifact is inspected.
+- No polished walk cycle, foot-lock locomotion playback, pose/deformation sweep or film-VFX photorealism approval is complete.
+
+### Current release gate
+- BlenderCloud/3D Animator remains excluded. Free Blender 4.2.3 + GitHub Actions is the validation route.
+- PRs remain open and unmerged. Human approval is still required for merge and production publishing.
