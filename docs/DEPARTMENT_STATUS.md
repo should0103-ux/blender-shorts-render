@@ -234,3 +234,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Shoes remain fitted to the actual base-mesh foot bounds and are weighted to each Rigify DEF foot group through Armature modifiers, preserving world-space placement while following future foot animation.
 - A dedicated footwear close-up render and bilateral camera-ray visibility checks are mandatory outputs. The workflow also checks the production report, full-body PNG, face PNG, footwear PNG and .blend immediately after Blender returns.
 - Latest human code head da1a966d47bc953523e6927bef99be9b94ef3d47 passed static contracts; fresh Blender render and visual approval are still pending.
+
+## Department 3A representative CC0 asset gate — PASS — 2026-12-05
+
+- Official Blender 4.2.3 LTS asset import workflow run 47524066745 completed successfully. Three live Gobkit CC0 GLBs were downloaded; exact source URLs, licence evidence, file sizes and SHA-256 were recorded; all three imported and produced Workbench geometry-only smoke PNGs. Artifact 15934381790 (30-day retention).
+- TreeHigh_001: 36 vertices / 34 polygons; Corgi: 513 vertices / 508 polygons, 1 armature + 4 actions; Cashier: 5,893 vertices / 2,328 polygons, 1 armature + 7 actions.
+- All three images were visually inspected. The samples are deliberately low-poly validation fixtures; this proves the binary/provenance/import/rig-action path, not final production asset fidelity or material/lookdev quality.
+- The smoke test uses Blender Workbench solid rendering and actual RGB pixel coverage, because source GLB material/EEVEE alpha behavior was not a reliable geometry visibility signal.
+- Department 3A representative import/provenance gate is passed. Per-project asset rights and visual suitability review remains mandatory for each chosen asset.
