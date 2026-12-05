@@ -49,7 +49,7 @@ jobs:
           cd /tmp/mpfb2/src/mpfb
           zip -qr "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" .
           mkdir -p "$RUNNER_TEMP/blender-user-config/extensions/user_default"
-          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --command extension install-file -r user_default -e "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --command extension install-file -r user_default -e "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
           curl --fail --location --retry 3 "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o /tmp/makehuman_system_assets_cc0.zip
           unzip -q /tmp/makehuman_system_assets_cc0.zip -d "$RUNNER_TEMP/mh-system-assets"
       - name: Validate restored toolchain and assets
@@ -61,8 +61,7 @@ jobs:
           test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'young_asian_male.mhmat' -print -quit)"
           test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'male_casualsuit01.mhclo' -print -quit)"
           "$BLENDER" --version
-          mkdir -p "$HOME/.config/blender/4.2/extensions/user_default"
-          if [ -d "$RUNNER_TEMP/blender-user-config/extensions/user_default/mpfb" ]; then cp -a "$RUNNER_TEMP/blender-user-config/extensions/user_default/mpfb" "$HOME/.config/blender/4.2/extensions/user_default/"; fi
+          test -d "$RUNNER_TEMP/blender-user-config/extensions/user_default/mpfb"
       - name: Generate dressed adult human, skin, hair, eyes, clothes, Rigify and Cycles render
         run: |
           set -euo pipefail
