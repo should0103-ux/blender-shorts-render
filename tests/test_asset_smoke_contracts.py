@@ -13,6 +13,9 @@ class AssetSmokeContracts(unittest.TestCase):
         self.assertIn("scale_factor = 1.6 / extent",source)
         self.assertIn("Asset framing QA failed",source)
         self.assertIn("stat().st_size < 10000",source)
+        self.assertIn("return round(span,4)",source)
+        self.assertIn('"projected_frame_occupancy": frame_occupancy',source)
+        self.assertIn("if datablock.users == 0:",source)
 
     def test_smoke_renderer_scales_imported_hierarchy_and_checks_all_bounds(self):
         source=(ROOT/"tools/blender_asset_smoke_test.py").read_text(encoding="utf-8")
