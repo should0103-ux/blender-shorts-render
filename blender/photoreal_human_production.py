@@ -130,9 +130,13 @@ def add_custom_sneakers(body_world, center, height, rig):
         bone_name=next((n for n in candidates if n.startswith("DEF-")),None) or next((n for n in candidates if not n.startswith(("ORG-","MCH-"))),None)
         if not bone_name: raise RuntimeError("No deform/control foot bone available to attach "+side+" sneaker")
         for obj in side_objects:
-            world=obj.matrix_world.copy()
-            obj.parent=rig; obj.parent_type="BONE"; obj.parent_bone=bone_name
-            obj.matrix_world=world
+            # Preserve the fitted world-space shoe placement and deform it with
+            # the corresponding DEF foot bone through a weighted Armature modifier.
+            group=obj.vertex_groups.new(name=bone_name)
+            group.add([v.index for v in obj.data.vertices],1.0,"REPLACE")
+            arm_mod=obj.modifiers.new("ZF_Shoe_Follow_Foot","ARMATURE")
+            arm_mod.object=rig
+            arm_mod.use_vertex_groups=True
         foot_parent_bones[side]=bone_name
         created.extend([obj.name for obj in side_objects])
     return {"objects":created,"foot_parent_bones":foot_parent_bones}
@@ -388,7 +392,7 @@ def main():
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"bounds_height":round(height,4),
       "custom_shoe_objects":custom_shoes["objects"],
-      "custom_shoe_foot_parent_bones":custom_shoes["foot_parent_bones"],
+      "custom_shoe_armature_groups":custom_shoes["foot_parent_bones"],
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
         "feet_geometry":feet_geometry,"shoe_visibility":shoe_visibility,
