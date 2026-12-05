@@ -70,7 +70,7 @@ def make_sneaker_material(name, color, roughness):
     if "Coat Weight" in bs.inputs: bs.inputs["Coat Weight"].default_value=.12
     return mat
 
-def add_custom_sneakers(body_world, center, height):
+def add_custom_sneakers(body_world, center, height, rig):
     """Add visible, paired low-profile shoes around the actual foot geometry.
 
     MPFB's shoe asset remains in the scene as a source garment, but this fitted
@@ -81,7 +81,7 @@ def add_custom_sneakers(body_world, center, height):
     sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.035,.042,.052),.78)
     upper_mat=make_sneaker_material("ZF_Sneaker_Leather_Textile",(.075,.095,.12),.48)
     lace_mat=make_sneaker_material("ZF_Sneaker_Laces",(.72,.74,.76),.62)
-    created=[]
+    created=[]; foot_parent_bones={}
     for side, predicate in (("Left",lambda v:v.x<center.x),("Right",lambda v:v.x>=center.x)):
         pts=[v for v in body_world if v.z<=threshold and predicate(v)]
         if len(pts)<10: raise RuntimeError("Cannot fit "+side+" sneaker: foot vertices missing")
@@ -117,8 +117,19 @@ def add_custom_sneakers(body_world, center, height):
             lace.dimensions=(width*.40,length*.026,upper_h*.045); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
             bevel=lace.modifiers.new("Lace_Roundover","BEVEL"); bevel.width=min(upper_h*.012,length*.01); bevel.segments=2
             lace.data.materials.append(lace_mat)
-        created.extend([sole.name,upper.name,tongue.name])
-    return created
+        side_objects=[sole,upper,tongue]
+        side_objects.extend([bpy.data.objects["ZF_Custom_Sneaker_"+side+"_Lace_"+str(i)] for i in (1,2,3)])
+        suffix=".L" if side=="Left" else ".R"
+        candidates=[b.name for b in rig.data.bones if "foot" in b.name.lower() and b.name.endswith(suffix)]
+        bone_name=next((n for n in candidates if n.startswith("DEF-")),None) or next((n for n in candidates if not n.startswith(("ORG-","MCH-"))),None)
+        if not bone_name: raise RuntimeError("No deform/control foot bone available to attach "+side+" sneaker")
+        for obj in side_objects:
+            world=obj.matrix_world.copy()
+            obj.parent=rig; obj.parent_type="BONE"; obj.parent_bone=bone_name
+            obj.matrix_world=world
+        foot_parent_bones[side]=bone_name
+        created.extend([obj.name for obj in side_objects])
+    return {"objects":created,"foot_parent_bones":foot_parent_bones}
 
 
 def add_skin_microdetail(material):
@@ -213,7 +224,7 @@ def main():
     center=sum(early_corners,Vector())/8
     # Verify actual mesh geometry exists at both feet, not merely foot bones or a footwear filename.
     body_world=[basemesh.matrix_world @ v.co for v in basemesh.data.vertices]
-    custom_shoes=add_custom_sneakers(body_world,center,height)
+    custom_shoes=add_custom_sneakers(body_world,center,height,rig)
     body_foot_z=min(v.z for v in body_world)+height*.06
     body_left=sum(1 for v in body_world if v.z<=body_foot_z and v.x<center.x)
     body_right=sum(1 for v in body_world if v.z<=body_foot_z and v.x>=center.x)
@@ -342,7 +353,7 @@ def main():
       "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"bounds_height":round(height,4),
-      "custom_shoe_objects":custom_shoes,
+      "custom_shoe_objects":custom_shoes["objects"],\n      "custom_shoe_foot_parent_bones":custom_shoes["foot_parent_bones"],
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
         "feet_geometry":feet_geometry,
