@@ -132,7 +132,8 @@ def main():
             "file": asset_path.name, "status": "passed",
             "mesh_objects": len(meshes), "armatures": len(armatures),
             "animation_actions": actions, "smoke_render": render_path.name,
-            "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],\n            "pixel_alpha_coverage": frame_occupancy["pixel_alpha_coverage"]
+            "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],
+            "pixel_alpha_coverage": frame_occupancy["pixel_alpha_coverage"]
         })
         print(f"ASSET_IMPORT_PASS {asset_path.name}: meshes={len(meshes)} armatures={len(armatures)} actions={len(actions)}")
     if not results:
