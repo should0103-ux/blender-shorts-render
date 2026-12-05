@@ -365,3 +365,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Root fix: evaluate the original MPFB shoe mesh in world space and lift it above the actual cyclorama floor by a measured clearance; report records floor Z, pre-lift bottom, lift distance and post-lift bottom.
 - Report confirms both left/right shoe rays hit `ZF_Clothes_shoes01`; shoe visibility is true on both sides. The run also passed independent rig/loop QA and generated full-body, face and footwear PNGs plus the saved .blend.
 - Full-body and footwear close-up PNGs were visually inspected: both shoes are now visibly attached at the feet. The model remains a first-pass hero asset (clothing hem/texture cleanup and higher-detail skin/face work remain); this is not final film-VFX approval.
+
+
+### Visual-production planning contracts — 2026-12-05
+- Added `creator_studio/visual_departments.py` for ZF-27 Retopology, ZF-30 Cloth/Hair, ZF-33 VFX, ZF-34 Motion Graphics, ZF-35 Look Development and ZF-37 Compositing.
+- Contracts validate topology/groom plans, shot-linked VFX and graphics cues, mobile-safe graphic placement, lookdev packages and compositing node/pass plans.
+- Added tests for successful plan handoffs, unapproved-blueprint blocking and invalid shot references.
+- Promoted all six to `implemented_contract`. Their current execution mode is explicitly plan-only; they do not claim to run retopology, cloth simulation, VFX or compositing in Blender.
+- Updated readiness totals: 39 implemented contracts, 7 partial-execution roles and 4 not-ready/restricted roles.
