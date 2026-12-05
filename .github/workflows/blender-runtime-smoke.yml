@@ -25,7 +25,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
-      - name: Install pinned Blender 4.2.3 LTS
+      - name: Restore shared Blender 4.2.3 runtime cache
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/zackdfilms-blender-4.2.3
+          key: ${{ runner.os }}-zackdfilms-blender-4.2.3-runtime-v1
+      - name: Install pinned Blender 4.2.3 LTS (cache miss only)
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
