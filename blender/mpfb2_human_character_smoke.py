@@ -32,6 +32,9 @@ def main():
     addon_utils.enable("bl_ext.user_default.mpfb", default_set=True)
     mpfb_version=dynamic_import("mpfb","VERSION")
     HumanService=dynamic_import("mpfb.services.humanservice","HumanService")
+    RigService=dynamic_import("mpfb.services.rigservice","RigService")
+    SystemService=dynamic_import("mpfb.services.systemservice","SystemService")
+    if not SystemService.check_for_rigify(): raise RuntimeError("Blender Rigify add-on did not enable")
     basemesh=HumanService.create_human(mask_helpers=True,detailed_helpers=True,extra_vertex_groups=True,feet_on_ground=True,scale=0.1)
     if basemesh is None or basemesh.type!="MESH" or len(basemesh.data.vertices)<10000:
         raise RuntimeError("MPFB did not create the expected full human basemesh")
@@ -50,9 +53,11 @@ def main():
     links.new(tex.outputs["Fac"],bump.inputs["Height"]); links.new(bump.outputs["Normal"],bs.inputs["Normal"])
     basemesh.data.materials.clear(); basemesh.data.materials.append(skin)
     # MPFB's own weighted standard humanoid rig, using its bundled CC0 weights.
-    rig=HumanService.add_builtin_rig(basemesh,"default",import_weights=True)
-    if rig is None or rig.type!="ARMATURE": raise RuntimeError("MPFB built-in humanoid rig was not created")
-    rig.name="ZF_MPFB2_Humanoid_Rig"
+    metarig=HumanService.add_builtin_rig(basemesh,"rigify.human_toes",import_weights=True)
+    if metarig is None or metarig.type!="ARMATURE": raise RuntimeError("MPFB Rigify metarig was not created")
+    rig=RigService.generate_rigify_rig(metarig,meta_rig_action="delete")
+    if rig is None or rig.type!="ARMATURE": raise RuntimeError("Rigify control rig generation failed")
+    rig.name="ZF_MPFB2_Rigify_Control_Rig"
     # A tiny proof-of-pipeline idle action. No claim of production-ready motion.
     rig.animation_data_create()
     action=bpy.data.actions.new("ZF_MPFB2_Idle_Smoke")
@@ -101,10 +106,10 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
     report={"status":"pass","blender_version":bpy.app.version_string,"mpfb_version":str(mpfb_version),
       "source_commit":"d9648f3257a0b9712281d466245f30d656250154","basemesh_vertices":len(basemesh.data.vertices),
-      "basemesh_polygons":len(basemesh.data.polygons),"world_bounds_z":[round(min(v.z for v in corners),4),round(max(v.z for v in corners),4)],"rig_bones":len(rig.data.bones),
+      "basemesh_polygons":len(basemesh.data.polygons),"world_bounds_z":[round(min(v.z for v in corners),4),round(max(v.z for v in corners),4)],"rig_bones":len(rig.data.bones),"rig_type":"Rigify generated control rig",
       "weighted_vertex_groups":len(basemesh.vertex_groups),"animation_action":action.name,
       "render_bytes":os.path.getsize(a.render),"blend_bytes":os.path.getsize(a.blend),
-      "limitations":["procedural skin shader only; no external skin/eye/hair/clothing packs","no close-up pore or grooming QA","idle is a runtime test, not final animation","Rigify generation not yet validated; MPFB weighted standard rig used"]}
+      "limitations":["procedural skin shader only; no external skin/eye/hair/clothing packs","no close-up pore or grooming QA","idle is a runtime test, not final animation","Rigify control rig generated in CI; production deformation/animation QA still required"]}
     if report["basemesh_vertices"]<10000 or report["rig_bones"]<20 or report["render_bytes"]<1000 or report["blend_bytes"]<1000: report["status"]="fail"
     os.makedirs(os.path.dirname(os.path.abspath(a.report)),exist_ok=True)
     with open(a.report,"w",encoding="utf-8") as f: json.dump(report,f,indent=2)
