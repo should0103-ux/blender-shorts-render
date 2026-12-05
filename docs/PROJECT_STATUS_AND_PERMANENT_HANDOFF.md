@@ -139,3 +139,8 @@ PR #8 head fa3551ffa44a8119ab3811dcba675eba7d5ec6ff triggered the non-Blender de
 - Topic Script Department Tests: run 47508790133 — success.
 
 The non-Blender workflow ran the new postproduction unit tests and validated the schema/evaluation JSON. These checks validate code contracts only; they do not constitute live audio mixing, rendered-master QA, social publishing, or platform analytics. PR #8 remains open and unmerged.
+
+
+## Blender Skills Pack integration readiness — 2026-12-05
+
+A focused audit of `arjun988/blender-skills` is saved at `knowledge/blender_skills_pack_integration_audit_2026-12-05.md` on branch `feature/blender-skills-integration-readiness-v1`. The upstream repository supplies 94 specialist instruction packs and 175+ reference files (README claims v1.3.0/MIT); it is not itself a Blender runtime or MCP server. The audit maps its director, realistic-style, asset, materials, rigging, animation, camera, lighting, rendering and QA workflows to Zackdfilms and records the critical mismatch between the upstream expected MCP operations and the previously inspected Bldner tool inventory. Recheck live tool schemas after reconnection and implement a capability adapter before claiming full integration. Blender-dependent departments remain deferred. No Blender scene or project file was modified, and photorealistic output has not yet been proven by a real render.

@@ -228,3 +228,12 @@ PR #8 head fa3551ffa44a8119ab3811dcba675eba7d5ec6ff triggered the non-Blender de
 - Topic Script Department Tests: run 47508790133 — success.
 
 The non-Blender workflow ran the new postproduction unit tests and validated the schema/evaluation JSON. These checks validate code contracts only; they do not constitute live audio mixing, rendered-master QA, social publishing, or platform analytics. PR #8 remains open and unmerged.
+
+
+## Blender Skills Pack Integration Study — 2026-12-05
+
+- Upstream `arjun988/blender-skills` reviewed at snapshot `904f095d8f36a6e72adaebb08d07f884a074743d` (README advertises v1.3.0, 94 skills, 175+ references, MIT).
+- Durable audit and integration plan: `knowledge/blender_skills_pack_integration_audit_2026-12-05.md` on branch `feature/blender-skills-integration-readiness-v1`.
+- Key finding: this is an agent skill/knowledge pack, not a standalone Blender MCP server. It expects BlenderMCP execution capabilities, including arbitrary `bpy` execution and screenshot comparison. The previously inspected Bldner tool inventory did not expose a general Python execution or general asset-import operation; the live catalog must be rechecked after reconnection.
+- Photorealism/animation are well-covered at the instruction level, but no production claim is made until representative asset, rig, motion, camera, render, save/reopen and QA tests pass in Blender.
+- Blender-dependent departments remain deferred per user instruction. No existing `.blend` file was touched.
