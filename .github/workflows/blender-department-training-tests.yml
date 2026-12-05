@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile Python production scripts
-        run: python -m py_compile blender/photoreal_human_production.py blender/zackdfilms_scene_builder.py creator_studio/production.py
+        run: python -m py_compile blender/photoreal_human_production.py blender/zackdfilms_scene_builder.py blender/zackdfilms_motion_qa.py creator_studio/production.py
       - name: Run Department 3 training injection tests
         run: python -m unittest tests.test_production
       - name: Validate training evaluation JSON
