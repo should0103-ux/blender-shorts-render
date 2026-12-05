@@ -2,7 +2,7 @@
 from __future__ import annotations
 import bpy
 from mathutils import Vector
-from .common import aim_at, safe_name
+from .common import aim_at, safe_name, action_fcurves
 
 def create_camera_path(spec):
     name = safe_name(spec.get("name"), "CAM_ZF_Path")
@@ -30,11 +30,7 @@ def create_camera_path(spec):
             distance = (Vector(key["location"]) - Vector(previous[1])).length
             samples.append({"from_frame": previous[0], "to_frame": frame, "distance_m": distance, "average_m_per_frame": distance / delta})
         previous = (frame, key["location"])
-    action = camera.animation_data.action if camera.animation_data else None
-    curves = getattr(action, "fcurves", None) if action else None
-    if curves is None:
-        raise RuntimeError("Camera Action API needs a version-specific FCurve adapter")
-    for curve in curves:
+    for curve in action_fcurves(camera):
         for point in curve.keyframe_points:
             point.interpolation = str(spec.get("interpolation", "BEZIER"))
     bpy.context.scene.camera = camera
