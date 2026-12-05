@@ -129,7 +129,17 @@ def main():
         reset_scene()
         before_actions = set(a.name for a in bpy.data.actions)
         bpy.ops.import_scene.gltf(filepath=str(asset_path))
-        meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        all_meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        for obj in all_meshes: obj.hide_render=False
+        bpy.context.view_layer.update()
+        meshes=[]
+        for obj in all_meshes:
+            try: visible=obj.visible_get(view_layer=bpy.context.view_layer)
+            except TypeError: visible=obj.visible_get()
+            if visible and len(obj.data.polygons)>0: meshes.append(obj)
+        mesh_details=[{"name":o.name,"vertices":len(o.data.vertices),"polygons":len(o.data.polygons),
+                       "dimensions":[round(v,6) for v in o.dimensions],"hide_render":o.hide_render,
+                       "visible_get":o.visible_get()} for o in all_meshes]
         armatures = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
         actions = [a.name for a in bpy.data.actions if a.name not in before_actions]
         if not meshes:
@@ -138,7 +148,7 @@ def main():
         frame_occupancy = render_smoke(meshes, render_path)
         results.append({
             "file": asset_path.name, "status": "passed",
-            "mesh_objects": len(meshes), "armatures": len(armatures),
+            "mesh_objects": len(meshes), "mesh_details": mesh_details, "armatures": len(armatures),
             "animation_actions": actions, "smoke_render": render_path.name,
             "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],
             "material_override": "opaque geometry-only smoke shader",
