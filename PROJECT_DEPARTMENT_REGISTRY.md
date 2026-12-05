@@ -198,3 +198,23 @@ This adds sampled visual progression by clip, motion-proxy statistics, histogram
 ### Department 3A CI update — 2026-12-04
 
 PR #6 latest head `67020042ffaee10eef93601dc03f8eb902a78850` passed CI ([run 47242377927](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47242377927)). Do not mark the department complete yet: rights-cleared model binaries, file hashes/provenance, Blender import tests and smoke render are still missing.
+
+
+## Non-Blender department training extension — 2026-12-05
+
+Branch: feature/non-blender-departments-training-v1 (based on PR #7 head a2e58a56d0f6c0b5885679357a18fab9fecc2e6f).
+
+Departments added with role prompts, shared eight-video knowledge, schema/evaluation fixtures, provider-neutral orchestration and tests:
+- Department 8 — Audio & Sound Design
+- Department 10 — Editing & Final Assembly (timeline/edit decision list only; no final rendering)
+- Department 11 — Post-production QA
+- Department 12 — Publishing & Distribution (metadata/export package only; no publishing)
+- Department 13 — Performance Analytics (requires actual platform metrics)
+
+Key files: knowledge/non_blender_department_training_2026-12-05.md; agents/audio_sound_design.md; agents/editorial_assembly.md; agents/postproduction_qa.md; agents/publishing_distribution.md; agents/performance_analytics.md; creator_studio/postproduction.py; schemas/non_blender_departments_outputs.json; evals/non_blender_departments_cases.json; tests/test_postproduction.py; docs/NON_BLENDER_DEPARTMENTS_V1.md; .github/workflows/postproduction-tests.yml.
+
+Runtime contract: audio plan → edit timeline → QA → publishing draft only if QA passes. Analytics runs only when actual metrics are supplied. Publishing is hard-gated to publish_authorized=false and human approval.
+
+Deferred by user request until Blender MCP is operational (and the 3A gate is satisfied where applicable): Department 4 Blender execution, Department 5 rigging/animation, Department 6 camera execution, Department 7 lighting/VFX implementation, Department 9 rendering/compositing, and Department 3A actual Blender import validation. Their existing eight-video lessons remain knowledge-only, not operational completion.
+
+CI status: pending fresh workflow execution on this branch head. PR status: not yet created at this registry update. No model-weight fine-tuning, Blender execution, final video rendering, or publishing is claimed.
