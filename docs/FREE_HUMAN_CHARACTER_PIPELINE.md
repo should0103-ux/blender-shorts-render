@@ -61,3 +61,16 @@ The free human pipeline now has a real headless Blender runtime path:
 - No close-up face/hand texture QA, grooming QA, clothing fit/clipping QA, weight-paint pose sweep, or polished walk cycle has passed.
 - The idle action is only a smoke animation. Production motion needs shot-specific blocking and review.
 - Asset packs must be individually checked for licence and downloaded only when required. MPFB source and bundled basemesh have separate code/asset licences; the base mesh is explicitly marked CC0 in its source header.
+
+
+## Executed dressed-human build — 2026-12-05
+- Detailed script: `blender/photoreal_human_production.py`; workflow: `.github/workflows/photoreal-human-production.yml`.
+- Successful official Blender 4.2.3 LTS GitHub Actions run: `47516447744`.
+- Uses MPFB2 v2.0.18 pinned to `d9648f3257a0b9712281d466245f30d656250154` and the official MakeHuman system asset pack (CC0 core assets only).
+- Generated human base mesh: 19,158 vertices / 18,486 polygons; Rigify control rig: 1,090 bones; 363 weighted vertex groups.
+- Equipped CC0 assets: high-poly eyes, eyebrows, eyelashes, teeth, short hair, male casual suit and shoes. Skin applied through MPFB enhanced SSS material workflow.
+- Render: Cycles 1024×1536 PNG; saved .blend; JSON QA report; breathing idle smoke action.
+- Artifact `zackdfilms-photoreal-human-v1` was downloaded and visually inspected.
+- Research and skill mapping: `knowledge/photoreal_human_skill_research_2026-12-05.md`.
+
+**Quality gate:** This is a successful first-pass dressed and rigged human render, not final film-VFX photorealism. Facial sculpt/shape keys, skin pore close-up, bespoke hair groom, wardrobe clipping, pose deformation sweep and final visual sign-off remain open.
