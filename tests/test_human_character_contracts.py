@@ -47,6 +47,7 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn('"custom_shoe_objects":custom_shoes["objects"]',source)
         self.assertIn("follow.inverse_matrix=bone_world.inverted() @ obj.matrix_world",source)
         self.assertIn("bone_mid=Vector(((head.x+tail.x)*.5",source)
+        self.assertIn("foot_axis.z=0.0",source)
         self.assertIn('"custom_shoe_fit_diagnostics":custom_shoes["foot_fit_diagnostics"]',source)
         self.assertIn('x["horizontal_error_m"]<0.05',workflow)
         self.assertIn('"custom_shoe_follow_bones":custom_shoes["foot_parent_bones"]',source)
