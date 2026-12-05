@@ -1,0 +1,101 @@
+name: MPFB2 Free Human Generator Runtime
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/mpfb2-human-runtime.yml"
+  workflow_dispatch:
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}"
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      production: ${{ steps.filter.outputs.production }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+      - id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only HEAD^ HEAD)"
+          if printf '%s\n' "$changed" | grep -Eq '^(blender/|production/)'; then
+            echo "production=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "production=false" >> "$GITHUB_OUTPUT"
+          fi
+  mpfb-human:
+    needs: changes
+    if: needs.changes.outputs.production == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+      - name: Restore pinned Blender and MPFB2 source cache
+        id: mpfb-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/zackdfilms-blender-4.2.3
+            ${{ runner.temp }}/mpfb2-src
+            ${{ runner.temp }}/mpfb2-extension.zip
+          key: ${{ runner.os }}-zackdfilms-mpfb2-runtime-d9648f3257a0b9712281d466245f30d656250154-v1
+      - name: Install official Blender 4.2.3 LTS (cache miss only)
+        if: steps.mpfb-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
+      - name: Fetch pinned open-source MPFB2 (cache miss only)
+        if: steps.mpfb-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --filter=blob:none https://github.com/makehumancommunity/mpfb2.git "$RUNNER_TEMP/mpfb2-src"
+          git -C "$RUNNER_TEMP/mpfb2-src" checkout d9648f3257a0b9712281d466245f30d656250154
+          test -f "$RUNNER_TEMP/mpfb2-src/src/mpfb/data/3dobjs/base.obj"
+          test -f "$RUNNER_TEMP/mpfb2-src/src/mpfb/data/rigs/standard/weights.default.json"
+          cd "$RUNNER_TEMP/mpfb2-src/src/mpfb"
+          zip -qr "$RUNNER_TEMP/mpfb2-extension.zip" .
+      - name: Install cached MPFB2 as a Blender extension
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/mpfb2-extension.zip"
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --command extension install-file -r user_default -e "$RUNNER_TEMP/mpfb2-extension.zip"
+      - name: Generate MPFB2 human, rig, idle, blend and Cycles preview
+        run: |
+          set -euo pipefail
+          mkdir -p output/mpfb2-human
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/mpfb2_human_character_smoke.py -- \
+            --render output/mpfb2-human/mpfb2-human-preview.png \
+            --blend output/mpfb2-human/mpfb2-human.blend \
+            --report output/mpfb2-human/mpfb2-human-report.json
+      - name: Verify MPFB2 deliverables
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open("output/mpfb2-human/mpfb2-human-report.json",encoding="utf-8"))
+          assert p["status"]=="pass",p
+          assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=20,p
+          for f in ("output/mpfb2-human/mpfb2-human-preview.png","output/mpfb2-human/mpfb2-human.blend"):
+              assert os.path.isfile(f) and os.path.getsize(f)>1000,f
+          print("Verified MPFB2 basemesh, weighted humanoid rig, animation, .blend and render.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zackdfilms-mpfb2-human-character
+          path: output/mpfb2-human/
+          if-no-files-found: warn
+          retention-days: 14

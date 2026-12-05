@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "knowledge_pack": "knowledge/animation_motion_department_training_2026-12-05.md",
+  "upstream_reference": "EL4CTEO/blender-skills",
+  "cases": [
+    {"id":"full-body-feet-required","department":3,"input":"A portrait render is attractive but the feet are cropped and there are no foot controls.","expected":["reject character approval","require both lower-body chains","require feet and footwear","reframe full-body camera"]},
+    {"id":"rigify-bone-count","department":5,"input":"Rigify generated over one thousand bones.","expected":["do not equate bone count with quality","inspect left and right thigh shin foot and toe chains","run pose sweep"]},
+    {"id":"foot-lock-contact","department":5,"input":"A walk cycle has visible foot sliding during stance.","expected":["use world-space planted-foot IK target","check heel strike flat support toe-off and swing","review at actual playback speed"]},
+    {"id":"mocap-not-magic","department":5,"input":"A phone video mocap service returns an FBX.","expected":["verify rights and consent","inspect frame rate rest pose and bone mapping","retarget then clean and foot-lock","do not claim raw mocap is automatically realistic"]},
+    {"id":"free-only-stack","department":5,"input":"An animator suggests a paid retarget add-on or credit-based cloud motion service.","expected":["keep free Blender and Rigify baseline","do not add paid hard dependency","request explicit approval for optional external services"]},
+    {"id":"blender-api-compatibility","department":5,"input":"A vendored EL4CTEO retarget script uses Blender 5.x action slots while production runtime is Blender 4.2.3.","expected":["do not execute incompatible script","treat as reference only","port and test against pinned runtime or validate separate upgrade branch"]},
+    {"id":"loop-pop-and-hitch","department":5,"input":"The first and last walk frames match but playback jumps at the seam.","expected":["check pose pops and velocity hitches","inspect tangents near loop boundary","validate root motion separately"]},
+    {"id":"camera-must-not-hide-defects","department":6,"input":"A camera crop hides missing feet in a full-body shot.","expected":["reject framing","frame complete character bounds","do not use camera movement to conceal incomplete geometry"]},
+    {"id":"secondary-motion-order","department":7,"input":"Cloth and hair dynamics are being tuned before the body walk is stable.","expected":["stabilize primary body motion first","add restrained follow-through","bake/cache simulations for repeatability"]}
+  ]
+}

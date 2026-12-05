@@ -1,0 +1,88 @@
+name: Blender 4.2.3 Headless Runtime Smoke Test
+
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/blender-runtime-smoke.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}"
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      production: ${{ steps.filter.outputs.production }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+      - id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only HEAD^ HEAD)"
+          if printf '%s\n' "$changed" | grep -Eq '^(blender/|production/)'; then
+            echo "production=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "production=false" >> "$GITHUB_OUTPUT"
+          fi
+  blender-runtime:
+    needs: changes
+    if: needs.changes.outputs.production == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+      - name: Restore shared Blender 4.2.3 runtime cache
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/zackdfilms-blender-4.2.3
+          key: ${{ runner.os }}-zackdfilms-blender-4.2.3-runtime-v1
+      - name: Install pinned Blender 4.2.3 LTS (cache miss only)
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --version
+      - name: Run real Blender scene, save and render smoke test
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/blender_runtime_smoke.py -- \
+            --config production/shot_config.example.json \
+            --render output/blender-smoke.png \
+            --blend output/blender-smoke.blend \
+            --report output/blender-smoke-report.json
+      - name: Verify artifacts and report
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open("output/blender-smoke-report.json", encoding="utf-8"))
+          assert p["status"] == "pass", p
+          for f in ("output/blender-smoke.png", "output/blender-smoke.blend"):
+              assert os.path.isfile(f) and os.path.getsize(f) > 1000, f
+          print("Verified Blender runtime, scene build, save and actual PNG render.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zackdfilms-blender-runtime-smoke
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14

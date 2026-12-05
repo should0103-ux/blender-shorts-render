@@ -1,0 +1,30 @@
+name: Human Character Static Validation
+on:
+  pull_request:
+    paths:
+      - ".claude/skills/**"
+      - "agents/human_character_production.md"
+      - "blender/zackdfilms/human_character.py"
+      - "production/human_character_manifest.example.json"
+      - "tests/test_human_character_contracts.py"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".github/workflows/human-character-static.yml"
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}"
+  cancel-in-progress: true
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Blender Python source
+        run: python -m compileall -q blender
+      - name: Validate character manifest
+        run: python -m json.tool production/human_character_manifest.example.json > /dev/null
+      - name: Run human character contracts
+        run: python tests/test_human_character_contracts.py
