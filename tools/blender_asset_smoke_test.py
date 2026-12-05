@@ -32,34 +32,23 @@ def render_smoke(mesh_objects, output_path):
     if not math.isfinite(extent) or extent <= 1e-8:
         raise RuntimeError("Imported mesh has invalid or zero-size bounds")
 
-    # Normalize imported top-level roots around the combined mesh center. This
-    # preserves each GLB hierarchy without introducing an extra parent transform.
-    imported = [o for o in scene.objects if o.type in {"MESH", "ARMATURE", "EMPTY", "CURVE"}]
-    imported_set = set(imported)
-    roots = [o for o in imported if o.parent not in imported_set]
-    scale_factor = 1.6 / extent
-    for obj in roots:
-        world = obj.matrix_world.copy()
-        world.translation = center + (world.translation - center) * scale_factor
-        for row in range(3):
-            for col in range(3):
-                world[row][col] *= scale_factor
-        obj.matrix_world = world
-    bpy.context.view_layer.update()
-
     points = [obj.matrix_world @ Vector(corner) for obj in mesh_objects for corner in obj.bound_box]
     mins = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     maxs = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     center = (mins + maxs) / 2
-    radius = max((maxs - mins).length / 2, 0.5)
+    extent = max(maxs.x-mins.x, maxs.y-mins.y, maxs.z-mins.z)
+    radius = max((maxs - mins).length / 2, extent*.5, 1e-4)
 
     camera_data = bpy.data.cameras.new("AssetSmokeCamera")
     camera = bpy.data.objects.new("AssetSmokeCamera", camera_data)
     scene.collection.objects.link(camera)
     direction = Vector((2.5, -3.5, 1.8)).normalized()
-    camera.location = center + direction * max(radius * 2.8, 2.2)
+    camera.location = center + direction * max(extent * 3.0, .1)
     camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
-    camera_data.lens = 50
+    camera_data.type = "ORTHO"
+    camera_data.ortho_scale = max(extent * 1.5, 1e-4)
+    camera_data.clip_start = .001
+    camera_data.clip_end = max(extent * 20, 100.0)
     scene.camera = camera
 
     # Ensure the complete asset is inside frame and occupies a useful portion of it.
@@ -75,8 +64,7 @@ def render_smoke(mesh_objects, output_path):
         if .52 <= span <= .68:
             break
         factor = 1.15 if span > .68 else .82
-        camera.location = center + direction * (camera.location-center).length * factor
-        camera.rotation_euler = (center-camera.location).to_track_quat("-Z","Y").to_euler()
+        camera_data.ortho_scale *= factor
     else:
         raise RuntimeError("Asset smoke camera could not achieve useful framing")
     bpy.context.view_layer.update()
