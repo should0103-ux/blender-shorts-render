@@ -28,7 +28,7 @@ class AgentRosterRuntimeTests(unittest.TestCase):
 
     def test_planned_agents_are_not_executable(self):
         self.assertTrue(can_execute_contract("ZF-04"))
-        self.assertFalse(can_execute_contract("ZF-33"))
+        self.assertFalse(can_execute_contract("ZF-48"))
         self.assertTrue(can_execute_contract("ZF-06"))
 
 
