@@ -350,3 +350,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Real FFmpeg integration created a two-shot vertical MP4, verified its dimensions with FFprobe, mixed synthetic voice/music stems to AAC/48 kHz, and ran final-master QA against the generated output.
 - Caption SRT generation/validation and voiceover loudness-normalization contracts also passed their unit tests.
 - This confirms the local post-production toolchain; a real Zackdfilms episode still requires its own rendered shots, supplied/licensed voice and music, and approved edit/caption cues.
+
+
+### Intelligence & Research runtime — 2026-12-05
+- Added `creator_studio/intelligence.py` for ZF-01 Channel Scout, ZF-03 Pattern Analyst, ZF-04 Creator Brain and ZF-05 Trend Researcher.
+- The four-role chain requires source references for channel/reference/trend observations, validates unique IDs and recommendation references, and blocks stale trend evidence older than 30 days relative to the supplied as-of date.
+- Added tests for evidence absence, stale trends, invalid recommendations and successful four-role handoffs.
+- Promoted these four roles to `implemented_contract`; ZF-02 Reference Analyst remains rights-gated until reference permissions are verified.
+- Updated exact readiness totals to 33 implemented contracts, 7 partial-execution roles and 10 not-ready/restricted roles.
