@@ -35,6 +35,9 @@ def _load_instruction(name: str) -> str:
     deep = path.parents[1] / "knowledge" / "eight_video_deep_audit_addendum_2026-12-04.md"
     if deep.is_file():
         prompt += "\n\n" + deep.read_text(encoding="utf-8")
+    blender_training = path.parents[1] / "knowledge" / "blender_production_workflow_intelligence_2026-12-05.md"
+    if blender_training.is_file():
+        prompt += "\n\n" + blender_training.read_text(encoding="utf-8")
     return prompt
 
 
