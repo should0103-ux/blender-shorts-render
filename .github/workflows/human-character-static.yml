@@ -10,8 +10,10 @@ on:
       - "AGENTS.md"
       - "CLAUDE.md"
       - ".github/workflows/human-character-static.yml"
-  push:
-    branches: ["feature/blender-human-realism-v1"]
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
 jobs:
   static-validation:
     runs-on: ubuntu-latest
