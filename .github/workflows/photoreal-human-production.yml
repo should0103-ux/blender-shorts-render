@@ -64,7 +64,7 @@ jobs:
           test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'young_asian_male.mhmat' -print -quit)"
           test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'male_casualsuit01.mhclo' -print -quit)"
           "$BLENDER" --version
-          test -d "$RUNNER_TEMP/blender-user-config/extensions/user_default/mpfb"
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$BLENDER" --background --factory-startup --python-expr "import addon_utils; addon_utils.enable('bl_ext.user_default.mpfb', default_set=True); import importlib; importlib.import_module('bl_ext.user_default.mpfb'); print('MPFB2 extension import: PASS')"
       - name: Generate dressed adult human, skin, hair, eyes, clothes, Rigify and Cycles render
         run: |
           set -euo pipefail
