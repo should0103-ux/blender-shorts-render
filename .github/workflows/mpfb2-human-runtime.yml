@@ -5,10 +5,11 @@ on:
       - "blender/**"
       - "production/**"
       - ".github/workflows/mpfb2-human-runtime.yml"
-  push:
-    branches:
-      - "feature/blender-human-realism-v1"
   workflow_dispatch:
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
