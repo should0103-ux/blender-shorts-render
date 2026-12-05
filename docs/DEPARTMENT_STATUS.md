@@ -260,3 +260,13 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - The 50 entries are role contracts, not 50 fully autonomous deployed workers. Current readiness states are explicitly recorded per role; plan-only and reference-only roles remain incomplete.
 - The production route is intelligence/research → topic/script → pre-production → asset sourcing → 3D scene → character/rigging → cinematography/VFX → rendering/compositing → audio/editorial → publishing/learning.
 - The current Blender human generation and animation validation gates remain separate from the roster count. A role is promoted only after its runtime adapter, tests and representative end-to-end evidence pass.
+
+
+### Zackdfilms human pipeline verification — 2026-12-05 (latest head ed3b0be4fd8ea1928f3d21555b37c15688ae48ef)
+
+- Fixed the missing `raise_trouser_hems` helper, stale footwear raycast assertion, stale trouser-hem threshold assertion, and case-insensitive agent ID lookup.
+- Latest observed CI: Topic Script Department Tests, topic-script-tests, Pre-production Department Tests, Blender Department Training Contract Tests, Human Character Static Validation, Blender Toolkit Static Validation, Blender 4.2.3 Headless Runtime Smoke Test, and Free Human Character Blender Runtime all passed.
+- MPFB2 Free Human Generator Runtime passed on Blender 4.2.3 LTS; generated a 19,158-vertex base mesh, 1,090-bone Rigify control rig, idle smoke action, and a 10.48 MB .blend artifact (run 47526558377; artifact 15935421578).
+- The MPFB2 smoke preview is an undressed base mesh and explicitly reports no final grooming/skin close-up QA; it is a generator/runtime proof, not a production-ready hero character.
+- Free Photoreal Human Blender Production run 47526558338 was still pending with no job exposed at the time of this note. Shoe visibility and dressed hero render remain unverified.
+- These checks do not validate final animation, full video assembly, audio mix, final master QA, or publishing. PR #11 remains open/unmerged.
