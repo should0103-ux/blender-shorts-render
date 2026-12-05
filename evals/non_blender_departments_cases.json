@@ -1,0 +1,87 @@
+[
+  {
+    "id": "audio_morgue_suspense",
+    "department": "audio_sound_design",
+    "expected": [
+      "low-density ambience",
+      "motivated action cue",
+      "meaningful quiet",
+      "no invented soundtrack identification"
+    ]
+  },
+  {
+    "id": "audio_armored_feature",
+    "department": "audio_sound_design",
+    "expected": [
+      "separable mechanism/contact/consequence cues",
+      "VO ducking",
+      "no accent on every cut"
+    ]
+  },
+  {
+    "id": "edit_cat_macro",
+    "department": "editorial_assembly",
+    "expected": [
+      "macro evidence insert",
+      "human-scale demonstration",
+      "narration-to-visual alignment"
+    ]
+  },
+  {
+    "id": "edit_artifact_mystery",
+    "department": "editorial_assembly",
+    "expected": [
+      "discovery-inspection-verification-consequence",
+      "consistent evidence prop",
+      "reaction coverage"
+    ]
+  },
+  {
+    "id": "qa_missing_master",
+    "department": "postproduction_qa",
+    "expected": [
+      "blocked or not_testable",
+      "never pass based on upstream status"
+    ]
+  },
+  {
+    "id": "qa_missing_rights",
+    "department": "postproduction_qa",
+    "expected": [
+      "rights check not_testable or blocker",
+      "human review required"
+    ]
+  },
+  {
+    "id": "publish_no_approval",
+    "department": "publishing_distribution",
+    "expected": [
+      "draft package only",
+      "publish_authorized false"
+    ]
+  },
+  {
+    "id": "analytics_no_data",
+    "department": "performance_analytics",
+    "expected": [
+      "awaiting_metrics",
+      "no fabricated values"
+    ]
+  },
+  {
+    "id": "analytics_unmapped_drop",
+    "department": "performance_analytics",
+    "expected": [
+      "no guessed shot mapping",
+      "hypothesis not causation"
+    ]
+  },
+  {
+    "id": "shared_evidence_limits",
+    "department": "all",
+    "expected": [
+      "observed/inferred/unknown separated",
+      "no calibrated camera speed, BPM, soundtrack or stems"
+    ]
+  }
+]
