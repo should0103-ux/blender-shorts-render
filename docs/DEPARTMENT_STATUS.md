@@ -294,3 +294,9 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Human Character Static Validation run 47527173362: success.
 - Blender Department Training Contract Tests run 47527173446: success.
 - MPFB2 generator, Free Human Character runtime, Blender 4.2.3 runtime, and full photoreal build were still running/queued at the time of this update; their output artifacts and visual acceptance remain pending.
+
+
+### Audio mixing runtime — 2026-12-05
+- Added `creator_studio/audio_mix.py` for supplied voice/music/SFX/ambience stems: per-stem gain and delay, resampling, summed mix, peak limiting, AAC export, rights/approval gate, and no-overwrite behavior.
+- Added unit tests plus a real FFmpeg synthetic voice/music integration test; FFprobe verifies AAC at 48 kHz. The FFmpeg workflow now runs both video assembly and audio-mix integration suites.
+- This is an audio post-production execution adapter for user-supplied/rights-cleared stems. It does not generate narration, compose music, or grant rights to any source.
