@@ -13,7 +13,7 @@ class AssetSmokeContracts(unittest.TestCase):
         self.assertIn("scale_factor = 1.6 / extent",source)
         self.assertIn("Asset framing QA failed",source)
         self.assertIn("stat().st_size < 10000",source)
-        self.assertIn("return round(span,4)",source)
+        self.assertIn('"pixel_alpha_coverage":round(alpha_coverage,4)',source)
         self.assertIn('"projected_frame_occupancy": frame_occupancy',source)
         self.assertIn("if datablock.users == 0:",source)
         self.assertIn("if .52 <= span <= .68:",source)
