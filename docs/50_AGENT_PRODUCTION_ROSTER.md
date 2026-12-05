@@ -40,17 +40,17 @@ Intelligence & Research → Topic & Script → Pre-production → Asset Sourcing
 | ZF-24 | Materials Lookdev Planner | 3D Asset & Scene | implemented_contract |
 | ZF-25 | Scene Assembly Validator | 3D Asset & Scene | implemented_contract |
 | ZF-26 | Character Artist | Character & Rigging | blender_runtime_partial |
-| ZF-27 | Retopology Specialist | Character & Rigging | skill_reference_only |
+| ZF-27 | Retopology Specialist | Character & Rigging | implemented_contract |
 | ZF-28 | Rigging Specialist | Character & Rigging | blender_runtime_partial |
 | ZF-29 | Motion Animator | Character & Rigging | motion_qa_only |
-| ZF-30 | Cloth & Hair Specialist | Character & Rigging | skill_reference_only |
+| ZF-30 | Cloth & Hair Specialist | Character & Rigging | implemented_contract |
 | ZF-31 | Camera Director | Cinematography & VFX | toolkit_partial |
 | ZF-32 | Lighting Artist | Cinematography & VFX | toolkit_partial |
-| ZF-33 | VFX Artist | Cinematography & VFX | plan_only |
-| ZF-34 | Motion Graphics Artist | Cinematography & VFX | plan_only |
-| ZF-35 | Look Development Supervisor | Cinematography & VFX | plan_only |
+| ZF-33 | VFX Artist | Cinematography & VFX | implemented_contract |
+| ZF-34 | Motion Graphics Artist | Cinematography & VFX | implemented_contract |
+| ZF-35 | Look Development Supervisor | Cinematography & VFX | implemented_contract |
 | ZF-36 | Render Pipeline Engineer | Rendering & Compositing | toolkit_partial |
-| ZF-37 | Compositing Artist | Rendering & Compositing | plan_only |
+| ZF-37 | Compositing Artist | Rendering & Compositing | implemented_contract |
 | ZF-38 | Render QA Specialist | Rendering & Compositing | implemented_contract |
 | ZF-39 | Asset Pipeline Engineer | Rendering & Compositing | toolkit_partial |
 | ZF-40 | Export Validator | Rendering & Compositing | implemented_contract |
