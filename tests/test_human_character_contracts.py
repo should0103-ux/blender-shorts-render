@@ -11,6 +11,16 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertEqual(data["provenance"]["sha256"],"pending")
         self.assertEqual(data["generation_route"]["pose_mode"],"t-pose")
         self.assertEqual(data["validation"]["visual_qa"],"pending")
+    def test_motion_qa_script_parses_without_importing_blender(self):
+        source=(ROOT/"blender/zackdfilms_motion_qa.py").read_text(encoding="utf-8")
+        ast.parse(source)
+        self.assertIn("angular_velocity_discontinuities",source)
+        self.assertIn("not pops and not speed and not angular_speed",source)
+        self.assertIn("Path(a.report).write_text",source)
+    def test_production_workflow_uses_machine_readable_motion_report(self):
+        workflow=(ROOT/".github/workflows/photoreal-human-production.yml").read_text(encoding="utf-8")
+        self.assertIn("--report output/photoreal-human/rig-motion-qa.json",workflow)
+        self.assertNotIn("> output/photoreal-human/rig-motion-qa.json",workflow)
     def test_skill_pack_is_present(self):
         for name in ("blender-director","realistic-style","character-artist","sculpting","retopology","rigging","animation","hair-groom","cloth-sim","uv-workflow","materials","texture-workflow","lighting","camera-cinematography","rendering","qa-review"):
             self.assertTrue((ROOT/".claude/skills"/name/"SKILL.md").is_file(),name)
