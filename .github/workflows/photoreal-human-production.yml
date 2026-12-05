@@ -30,6 +30,7 @@ jobs:
             ${{ runner.temp }}/zackdfilms-blender-4.2.3
             ${{ github.workspace }}/.cache/mpfb2-extension
             ${{ runner.temp }}/mh-system-assets
+            ${{ runner.temp }}/blender-user-config/extensions/user_default/mpfb
           key: ${{ runner.os }}-zackdfilms-blender-4.2.3-mpfb-d9648f3257a0b9712281d466245f30d656250154-makehuman-cc0-v1
       - name: Install official Blender 4.2.3 LTS (cache miss only)
         if: steps.production-cache.outputs.cache-hit != 'true'
@@ -47,6 +48,8 @@ jobs:
           git -C /tmp/mpfb2 checkout d9648f3257a0b9712281d466245f30d656250154
           cd /tmp/mpfb2/src/mpfb
           zip -qr "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" .
+          mkdir -p "$RUNNER_TEMP/blender-user-config/extensions/user_default"
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --command extension install-file -r user_default -e "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
           curl --fail --location --retry 3 "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o /tmp/makehuman_system_assets_cc0.zip
           unzip -q /tmp/makehuman_system_assets_cc0.zip -d "$RUNNER_TEMP/mh-system-assets"
       - name: Validate restored toolchain and assets
@@ -59,7 +62,7 @@ jobs:
           test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'male_casualsuit01.mhclo' -print -quit)"
           "$BLENDER" --version
           mkdir -p "$HOME/.config/blender/4.2/extensions/user_default"
-          "$BLENDER" --background --command extension install-file -r user_default -e "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" || true
+          if [ -d "$RUNNER_TEMP/blender-user-config/extensions/user_default/mpfb" ]; then cp -a "$RUNNER_TEMP/blender-user-config/extensions/user_default/mpfb" "$HOME/.config/blender/4.2/extensions/user_default/"; fi
       - name: Generate dressed adult human, skin, hair, eyes, clothes, Rigify and Cycles render
         run: |
           set -euo pipefail
