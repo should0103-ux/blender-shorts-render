@@ -29,6 +29,8 @@ DEPENDENCIES = {
     "ZF-31": ("ZF-29",), "ZF-36": ("ZF-31", "ZF-32"),
     "ZF-41": ("ZF-36",), "ZF-43": ("ZF-36",),
     "ZF-45": ("ZF-41", "ZF-43"),
+    "ZF-38": ("ZF-36",), "ZF-40": ("ZF-38", "ZF-45"),
+    "ZF-42": ("ZF-10",), "ZF-44": ("ZF-10",),
 }
 Executor = Callable[[dict[str, Any], str, dict[str, Any]], Mapping[str, Any]]
 
