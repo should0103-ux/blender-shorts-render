@@ -21,6 +21,9 @@ class AgentRosterTests(unittest.TestCase):
                 self.assertTrue(agent["department"].strip())
                 self.assertTrue(agent["status"].strip())
                 self.assertTrue(agent["name"].strip())
+                self.assertTrue(agent["responsibility"].strip())
+                self.assertIn(agent["name"], agent["system_prompt"])
+                self.assertIn("BLOCKED", agent["system_prompt"])
 
 if __name__ == "__main__":
     unittest.main()
