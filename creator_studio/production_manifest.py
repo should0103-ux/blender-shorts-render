@@ -116,5 +116,5 @@ def write_manifest(manifest: Mapping[str, Any], path: str | Path) -> None:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     temp = target.with_suffix(target.suffix + ".tmp")
-    temp.write_text(json.dumps(dict(manifest), indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    temp.write_text(json.dumps(dict(manifest), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temp.replace(target)
