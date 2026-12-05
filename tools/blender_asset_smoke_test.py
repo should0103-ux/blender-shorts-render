@@ -32,6 +32,20 @@ def render_smoke(mesh_objects, output_path):
     if not math.isfinite(extent) or extent <= 1e-8:
         raise RuntimeError("Imported mesh has invalid or zero-size bounds")
 
+    # Replace source shaders only in this disposable smoke scene. Some CC0 GLBs
+    # contain transparent/engine-specific materials; the smoke gate tests geometry,
+    # not shader fidelity, so use a deterministic opaque material for visibility QA.
+    smoke_mat=bpy.data.materials.new("ZF_AssetSmoke_Opaque")
+    smoke_mat.use_nodes=True
+    smoke_bs=smoke_mat.node_tree.nodes.get("Principled BSDF")
+    smoke_bs.inputs["Base Color"].default_value=(.48,.52,.58,1)
+    smoke_bs.inputs["Roughness"].default_value=.72
+    if "Alpha" in smoke_bs.inputs: smoke_bs.inputs["Alpha"].default_value=1.0
+    for obj in mesh_objects:
+        obj.hide_render=False
+        obj.data.materials.clear()
+        obj.data.materials.append(smoke_mat)
+
     points = [obj.matrix_world @ Vector(corner) for obj in mesh_objects for corner in obj.bound_box]
     mins = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     maxs = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
@@ -121,7 +135,7 @@ def main():
             "file": asset_path.name, "status": "passed",
             "mesh_objects": len(meshes), "armatures": len(armatures),
             "animation_actions": actions, "smoke_render": render_path.name,
-            "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],
+            "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],\n            "material_override": "opaque geometry-only smoke shader",
             "pixel_alpha_coverage": frame_occupancy["pixel_alpha_coverage"]
         })
         print(f"ASSET_IMPORT_PASS {asset_path.name}: meshes={len(meshes)} armatures={len(armatures)} actions={len(actions)}")
