@@ -283,3 +283,14 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added `creator_studio/video_assembly.py`: approved-EDL validation, source in/out trimming, vertical 1080×1920 normalization, H.264/AAC MP4 assembly, optional supplied audio, FFmpeg/FFprobe integration path, and strict no-overwrite behavior.
 - Added unit tests and a real synthetic two-shot FFmpeg integration test. GitHub Actions installs FFmpeg and verifies the assembled MP4 dimensions and non-empty output.
 - This is an executable assembly capability once rendered shot files and an audio mix exist. It does not generate those inputs, synthesize narration, burn captions, or publish.
+
+
+### Runtime verification update — 2026-12-05
+- FFmpeg Video Assembly Runtime run 47527173387: **success**. Six tests passed, including a real FFmpeg render/concat of two synthetic shots, source-range trims, and FFprobe verification of 180×320 vertical output.
+- Topic Script Department Tests run 47527173538: success.
+- Pre-production Department Tests run 47527173379: success.
+- Topic Script full suite run 47527173393: success.
+- Blender Toolkit Static Validation run 47527173367: success.
+- Human Character Static Validation run 47527173362: success.
+- Blender Department Training Contract Tests run 47527173446: success.
+- MPFB2 generator, Free Human Character runtime, Blender 4.2.3 runtime, and full photoreal build were still running/queued at the time of this update; their output artifacts and visual acceptance remain pending.
