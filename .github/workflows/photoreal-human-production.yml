@@ -84,6 +84,11 @@ jobs:
             --foot-render output/photoreal-human/zackdfilms-human-feet-closeup.png \
             --blend output/photoreal-human/zackdfilms-human.blend \
             --report output/photoreal-human/production-report.json
+          test -s output/photoreal-human/production-report.json
+          test -s output/photoreal-human/zackdfilms-human.png
+          test -s output/photoreal-human/zackdfilms-human-face-closeup.png
+          test -s output/photoreal-human/zackdfilms-human-feet-closeup.png
+          test -s output/photoreal-human/zackdfilms-human.blend
       - name: Reopen saved blend and run independent rig and feet QA
         run: |
           set -euo pipefail
