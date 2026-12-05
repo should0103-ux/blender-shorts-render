@@ -25,6 +25,9 @@ class VideoAssemblyTests(unittest.TestCase):
         self.assertIn("scale=1080:1920", joined)
         self.assertIn("192k", joined)
         self.assertIn("libx264", joined)
+        self.assertIn("-n", command)
+        trimmed = build_ffmpeg_command(["a.mp4"], "x.mp4", clip_ranges=[(1.5, 3.0)])
+        self.assertIn("trim=start=1.5:end=3.0", " ".join(trimmed))
 
     def test_unapproved_edl_blocks(self):
         result = assemble_approved_edl({"approval_status": "draft", "shots": []}, "out.mp4")
