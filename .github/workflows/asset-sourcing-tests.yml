@@ -24,7 +24,7 @@ jobs:
       - name: Catalogue adapter tests
         run: python -m unittest discover -s tests -p 'test_catalog_adapters.py'
       - name: Asset smoke-render framing contracts
-        run: python -m pytest -q tests/test_asset_smoke_contracts.py
+        run: python -m unittest discover -s tests -p 'test_asset_smoke_contracts.py' -v
   blender-import-validation:
     runs-on: ubuntu-latest
     timeout-minutes: 20
