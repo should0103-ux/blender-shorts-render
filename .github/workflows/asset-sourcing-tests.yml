@@ -1,0 +1,71 @@
+name: Asset sourcing tests
+on:
+  pull_request:
+    branches:
+      - feature/blender-asset-scene-production-v1
+      - feature/production-asset-sourcing-v1
+      - main
+  workflow_dispatch:
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}"
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Asset sourcing unit tests
+        run: python -m unittest discover -s tests -p 'test_asset_sourcing.py'
+      - name: Catalogue adapter tests
+        run: python -m unittest discover -s tests -p 'test_catalog_adapters.py'
+      - name: Asset smoke-render framing contracts
+        run: python -m unittest discover -s tests -p 'test_asset_smoke_contracts.py' -v
+  blender-import-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+          BASE_URL="https://mirror.blender.org/release/Blender4.2"
+          curl --fail --location --retry 3 "$BASE_URL/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          curl --fail --location --retry 3 "$BASE_URL/blender-4.2.3.sha256" -o /tmp/blender.sha256
+          grep "blender-4.2.3-linux-x64.tar.xz" /tmp/blender.sha256 | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
+          echo "$RUNNER_TEMP/zackdfilms-blender-4.2.3" >> "$GITHUB_PATH"
+      - name: Download exact CC0 Gobkit samples and record provenance
+        run: |
+          python tools/validate_asset_imports.py --download-dir artifacts/asset-import-validation/assets --manifest artifacts/asset-import-validation/provenance.json
+      - name: Import every sample in Blender and smoke-render
+        run: |
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --version
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python tools/blender_asset_smoke_test.py -- --asset-dir artifacts/asset-import-validation/assets --report artifacts/asset-import-validation/blender-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("artifacts/asset-import-validation/blender-report.json").read_text())
+          assert report["blender_version"].startswith("4.2.3"), report
+          assert len(report["results"]) == 3, report
+          assert all(x["status"] == "passed" and x["mesh_objects"] > 0 for x in report["results"]), report
+          print("Department 3A Blender import/render gate: PASS")
+          PY
+      - name: Upload validated assets, hashes and Blender smoke renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: department-3a-asset-import-validation
+          path: artifacts/asset-import-validation/
+          if-no-files-found: warn
+          retention-days: 30

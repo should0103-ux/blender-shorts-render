@@ -22,7 +22,8 @@ For every new department:
 |---|---|---|---|---|
 | 1. Topic + Script | Topic discovery, story structure, hook analysis, script research, original script writing | `feature/topic-script-department-v1` | [PR #3](https://github.com/should0103-ux/blender-shorts-render/pull/3) | Implemented as a provider-neutral orchestration and validation layer; external model/research adapters still need wiring and live verification |
 | 2. Pre-production, Planning & Direction | Script breakdown, visual direction, asset breakdown, shot planning, continuity review | `feature/preproduction-planning-direction-v1` | [PR #4](https://github.com/should0103-ux/blender-shorts-render/pull/4) | Implemented as a provider-neutral orchestration and validation layer; human approval required before asset creation/animation |
-| 3. Blender Asset & Scene Production | Asset specification, character build planning, environment/prop planning, materials/lookdev, scene assembly validation | `feature/blender-asset-scene-production-v1` | [PR #5](https://github.com/should0103-ux/blender-shorts-render/pull/5) | Initial implementation committed; PR open. Plan-only handoff, no Blender execution or real asset creation yet; CI pending |
+| 3. Blender Asset & Scene Production | Asset specification, character build planning, environment/prop planning, materials/lookdev, scene assembly validation | `feature/blender-asset-scene-production-v1` | [PR #5](https://github.com/should0103-ux/blender-shorts-render/pull/5) | Initial plan-only implementation; no Blender execution or real asset creation yet |
+| 3A. Production Asset Sourcing & Intake | Discover reusable models, review rights, inspect technical quality, match visual style, preserve provenance | `feature/production-asset-sourcing-v1` | [PR #6](https://github.com/should0103-ux/blender-shorts-render/pull/6) | Meshy public community catalogue (600,000+ advertised free models) supported through injected browser/search provider and safe result normalizer; Gobkit's public CC0 manifest adapter added; Poly Haven, Sketchfab metadata and GitHub repo-search adapters implemented; personal Meshy task history separated from public library; two older CI runs failed on a literal-escaped-newline SyntaxError in an earlier commit; that source file was repaired afterward, but the latest head has no completed CI run; downloads and Blender import pending |
 
 ## Department 1 — Topic + Script
 
@@ -120,3 +121,52 @@ Execution boundaries:
 ## Next department
 
 Continue from this department's validated plan contract. The next logical production layer is a non-destructive Blender execution/automation adapter, but only after this department's tests and PR are validated. Do not recreate existing analysis or modify the renderer baseline.
+
+
+## Department 3A — Production Asset Sourcing & Intake
+
+Specialists:
+- Asset Scout
+- Asset License Reviewer
+- Model Technical Inspector
+- Visual Asset Matcher
+- Asset Intake Curator
+
+Key assets:
+- agents/asset_scout.md
+- agents/asset_license_reviewer.md
+- agents/model_technical_inspector.md
+- agents/visual_asset_matcher.md
+- agents/asset_intake_curator.md
+- creator_studio/asset_sourcing.py
+- creator_studio/catalog_adapters.py
+- docs/ASSET_CATALOG_ADAPTERS.md
+- knowledge/free_asset_seed_catalog.json
+- schemas/asset_sourcing_outputs.json
+- evals/asset_sourcing_cases.json
+- tests/test_asset_sourcing.py
+- docs/PRODUCTION_ASSET_SOURCING_V1.md
+- .github/workflows/asset-sourcing-tests.yml
+
+Source policy:
+- Pixabay 3D models, Poly Haven, Sketchfab, GitHub, Kenney, Quaternius, Poly Pizza and existing Meshy assets are candidate sources.
+- Exact asset-level licence and download evidence are required. GitHub repository code licences do not automatically cover model files.
+- Monetized-video use blocks NC licences; attribution is recorded where required; Pixabay raw files are not redistributed standalone.
+- Meshy's public Community Library advertises 600,000+ free community models; actual item search is supported through an injected browser/search provider and safe result normalizer. The connected list_tasks action is only the user's personal task history, not the public library. No new generation is started and no credits are spent by discovery.
+
+Execution boundary:
+- Current implementation calls read-only Gobkit, Poly Haven, Sketchfab and GitHub repository-search adapters by default. Meshy community listings are normalized through an injected browser/search provider; personal Meshy tasks remain separate. Gobkit supplies a public no-auth CC0 manifest with direct GLB candidate URLs. A 20-entry seed candidate manifest is committed, including environment props, rigged animal models and five retail scene/prop leads. The six account task records returned by list_tasks were not the public catalogue and must not be counted as such. Pixabay remains manual item-page discovery because no supported 3D catalogue API was verified. No asset binaries have been downloaded/imported in this runtime because outbound DNS resolution failed during direct-download attempts; the 20-entry manifest stores exact source-page links and CC0 metadata for Gobkit items plus unverified attribution-only Sketchfab leads, not local model files. No Meshy generation has been submitted, and no Blender import test has run.
+- Eligible candidates still require human selection, verified download, provenance manifest and Blender import smoke test.
+- Existing .blend files remain untouched.
+- Asset Sourcing PR #6: fixed the undefined licence-marker constant, separated NC and ND checks, hardened catalogue failure handling, and added Meshy community normalizer tests. GitHub returned no push or pull_request run for head 1fba6f3337221ecc263476581ffca299060faad4; CI remains unverified. Local test execution could not run because the container could not resolve github.com. Committed tests do not equal passing CI.
+
+
+## 3A import-validation automation update — 2026-12-04
+
+Committed on `feature/production-asset-sourcing-v1`:
+- `tools/validate_asset_imports.py`: fetches the live Gobkit manifest, selects exact environment/animal/human model entries, requires explicit CC0 evidence, downloads only allowlisted HTTPS Gobkit GLBs, validates binary glTF headers, and writes source/licence/size/SHA-256 provenance.
+- `tools/blender_asset_smoke_test.py`: imports each downloaded GLB in a clean Blender background scene, checks mesh/armature/action presence, and produces a low-resolution PNG smoke render.
+- `.github/workflows/asset-sourcing-tests.yml`: adds a dedicated `blender-import-validation` job and uploads model binaries, provenance, Blender report and smoke renders as a 30-day artifact.
+- `docs/PRODUCTION_ASSET_SOURCING_V1.md`: documents the exact acceptance gate and run procedure.
+
+**Status: automation committed; gate still pending.** The current chat runtime cannot resolve external DNS and has no local Blender executable. The new GitHub Actions run must complete successfully, and its artifact must be inspected before 3A is marked validated. No assets are claimed as downloaded/imported yet. Existing `.blend` files remain untouched.
