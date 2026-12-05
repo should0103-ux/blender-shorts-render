@@ -12,10 +12,10 @@ def good(agent_id):
 
 class OrchestratorTests(unittest.TestCase):
     def test_handoff_contract_accepts_evidence_backed_completion(self):
-        self.assertEqual(validate_handoff("ZF-06", good("ZF-06")), [])
+        self.assertEqual(validate_handoff("ZF-06", good("ZF-01")), [])
 
     def test_complete_without_evidence_is_rejected(self):
-        value = good("ZF-06")
+        value = good("ZF-01")
         value["evidence"] = []
         self.assertTrue(any("evidence" in e for e in validate_handoff("ZF-06", value)))
 
@@ -30,11 +30,11 @@ class OrchestratorTests(unittest.TestCase):
             calls.append(agent["id"])
             return good(agent["id"])
         cache = {}
-        first = execute_agent("ZF-06", {"topic": "x"}, executor, idempotency_cache=cache)
-        second = execute_agent("ZF-06", {"topic": "x"}, executor, idempotency_cache=cache)
+        first = execute_agent("ZF-01", {"topic": "x"}, executor, idempotency_cache=cache)
+        second = execute_agent("ZF-01", {"topic": "x"}, executor, idempotency_cache=cache)
         self.assertEqual(first.status, "complete")
         self.assertEqual(second.status, "complete")
-        self.assertEqual(calls, ["ZF-06"])
+        self.assertEqual(calls, ["ZF-01"])
 
     def test_dependency_gate_blocks_without_verified_predecessor(self):
         result = execute_agent("ZF-07", {}, lambda *args: good("ZF-07"))
