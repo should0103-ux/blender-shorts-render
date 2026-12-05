@@ -115,6 +115,11 @@ def add_custom_sneakers(body_world, center, height, rig):
         foot_axis=tail-head
         if foot_axis.length<1e-5: foot_axis=Vector((0,-1,0))
         if foot_axis.y>0: foot_axis.negate()
+        # Shoes rest on the ground plane: use the foot bone's horizontal
+        # heading only. Its downward ankle-to-toe slope must not tilt the
+        # entire shoe through the cyclorama floor.
+        foot_axis.z=0.0
+        if foot_axis.length<1e-5: foot_axis=Vector((0,-1,0))
         foot_axis.normalize()
         rotation=Vector((0,-1,0)).rotation_difference(foot_axis)
         bone_mid=Vector(((head.x+tail.x)*.5,(head.y+tail.y)*.5,(head.z+tail.z)*.5))
