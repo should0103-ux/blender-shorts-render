@@ -358,3 +358,10 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added tests for evidence absence, stale trends, invalid recommendations and successful four-role handoffs.
 - Promoted these four roles to `implemented_contract`; ZF-02 Reference Analyst remains rights-gated until reference permissions are verified.
 - Updated exact readiness totals to 33 implemented contracts, 7 partial-execution roles and 10 not-ready/restricted roles.
+
+
+### Photoreal human footwear gate — PASS (2026-12-05)
+- Full MPFB2/Blender production run 47528163496 succeeded; artifact 15936600558.
+- Root fix: evaluate the original MPFB shoe mesh in world space and lift it above the actual cyclorama floor by a measured clearance; report records floor Z, pre-lift bottom, lift distance and post-lift bottom.
+- Report confirms both left/right shoe rays hit `ZF_Clothes_shoes01`; shoe visibility is true on both sides. The run also passed independent rig/loop QA and generated full-body, face and footwear PNGs plus the saved .blend.
+- Full-body and footwear close-up PNGs were visually inspected: both shoes are now visibly attached at the feet. The model remains a first-pass hero asset (clothing hem/texture cleanup and higher-detail skin/face work remain); this is not final film-VFX approval.
