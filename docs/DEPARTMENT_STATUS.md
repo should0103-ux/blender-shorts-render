@@ -217,3 +217,12 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 ### Current release gate
 - BlenderCloud/3D Animator remains excluded. Free Blender 4.2.3 + GitHub Actions is the validation route.
 - PRs remain open and unmerged. Human approval is still required for merge and production publishing.
+
+## Visual footwear review correction — 2026-12-05
+
+- The first corrected MPFB2 build run 47520987171 passed code-level bilateral foot geometry, shoe geometry, camera bounds and breathing-loop seam QA. Artifact 15932922647 contains the .blend, full-body PNG, face close-up and JSON reports.
+- Manual image review then found the shoe meshes were still occluded by the trouser cuffs in the full-body render. Therefore that artifact is not accepted as proof of visibly complete footwear, despite the geometry counts and ray-independent checks.
+- Root cause also included Rigify WGT control meshes being included in camera framing, making the character unnecessarily small in frame. The production camera now excludes WGT control meshes and other non-rendering objects.
+- Updated paired sneakers: larger width/length/height, forward toe cap, brighter outsole and parenting to left/right DEF foot bones. Added camera-ray visibility checks for both shoes and a dedicated 640×640 footwear close-up render.
+- The workflow now requires the foot-close-up file and both shoe-visibility checks to pass before accepting the human artifact. Regression tests cover the visibility gate and new output.
+- Latest corrected human source/workflow is pending a fresh Blender build and visual inspection. Do not claim final feet/character approval until the new render visibly shows both shoes and the face/body/feet images are reviewed.
