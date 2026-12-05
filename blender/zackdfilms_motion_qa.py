@@ -82,9 +82,10 @@ def audit_loop(armature, action=None, frames=None, tolerance_degrees=0.5, tolera
             outgoing=(b1.translation-b0.translation).length
             if max(incoming,outgoing)>tolerance_meters and abs(incoming-outgoing)>tolerance_meters:
                 speed.append({"bone":name,"incoming_m_per_frame":round(incoming,6),"outgoing_m_per_frame":round(outgoing,6)})
-        return {"ok":not pops,"armature":armature.name,"action":act.name,"frames":[f0,f1],
+        return {"ok":not pops and not speed,"armature":armature.name,"action":act.name,"frames":[f0,f1],
                 "pose_pops":pops[:30],"translation_speed_discontinuities":speed[:30],
-                "note":"Read-only loop seam audit; review rotational velocity and playback visually too."}
+                "pose_pop_count":len(pops),"translation_speed_discontinuity_count":len(speed),
+                "note":"Read-only loop seam audit; both pose continuity and per-bone translation speed continuity are release gates. Review rotational velocity and playback visually too."}
     finally:
         scene.frame_set(old_frame)
         armature.animation_data.action=previous
@@ -102,6 +103,8 @@ def main():
     if a.action: report["loop"]=audit_loop(arm,a.action,a.frames)
     print(json.dumps(report,indent=2))
     if not report["rig"]["ok"]: raise RuntimeError("Required humanoid lower-body bones missing")
+    if "loop" in report and not report["loop"]["ok"]:
+        raise RuntimeError("Animation loop seam QA failed: "+json.dumps(report["loop"]))
 
 
 if __name__=="__main__":
