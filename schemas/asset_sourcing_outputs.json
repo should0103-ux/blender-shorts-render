@@ -1,0 +1,12 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"Zackdfilms Production Asset Sourcing Outputs","type":"object",
+ "required":["asset_scout","asset_license_reviewer","model_technical_inspector","visual_asset_matcher","asset_intake_curator"],
+ "properties":{
+  "asset_scout":{"type":"object","required":["candidates"],"properties":{"candidates":{"type":"array"}}},
+  "asset_license_reviewer":{"type":"object","required":["reviews"],"properties":{"reviews":{"type":"array","items":{"type":"object","required":["candidate_id","rights_decision"],"properties":{"candidate_id":{"type":"string"},"rights_decision":{"enum":["approved","approved_with_attribution","needs_human_review","blocked"]},"attribution_text":{"type":["string","null"]},"evidence_note":{"type":"string"}}}}}},
+  "model_technical_inspector":{"type":"object","required":["inspections"],"properties":{"inspections":{"type":"array"}}},
+  "visual_asset_matcher":{"type":"object","required":["matches"],"properties":{"matches":{"type":"array"}}},
+  "asset_intake_curator":{"type":"object","required":["intake_plan"],"properties":{"intake_plan":{"type":"array"}}}
+ }
+}

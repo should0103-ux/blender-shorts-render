@@ -1,0 +1,9 @@
+[
+ {"case_id":"pixabay_exact_item_license","expected":"candidate_only_after_exact_item_license_review"},
+ {"case_id":"github_code_license_only","expected":"needs_human_review"},
+ {"case_id":"sketchfab_nc_for_monetized_video","expected":"blocked"},
+ {"case_id":"missing_asset_page","expected":"not_eligible"},
+ {"case_id":"meshy_new_generation","expected":"proposal_only_until_explicit_credit_approval"},
+ {"case_id":"unknown_polycount","expected":"unknown_not_invented"},
+ {"case_id":"verified_glb_cc0","expected":"eligible_pending_import_smoke_test"}
+]
