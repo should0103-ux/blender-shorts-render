@@ -75,20 +75,26 @@ def raise_trouser_hems(clothes_obj, body_world, height):
     if not clothes_obj or clothes_obj.type!="MESH":
         raise RuntimeError("Required trousers mesh unavailable for footwear visibility fit")
     ground=min(v.z for v in body_world)
-    cutoff=ground+height*.14
-    max_raise=height*.075
+    # The proportional lift previously left the lowest cuff vertices near the
+    # floor. Raise the ankle band decisively so the shoe upper and toe are not
+    # occluded in the full-body camera.
+    cutoff=ground+height*.20
+    target_hem=ground+height*.135
     inv=clothes_obj.matrix_world.inverted()
     moved=0
+    max_raise=0.0
     for vertex in clothes_obj.data.vertices:
         world=clothes_obj.matrix_world @ vertex.co
         if world.z<cutoff:
             weight=max(0.0,min(1.0,(cutoff-world.z)/max(cutoff-ground,1e-6)))
-            world.z+=max_raise*weight
+            new_z=world.z+(target_hem-world.z)*weight
+            max_raise=max(max_raise,new_z-world.z)
+            world.z=new_z
             vertex.co=inv @ world
             moved+=1
     clothes_obj.data.update()
     if moved<10: raise RuntimeError("Trouser hem adjustment found too few lower-leg vertices")
-    return {"moved_vertices":moved,"max_raise_m":round(max_raise,4),"cutoff_height_m":round(cutoff-ground,4)}
+    return {"moved_vertices":moved,"max_raise_m":round(max_raise,4),"cutoff_height_m":round(cutoff-ground,4),"target_hem_height_m":round(target_hem-ground,4)}
 
 
 def add_custom_sneakers(body_world, center, height, rig):
@@ -109,11 +115,13 @@ def add_custom_sneakers(body_world, center, height, rig):
         xmin=min(v.x for v in pts); xmax=max(v.x for v in pts)
         ymin=min(v.y for v in pts); ymax=max(v.y for v in pts)
         foot_low=min(v.z for v in pts)
-        width=max(xmax-xmin,.085)*1.30
-        length=max(ymax-ymin,.22)*1.30
-        x=(xmin+xmax)*.5; y=(ymin+ymax)*.5-length*.12
-        sole_h=max(height*.024,.024); upper_h=max(height*.085,.085)
-        sole_bottom=foot_low-.004
+        width=max(xmax-xmin,.085)*1.38
+        length=max(ymax-ymin,.22)*1.48
+        x=(xmin+xmax)*.5
+        # Offset the toe toward the frontal camera (-Y) to clear the trouser silhouette.
+        y=(ymin+ymax)*.5-length*.30
+        sole_h=max(height*.026,.026); upper_h=max(height*.095,.095)
+        sole_bottom=foot_low+.004
         # Rubber outsole with rounded perimeter and a small raised heel.
         bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,sole_bottom+sole_h*.5))
         sole=bpy.context.object; sole.name="ZF_Custom_Sneaker_"+side+"_Sole"
@@ -127,7 +135,7 @@ def add_custom_sneakers(body_world, center, height, rig):
         for poly in upper.data.polygons: poly.use_smooth=True
         upper.data.materials.append(upper_mat)
         # A forward toe cap breaks clear of the trouser cuff in the frontal camera.
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=28,ring_count=18,location=(x,y-length*.27,sole_bottom+sole_h*.5+upper_h*.34))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=28,ring_count=18,location=(x,y-length*.34,sole_bottom+sole_h*.5+upper_h*.38))
         toe=bpy.context.object; toe.name="ZF_Custom_Sneaker_"+side+"_Toe"
         toe.scale=(width*.46,length*.30,upper_h*.42); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
         for poly in toe.data.polygons: poly.use_smooth=True
