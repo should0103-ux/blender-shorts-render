@@ -386,3 +386,17 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Outputs one-variable experiments with a primary metric, success criterion and sample window; causal claims from observational data are rejected.
 - Promoted ZF-48 to `implemented_contract`; it is dependency-gated behind ZF-47 analytics.
 - Current roster totals: 41 implemented contracts, 7 partial-execution roles and 2 intentionally restricted roles (ZF-02 rights gate, ZF-50 safety/rights policy gate).
+
+
+### 41-contract readiness and CI verification — 2026-12-05
+- The canonical 50-role roster now records 41 implemented contracts, 7 partial-execution roles, and 2 restricted roles.
+- Restricted roles are intentional: ZF-02 Reference Analyst requires verified rights/permissions for reference material; ZF-50 Safety & Rights Officer is a policy gate, not a bypassable worker.
+- Full unit suite `topic-script-tests` run 47529539558: success (117 tests).
+- Pre-production Department Tests run 47529539644: success.
+- Topic Script Department Tests run 47529539631: success.
+- Blender Department Training Contract Tests run 47529539579: success.
+- Human Character Static Validation run 47529539583: success.
+- Blender Toolkit Static Validation run 47529539566: success.
+- FFmpeg Video Assembly Runtime run 47529539619: success.
+- Blender 4.2.3 runtime smoke, MPFB2 runtime and free-human runtime were still in progress; latest photoreal full build queued. The previously inspected photoreal artifact 15936600558 passed both footwear visibility rays and produced the .blend/full-body/face/footwear images.
+- The 41 implemented contracts still use injected execution providers; this is not proof of 41 separately deployed autonomous model instances. Seven roles remain partial, so final animation/render approval is not yet complete.
