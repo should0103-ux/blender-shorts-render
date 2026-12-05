@@ -32,20 +32,19 @@ def render_smoke(mesh_objects, output_path):
     if not math.isfinite(extent) or extent <= 1e-8:
         raise RuntimeError("Imported mesh has invalid or zero-size bounds")
 
-    # Normalize the imported GLB's unit scale for a consistent visual smoke render.
-    # Keep the imported hierarchy intact by scaling only its top-level roots.
+    # Normalize imported top-level roots around the combined mesh center. This
+    # preserves each GLB hierarchy without introducing an extra parent transform.
     imported = [o for o in scene.objects if o.type in {"MESH", "ARMATURE", "EMPTY", "CURVE"}]
     imported_set = set(imported)
     roots = [o for o in imported if o.parent not in imported_set]
-    root = bpy.data.objects.new("AssetSmoke_NormalizationRoot", None)
-    scene.collection.objects.link(root)
-    root.location = center
+    scale_factor = 1.6 / extent
     for obj in roots:
         world = obj.matrix_world.copy()
-        obj.parent = root
+        world.translation = center + (world.translation - center) * scale_factor
+        for row in range(3):
+            for col in range(3):
+                world[row][col] *= scale_factor
         obj.matrix_world = world
-    scale_factor = 1.6 / extent
-    root.scale = (scale_factor, scale_factor, scale_factor)
     bpy.context.view_layer.update()
 
     points = [obj.matrix_world @ Vector(corner) for obj in mesh_objects for corner in obj.bound_box]
@@ -58,7 +57,7 @@ def render_smoke(mesh_objects, output_path):
     camera = bpy.data.objects.new("AssetSmokeCamera", camera_data)
     scene.collection.objects.link(camera)
     direction = Vector((2.5, -3.5, 1.8)).normalized()
-    camera.location = center + direction * max(radius * 3.1, 3.0)
+    camera.location = center + direction * max(radius * 2.8, 2.2)
     camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera_data.lens = 50
     scene.camera = camera
@@ -101,11 +100,17 @@ def render_smoke(mesh_objects, output_path):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(output_path)
-    scene.render.film_transparent = False
+    scene.render.film_transparent = True
     bpy.ops.render.render(write_still=True)
     if not output_path.exists() or output_path.stat().st_size < 10000:
         raise RuntimeError("Smoke render output is missing or implausibly small")
-    return round(span,4)
+    rendered = bpy.data.images.load(str(output_path), check_existing=False)
+    alpha = rendered.pixels[3::4]
+    alpha_coverage = sum(1 for value in alpha if value > .5) / max(len(alpha),1)
+    bpy.data.images.remove(rendered)
+    if alpha_coverage < .05:
+        raise RuntimeError(f"Actual rendered pixel coverage too small: {alpha_coverage:.4f}")
+    return {"projected_frame_occupancy":round(span,4),"pixel_alpha_coverage":round(alpha_coverage,4)}
 
 def main():
     args = args_after_separator()
@@ -127,7 +132,7 @@ def main():
             "file": asset_path.name, "status": "passed",
             "mesh_objects": len(meshes), "armatures": len(armatures),
             "animation_actions": actions, "smoke_render": render_path.name,
-            "projected_frame_occupancy": frame_occupancy
+            "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],\n            "pixel_alpha_coverage": frame_occupancy["pixel_alpha_coverage"]
         })
         print(f"ASSET_IMPORT_PASS {asset_path.name}: meshes={len(meshes)} armatures={len(armatures)} actions={len(actions)}")
     if not results:
