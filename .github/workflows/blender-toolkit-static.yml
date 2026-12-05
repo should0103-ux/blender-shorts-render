@@ -1,0 +1,24 @@
+name: Blender Toolkit Static Validation
+
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/blender-toolkit-static.yml"
+  push:
+    branches:
+      - "feature/blender-python-production-toolkit-v1"
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Blender Python scripts without importing bpy
+        run: python -m py_compile blender/zackdfilms_scene_builder.py
+      - name: Validate example configuration JSON
+        run: python -m json.tool production/shot_config.example.json > /dev/null
