@@ -237,3 +237,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Key finding: this is an agent skill/knowledge pack, not a standalone Blender MCP server. It expects BlenderMCP execution capabilities, including arbitrary `bpy` execution and screenshot comparison. The previously inspected Bldner tool inventory did not expose a general Python execution or general asset-import operation; the live catalog must be rechecked after reconnection.
 - Photorealism/animation are well-covered at the instruction level, but no production claim is made until representative asset, rig, motion, camera, render, save/reopen and QA tests pass in Blender.
 - Blender-dependent departments remain deferred per user instruction. No existing `.blend` file was touched.
+
+
+## Blender Skills human-realism integration (2026-12-05)
+- Curated 16 upstream MIT specialist skills vendored under `.claude/skills/`, with license retained at `third_party/blender-skills/LICENSE`.
+- Added a human-character production specialist, skill-loading instructions, manifest and technical QA adapter.
+- This is a project-level skill installation, not an installation into Blender or a claim that all 94 upstream skills were copied.
+- Meshy balance check returned 100 credits. Proposed adult-character generation/texture/rig-check/rig/one-animation path estimates 33 credits; no credits spent pending explicit spend approval.
+- Blender runtime import, rig, animation and visual QA remain pending live Blender access and generated asset.
