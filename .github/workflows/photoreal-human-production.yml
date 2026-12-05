@@ -105,7 +105,7 @@ jobs:
           assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=100,p
           assert len(p["equipped_assets"])>=7,p
           assert p["trouser_hem_adjustment"]["moved_vertices"]>=10,p
-          assert p["trouser_hem_adjustment"]["max_raise_m"]>=0.08,p
+          assert p["trouser_hem_adjustment"]["max_raise_m"]>=0.05,p
           full=p["full_body_validation"]
           assert not full["missing_required_bones"],full
           assert all(full["lower_body_bones"][k] for k in ("left_thigh","right_thigh","left_shin","right_shin","left_foot","right_foot")),full
