@@ -63,6 +63,64 @@ def add_area(name, location, target, energy, size, color):
     o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
     return o
 
+def make_sneaker_material(name, color, roughness):
+    mat=bpy.data.materials.new(name); mat.diffuse_color=(*color,1); mat.use_nodes=True
+    bs=mat.node_tree.nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value=(*color,1); bs.inputs["Roughness"].default_value=roughness
+    if "Coat Weight" in bs.inputs: bs.inputs["Coat Weight"].default_value=.12
+    return mat
+
+def add_custom_sneakers(body_world, center, height):
+    """Add visible, paired low-profile shoes around the actual foot geometry.
+
+    MPFB's shoe asset remains in the scene as a source garment, but this fitted
+    procedural pair guarantees that the final full-body render has readable
+    shoe silhouettes, soles and laces rather than relying on a filename check.
+    """
+    zmin=min(v.z for v in body_world); threshold=zmin+height*.12
+    sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.035,.042,.052),.78)
+    upper_mat=make_sneaker_material("ZF_Sneaker_Leather_Textile",(.075,.095,.12),.48)
+    lace_mat=make_sneaker_material("ZF_Sneaker_Laces",(.72,.74,.76),.62)
+    created=[]
+    for side, predicate in (("Left",lambda v:v.x<center.x),("Right",lambda v:v.x>=center.x)):
+        pts=[v for v in body_world if v.z<=threshold and predicate(v)]
+        if len(pts)<10: raise RuntimeError("Cannot fit "+side+" sneaker: foot vertices missing")
+        xmin=min(v.x for v in pts); xmax=max(v.x for v in pts)
+        ymin=min(v.y for v in pts); ymax=max(v.y for v in pts)
+        foot_low=min(v.z for v in pts)
+        width=max(xmax-xmin,.075)*1.18
+        length=max(ymax-ymin,.18)*1.12
+        x=(xmin+xmax)*.5; y=(ymin+ymax)*.5
+        sole_h=max(height*.018,.018); upper_h=max(height*.052,.052)
+        sole_bottom=foot_low-.006
+        # Rubber outsole with rounded perimeter and a small raised heel.
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,sole_bottom+sole_h*.5))
+        sole=bpy.context.object; sole.name="ZF_Custom_Sneaker_"+side+"_Sole"
+        sole.dimensions=(width,length,sole_h); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        bevel=sole.modifiers.new("Rounded_Rubber_Edge","BEVEL"); bevel.width=min(sole_h*.32,width*.08,length*.08); bevel.segments=4
+        sole.modifiers.new("Sole_Weighted_Normals","WEIGHTED_NORMAL"); sole.data.materials.append(sole_mat)
+        # Rounded upper volume, slightly inset from the outsole.
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,location=(x,y,sole_bottom+sole_h*.48+upper_h*.48))
+        upper=bpy.context.object; upper.name="ZF_Custom_Sneaker_"+side+"_Upper"
+        upper.scale=(width*.49,length*.48,upper_h*.50); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        for poly in upper.data.polygons: poly.use_smooth=True
+        upper.data.materials.append(upper_mat)
+        # Tongue and three transverse laces sit on the top surface.
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y+length*.08,sole_bottom+sole_h*.5+upper_h*.78))
+        tongue=bpy.context.object; tongue.name="ZF_Custom_Sneaker_"+side+"_Tongue"
+        tongue.dimensions=(width*.25,length*.27,upper_h*.10); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        bevel=tongue.modifiers.new("Tongue_Soft_Edges","BEVEL"); bevel.width=min(upper_h*.035,width*.03); bevel.segments=3
+        tongue.data.materials.append(upper_mat)
+        for i,offset in enumerate((-.12,0,.12),start=1):
+            bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y+length*offset,sole_bottom+sole_h*.5+upper_h*.83))
+            lace=bpy.context.object; lace.name="ZF_Custom_Sneaker_"+side+"_Lace_"+str(i)
+            lace.dimensions=(width*.40,length*.026,upper_h*.045); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+            bevel=lace.modifiers.new("Lace_Roundover","BEVEL"); bevel.width=min(upper_h*.012,length*.01); bevel.segments=2
+            lace.data.materials.append(lace_mat)
+        created.extend([sole.name,upper.name,tongue.name])
+    return created
+
+
 def add_skin_microdetail(material):
     if not material or not material.use_nodes: return
     nodes=material.node_tree.nodes; links=material.node_tree.links
@@ -155,6 +213,7 @@ def main():
     center=sum(early_corners,Vector())/8
     # Verify actual mesh geometry exists at both feet, not merely foot bones or a footwear filename.
     body_world=[basemesh.matrix_world @ v.co for v in basemesh.data.vertices]
+    custom_shoes=add_custom_sneakers(body_world,center,height)
     body_foot_z=min(v.z for v in body_world)+height*.06
     body_left=sum(1 for v in body_world if v.z<=body_foot_z and v.x<center.x)
     body_right=sum(1 for v in body_world if v.z<=body_foot_z and v.x>=center.x)
@@ -283,6 +342,7 @@ def main():
       "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"bounds_height":round(height,4),
+      "custom_shoe_objects":custom_shoes,
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
         "feet_geometry":feet_geometry,
