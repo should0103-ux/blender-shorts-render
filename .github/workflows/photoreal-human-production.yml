@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output/photoreal-human
-          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/photoreal_human_production.py -- \
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/photoreal_human_production.py -- \
             --assets-root "$RUNNER_TEMP/mh-system-assets" \
             --render output/photoreal-human/zackdfilms-human.png \
             --blend output/photoreal-human/zackdfilms-human.blend \
@@ -81,6 +81,8 @@ jobs:
           import json, os
           p=json.load(open("output/photoreal-human/production-report.json",encoding="utf-8"))
           assert p["status"]=="pass",p
+          import subprocess
+          subprocess.run(["sha256sum", "$RUNNER_TEMP/makehuman_system_assets_cc0.zip", "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"], check=True, stdout=open("output/photoreal-human/input-archives.sha256","w"))
           assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=100,p
           assert len(p["equipped_assets"])>=7,p
           for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human.blend"):
