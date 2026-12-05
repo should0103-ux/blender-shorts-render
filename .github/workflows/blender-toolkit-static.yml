@@ -24,6 +24,8 @@ jobs:
       - name: Validate example configuration JSON
         run: python -m json.tool production/shot_config.example.json > /dev/null
           python -m json.tool production/blender_pipeline.example.json > /dev/null
+      - name: Run static toolkit contract tests
+        run: python -m unittest tests/test_blender_toolkit_contracts.py
       - name: Verify modular toolkit files
         run: |
           test -f blender/zackdfilms/asset_intake.py
