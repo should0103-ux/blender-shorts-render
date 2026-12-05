@@ -110,12 +110,18 @@ def main():
     p.add_argument("--armature",required=True)
     p.add_argument("--action")
     p.add_argument("--frames",nargs=2,type=int)
+    p.add_argument("--report")
     a=p.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     arm=bpy.data.objects.get(a.armature)
     if arm is None: raise KeyError("Armature not found: "+a.armature)
     report={"rig":audit_humanoid_rig(arm)}
     if a.action: report["loop"]=audit_loop(arm,a.action,a.frames)
-    print(json.dumps(report,indent=2))
+    encoded=json.dumps(report,indent=2)
+    if a.report:
+        from pathlib import Path
+        Path(a.report).parent.mkdir(parents=True,exist_ok=True)
+        Path(a.report).write_text(encoded,encoding="utf-8")
+    print(encoded)
     if not report["rig"]["ok"]: raise RuntimeError("Required humanoid lower-body bones missing")
     if "loop" in report and not report["loop"]["ok"]:
         raise RuntimeError("Animation loop seam QA failed: "+json.dumps(report["loop"]))
