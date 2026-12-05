@@ -5,6 +5,7 @@ on:
     paths:
       - "creator_studio/**"
       - "tests/**"
+      - "agents/AGENT_ROSTER_50.json"
       - ".github/workflows/topic-script-tests.yml"
   pull_request:
     paths:
