@@ -344,7 +344,7 @@ def main():
     add_area("ZF_Rim_Strip",(0.5,2.6,hi+.35),center,650,2.0,(.82,.88,1.0))
     add_area("ZF_Front_EyeLight",(0,-3.8,center.z+.65),center,110,1.2,(1.0,.92,.82))
     # High-quality but CPU-budget-aware preview; final quality can be raised after visual sign-off.
-    scene.render.engine="CYCLES"; scene.cycles.samples=64; scene.cycles.use_denoising=True
+    scene.render.engine="CYCLES"; full_body_samples=48; face_samples=32; foot_samples=24; scene.cycles.samples=full_body_samples; scene.cycles.use_denoising=True
     scene.cycles.preview_samples=16
     scene.render.resolution_x=1024; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
@@ -377,6 +377,7 @@ def main():
     face_cam.rotation_euler=(face_target-face_cam.location).to_track_quat("-Z","Y").to_euler()
     face_cam.data.dof.use_dof=True; face_cam.data.dof.focus_distance=1.15; face_cam.data.dof.aperture_fstop=8.0
     scene.camera=face_cam
+    scene.cycles.samples=face_samples
     scene.render.resolution_x=768; scene.render.resolution_y=1024; scene.render.resolution_percentage=100
     scene.render.filepath=os.path.abspath(a.face_render)
     os.makedirs(os.path.dirname(os.path.abspath(a.face_render)),exist_ok=True)
@@ -405,6 +406,7 @@ def main():
     foot_cam.data.lens=70; foot_cam.data.sensor_fit="AUTO"
     foot_cam.rotation_euler=(shoe_center-foot_cam.location).to_track_quat("-Z","Y").to_euler()
     scene.camera=foot_cam
+    scene.cycles.samples=foot_samples
     scene.render.resolution_x=640; scene.render.resolution_y=640; scene.render.resolution_percentage=100
     scene.render.filepath=os.path.abspath(a.foot_render)
     os.makedirs(os.path.dirname(os.path.abspath(a.foot_render)),exist_ok=True)
@@ -420,7 +422,7 @@ def main():
       "rig_bones":len(rig.data.bones),"rig_type":"MPFB Rigify generated control rig",
       "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
-      "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"bounds_height":round(height,4),
+      "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"render_samples":{"full_body":full_body_samples,"face":face_samples,"feet":foot_samples},"bounds_height":round(height,4),
       "trouser_hem_adjustment":trouser_hem_adjustment,
       "custom_shoe_objects":custom_shoes["objects"],
       "custom_shoe_follow_bones":custom_shoes["foot_parent_bones"],
