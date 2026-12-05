@@ -153,3 +153,14 @@ A focused audit of `arjun988/blender-skills` is saved at `knowledge/blender_skil
 - Meshy balance read: 100 credits. Estimated pilot spend 33 credits; no spend made pending approval.
 - Next: verify PR and CI; approve generation budget; generate an original generic adult human in T-pose; texture, rig-check, rig and create one neutral motion; download with provenance; import in Blender; capture turnarounds and animation previews; pass QA before production use.
 - Do not mark human asset production complete until the GLB hash, licence/terms, Blender import, armature, motion and rendered visual review are all evidenced.
+
+
+## Official Blender GitHub Actions runtime proof (2026-12-05)
+
+- BlenderCloud is not part of the Zackdfilms production execution plan.
+- GitHub Actions downloads and runs the official Blender 4.2.3 LTS Linux build on its hosted runner.
+- Workflow run `47513815261` passed: actual `bpy` scene build, `.blend` save, Cycles PNG render, artifact verification and artifact upload.
+- Artifact: `zackdfilms-blender-runtime-smoke` (14-day retention); contains `blender-smoke.blend`, `blender-smoke.png`, and `blender-smoke-report.json`.
+- The inspected preview is a primitive blockout only. This is runtime proof, **not** a realistic human character or photorealistic quality claim.
+- Human character generation, rigging, animation and close-up visual QA remain the next production tasks.
+
