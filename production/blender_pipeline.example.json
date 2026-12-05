@@ -1,0 +1,198 @@
+{
+  "project_name": "Zackdfilms_Reference_Shot",
+  "environment": {
+    "collection": "COL_Environment",
+    "boxes": [
+      {
+        "name": "SM_Ground_Blockout",
+        "dimensions_m": [
+          12,
+          12,
+          0.2
+        ],
+        "location": [
+          0,
+          0,
+          -0.1
+        ],
+        "bevel_width_m": 0.01,
+        "role": "ground",
+        "material": "MAT_Concrete_Blockout"
+      },
+      {
+        "name": "SM_Hero_Prop_Blockout",
+        "dimensions_m": [
+          1.2,
+          0.8,
+          1.8
+        ],
+        "location": [
+          0,
+          0,
+          0.9
+        ],
+        "bevel_width_m": 0.025,
+        "bevel_segments": 5,
+        "role": "hero_prop",
+        "material": "MAT_Metal_Blockout"
+      }
+    ],
+    "cylinders": [
+      {
+        "name": "SM_Fastener_01",
+        "radius_m": 0.025,
+        "depth_m": 0.012,
+        "location": [
+          0.45,
+          -0.41,
+          1.2
+        ],
+        "role": "secondary_detail"
+      }
+    ]
+  },
+  "materials": [
+    {
+      "name": "MAT_Concrete_Blockout",
+      "role": "environment",
+      "base_color": [
+        0.28,
+        0.3,
+        0.32,
+        1
+      ],
+      "roughness": 0.82
+    },
+    {
+      "name": "MAT_Metal_Blockout",
+      "role": "hero_prop",
+      "base_color": [
+        0.18,
+        0.2,
+        0.23,
+        1
+      ],
+      "roughness": 0.3,
+      "metallic": 0.82
+    }
+  ],
+  "lights": [
+    {
+      "name": "LGT_Key",
+      "type": "AREA",
+      "role": "key",
+      "power_w": 1600,
+      "size_m": 4,
+      "location": [
+        -3,
+        -4,
+        5
+      ],
+      "target": [
+        0,
+        0,
+        0.8
+      ]
+    },
+    {
+      "name": "LGT_Fill",
+      "type": "AREA",
+      "role": "fill",
+      "power_w": 500,
+      "size_m": 5,
+      "location": [
+        4,
+        -2,
+        2.5
+      ],
+      "target": [
+        0,
+        0,
+        0.8
+      ]
+    },
+    {
+      "name": "LGT_Rim",
+      "type": "AREA",
+      "role": "rim",
+      "power_w": 1200,
+      "size_m": 3,
+      "location": [
+        1,
+        4,
+        4
+      ],
+      "target": [
+        0,
+        0,
+        0.8
+      ]
+    }
+  ],
+  "world": {
+    "color": [
+      0.04,
+      0.04,
+      0.04,
+      1
+    ],
+    "strength": 0.25
+  },
+  "camera": {
+    "name": "CAM_Hero_Move",
+    "lens_mm": 50,
+    "dof_enabled": false,
+    "keys": [
+      {
+        "frame": 1,
+        "location": [
+          5,
+          -7,
+          3.5
+        ],
+        "target": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "frame": 45,
+        "location": [
+          4.2,
+          -6,
+          3.1
+        ],
+        "target": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "frame": 90,
+        "location": [
+          3.5,
+          -5.2,
+          2.7
+        ],
+        "target": [
+          0,
+          0,
+          0.8
+        ]
+      }
+    ]
+  },
+  "render_profile": "preview",
+  "render": {
+    "engine": "CYCLES",
+    "resolution_x": 1080,
+    "resolution_y": 1920,
+    "fps": 30,
+    "samples": 24,
+    "denoise": true
+  },
+  "frame_start": 1,
+  "frame_end": 90
+}
