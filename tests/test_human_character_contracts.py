@@ -34,7 +34,7 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn('not o.name.startswith("WGT-")',source)
         self.assertIn("scene.ray_cast(depsgraph,cam.location,direction)",source)
         self.assertIn('"shoe_visibility":shoe_visibility',source)
-        self.assertIn('"first_hit_objects":hit_names',source)
+        self.assertIn('"first_hit_objects":[hit_obj.name if hit and hit_obj else None]',source)
         self.assertIn("threshold=zmin+height*.06",source)
         self.assertIn("--foot-render output/photoreal-human/zackdfilms-human-feet-closeup.png",workflow)
         self.assertIn('all(v["visible"] for v in full["shoe_visibility"].values())',workflow)
