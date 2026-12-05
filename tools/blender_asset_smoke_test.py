@@ -32,19 +32,8 @@ def render_smoke(mesh_objects, output_path):
     if not math.isfinite(extent) or extent <= 1e-8:
         raise RuntimeError("Imported mesh has invalid or zero-size bounds")
 
-    # Replace source shaders only in this disposable smoke scene. Some CC0 GLBs
-    # contain transparent/engine-specific materials; the smoke gate tests geometry,
-    # not shader fidelity, so use a deterministic opaque material for visibility QA.
-    smoke_mat=bpy.data.materials.new("ZF_AssetSmoke_Opaque")
-    smoke_mat.use_nodes=True
-    smoke_bs=smoke_mat.node_tree.nodes.get("Principled BSDF")
-    smoke_bs.inputs["Base Color"].default_value=(.48,.52,.58,1)
-    smoke_bs.inputs["Roughness"].default_value=.72
-    if "Alpha" in smoke_bs.inputs: smoke_bs.inputs["Alpha"].default_value=1.0
-    for obj in mesh_objects:
-        obj.hide_render=False
-        obj.data.materials.clear()
-        obj.data.materials.append(smoke_mat)
+    # Force imported meshes visible in this disposable geometry-only smoke scene.
+    for obj in mesh_objects: obj.hide_render=False
 
     points = [obj.matrix_world @ Vector(corner) for obj in mesh_objects for corner in obj.bound_box]
     mins = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
@@ -88,15 +77,17 @@ def render_smoke(mesh_objects, output_path):
     if span < .45 or span > .75 or min(p.x for p in projected) < .01 or max(p.x for p in projected) > .99 or min(p.y for p in projected) < .01 or max(p.y for p in projected) > .99:
         raise RuntimeError(f"Asset framing QA failed: projected span={span:.3f}")
 
-    light_data = bpy.data.lights.new("AssetSmokeKey", type="AREA")
-    light = bpy.data.objects.new("AssetSmokeKey", light_data)
-    scene.collection.objects.link(light)
-    light.location = center + Vector((1.5, -2.0, 3.0)) * radius
-    light_data.energy = 1200
-    light_data.shape = "DISK"
-    light_data.size = max(radius * 3, 1)
-    light.rotation_euler = (center - light.location).to_track_quat("-Z", "Y").to_euler()
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
+    scene.render.engine = "BLENDER_WORKBENCH"
+    shading=scene.display.shading
+    shading.light="STUDIO"
+    shading.color_type="SINGLE"
+    shading.single_color=(.78,.82,.88)
+    shading.background_type="WORLD"
+    shading.show_shadows=False
+    shading.show_cavity=True
+    shading.cavity_type="BOTH"
+    if scene.world is None: scene.world=bpy.data.worlds.new("AssetSmokeWorld")
+    scene.world.color=(0,0,0)
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.render.resolution_percentage = 100
@@ -151,7 +142,7 @@ def main():
             "mesh_objects": len(meshes), "mesh_details": mesh_details, "armatures": len(armatures),
             "animation_actions": actions, "smoke_render": render_path.name,
             "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],
-            "material_override": "opaque geometry-only smoke shader",
+            "render_mode": "Workbench solid geometry-only",
             "pixel_rgb_coverage": frame_occupancy["pixel_rgb_coverage"]
         })
         print(f"ASSET_IMPORT_PASS {asset_path.name}: meshes={len(meshes)} armatures={len(armatures)} actions={len(actions)}")
