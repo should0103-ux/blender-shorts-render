@@ -98,85 +98,75 @@ def raise_trouser_hems(clothes_obj, body_world, height):
 
 
 def add_custom_sneakers(body_world, center, height, rig):
-    """Add visible, paired low-profile shoes around the actual foot geometry.
-
-    MPFB's shoe asset remains in the scene as a source garment, but this fitted
-    procedural pair guarantees that the final full-body render has readable
-    shoe silhouettes, soles and laces rather than relying on a filename check.
-    """
+    """Fit paired sneakers to the actual Rigify foot-bone positions and axes."""
     zmin=min(v.z for v in body_world); threshold=zmin+height*.06
-    sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.24,.26,.29),.72)
+    sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.055,.065,.08),.72)
     upper_mat=make_sneaker_material("ZF_Sneaker_Leather_Textile",(.025,.045,.075),.42)
     lace_mat=make_sneaker_material("ZF_Sneaker_Laces",(.72,.74,.76),.62)
     created=[]; foot_parent_bones={}
-    for side, predicate in (("Left",lambda v:v.x<center.x),("Right",lambda v:v.x>=center.x)):
+    for side in ("Left","Right"):
         suffix=".L" if side=="Left" else ".R"
-        candidates=[b.name for b in rig.data.bones if "foot" in b.name.lower() and b.name.endswith(suffix)]
-        bone_name=next((n for n in candidates if n.startswith("DEF-")),None) or next((n for n in candidates if not n.startswith(("ORG-","MCH-"))),None)
-        if not bone_name: raise RuntimeError("No deform/control foot bone available to fit "+side+" sneaker")
+        bone_name="DEF-foot"+suffix
+        if bone_name not in rig.data.bones: raise RuntimeError("Missing foot deform bone "+bone_name)
+        foot_pose=rig.pose.bones[bone_name]
         bpy.context.view_layer.update()
-        bone_world=rig.matrix_world @ rig.pose.bones[bone_name].matrix
-        foot_x=bone_world.translation.x
-        # Restrict fitting to vertices around the actual foot control. The prior
-        # half-body split included lower-shin vertices and pushed shoes too far apart.
+        head=rig.matrix_world @ foot_pose.head
+        tail=rig.matrix_world @ foot_pose.tail
+        foot_axis=tail-head
+        if foot_axis.length<1e-5: foot_axis=Vector((0,-1,0))
+        if foot_axis.y>0: foot_axis.negate()
+        foot_axis.normalize()
+        rotation=Vector((0,-1,0)).rotation_difference(foot_axis)
+        origin=Vector(((head.x+tail.x)*.5,(head.y+tail.y)*.5,min(head.z,tail.z)-.004))
         radius=max(height*.085,.095)
-        pts=[v for v in body_world if v.z<=threshold and abs(v.x-foot_x)<=radius]
+        pts=[v for v in body_world if v.z<=threshold and abs(v.x-origin.x)<=radius]
         if len(pts)<10: raise RuntimeError("Cannot fit "+side+" sneaker: foot-local vertices missing")
         xmin=min(v.x for v in pts); xmax=max(v.x for v in pts)
         ymin=min(v.y for v in pts); ymax=max(v.y for v in pts)
+        width=max(min(xmax-xmin,.12),.08)*1.05
+        length=max(min(max(foot_axis.length*1.8,(ymax-ymin)*1.05),.30),.20)
         foot_low=min(v.z for v in pts)
-        width=max(min(xmax-xmin,.13),.085)*1.08
-        length=max(min(ymax-ymin,.28),.18)*1.12
-        x=foot_x
-        # Keep the toe only slightly forward of the foot's measured center.
-        y=(ymin+ymax)*.5-length*.08
-        sole_h=max(height*.026,.026); upper_h=max(height*.095,.095)
-        sole_bottom=foot_low+.004
-        # Rubber outsole with rounded perimeter and a small raised heel.
-        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,sole_bottom+sole_h*.5))
-        sole=bpy.context.object; sole.name="ZF_Custom_Sneaker_"+side+"_Sole"
-        sole.dimensions=(width,length,sole_h); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-        bevel=sole.modifiers.new("Rounded_Rubber_Edge","BEVEL"); bevel.width=min(sole_h*.32,width*.08,length*.08); bevel.segments=4
-        sole.modifiers.new("Sole_Weighted_Normals","WEIGHTED_NORMAL"); sole.data.materials.append(sole_mat)
-        # Rounded upper volume, slightly inset from the outsole.
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,location=(x,y,sole_bottom+sole_h*.48+upper_h*.50))
-        upper=bpy.context.object; upper.name="ZF_Custom_Sneaker_"+side+"_Upper"
-        upper.scale=(width*.50,length*.50,upper_h*.58); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-        for poly in upper.data.polygons: poly.use_smooth=True
-        upper.data.materials.append(upper_mat)
-        # A forward toe cap breaks clear of the trouser cuff in the frontal camera.
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=28,ring_count=18,location=(x,y-length*.34,sole_bottom+sole_h*.5+upper_h*.38))
+        origin.z=foot_low-.004
+        sole_h=max(height*.018,.020); upper_h=max(height*.055,.075)
+        rot_euler=rotation.to_euler()
+        def at(local_offset):
+            return origin+rotation @ Vector(local_offset)
+        def add_cube(name, local_offset, dimensions, material, bevel_width):
+            bpy.ops.mesh.primitive_cube_add(size=1,location=at(local_offset))
+            obj=bpy.context.object; obj.name="ZF_Custom_Sneaker_"+side+"_"+name
+            obj.dimensions=dimensions
+            bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+            obj.rotation_euler=rot_euler
+            bevel=obj.modifiers.new("Rounded_Shoe_Edges","BEVEL")
+            bevel.width=bevel_width; bevel.segments=4
+            obj.modifiers.new("Shoe_Weighted_Normals","WEIGHTED_NORMAL")
+            obj.data.materials.append(material)
+            return obj
+
+        sole=add_cube("Sole",(0,0,sole_h*.5),(width,length,sole_h),sole_mat,min(sole_h*.30,width*.08,length*.06))
+        upper=add_cube("Upper",(0,0,sole_h*.5+upper_h*.5),(width*.94,length*.88,upper_h),upper_mat,min(upper_h*.24,width*.14,length*.08))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=28,ring_count=18,location=at((0,-length*.27,sole_h*.5+upper_h*.30)))
         toe=bpy.context.object; toe.name="ZF_Custom_Sneaker_"+side+"_Toe"
-        toe.scale=(width*.46,length*.30,upper_h*.42); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        toe.scale=(width*.45,length*.25,upper_h*.34)
+        bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        toe.rotation_euler=rot_euler
         for poly in toe.data.polygons: poly.use_smooth=True
         toe.data.materials.append(upper_mat)
-        # Tongue and three transverse laces sit on the top surface.
-        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y+length*.08,sole_bottom+sole_h*.5+upper_h*.78))
-        tongue=bpy.context.object; tongue.name="ZF_Custom_Sneaker_"+side+"_Tongue"
-        tongue.dimensions=(width*.25,length*.27,upper_h*.10); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-        bevel=tongue.modifiers.new("Tongue_Soft_Edges","BEVEL"); bevel.width=min(upper_h*.035,width*.03); bevel.segments=3
-        tongue.data.materials.append(upper_mat)
-        for i,offset in enumerate((-.12,0,.12),start=1):
-            bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y+length*offset,sole_bottom+sole_h*.5+upper_h*.83))
-            lace=bpy.context.object; lace.name="ZF_Custom_Sneaker_"+side+"_Lace_"+str(i)
-            lace.dimensions=(width*.40,length*.026,upper_h*.045); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-            bevel=lace.modifiers.new("Lace_Roundover","BEVEL"); bevel.width=min(upper_h*.012,length*.01); bevel.segments=2
-            lace.data.materials.append(lace_mat)
+        tongue=add_cube("Tongue",(0,-length*.035,sole_h*.5+upper_h*.78),(width*.27,length*.22,upper_h*.12),upper_mat,min(upper_h*.025,width*.025))
         side_objects=[sole,upper,toe,tongue]
-        side_objects.extend([bpy.data.objects["ZF_Custom_Sneaker_"+side+"_Lace_"+str(i)] for i in (1,2,3)])
+        for i,offset in enumerate((-.055,0,.055),start=1):
+            lace=add_cube("Lace_"+str(i),(0,offset,sole_h*.5+upper_h*.81),(width*.48,length*.024,upper_h*.045),lace_mat,min(upper_h*.01,length*.01))
+            side_objects.append(lace)
+        bpy.context.view_layer.update()
         for obj in side_objects:
-            # Child Of with an explicit inverse preserves the fitted world pose
-            # while keeping the shoe attached to the corresponding Rigify foot.
-            bpy.context.view_layer.update()
-            bone_world=rig.matrix_world @ rig.pose.bones[bone_name].matrix
             follow=obj.constraints.new("CHILD_OF")
             follow.name="ZF_Shoe_Follow_Foot"
             follow.target=rig; follow.subtarget=bone_name
+            bone_world=rig.matrix_world @ rig.pose.bones[bone_name].matrix
             follow.inverse_matrix=bone_world.inverted() @ obj.matrix_world
         foot_parent_bones[side]=bone_name
         created.extend([obj.name for obj in side_objects])
     return {"objects":created,"foot_parent_bones":foot_parent_bones}
-
 
 def add_skin_microdetail(material):
     if not material or not material.use_nodes: return
