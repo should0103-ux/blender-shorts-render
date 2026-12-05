@@ -11,7 +11,7 @@ on:
       - "CLAUDE.md"
       - ".github/workflows/human-character-static.yml"
 concurrency:
-  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  group: "${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}"
   cancel-in-progress: true
 
 jobs:
