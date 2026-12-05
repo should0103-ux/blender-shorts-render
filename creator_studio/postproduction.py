@@ -87,7 +87,7 @@ def run_non_blender_departments(
         if publishing.get("human_approval_required") is not True:
             raise PostproductionOutputError("Publishing must require human approval")
     analytics = None
-    if performance_data is not None:
+    if performance_data:
         analytics = _call(agent_call, "performance_analytics", {
             "published_video": approved_package.get("published_video", {}),
             "performance_data": performance_data, "edit_timeline": edit,
