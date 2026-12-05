@@ -95,3 +95,13 @@ Saved on branch feature/non-blender-departments-training-v1 (based on PR #7 code
 - CI on this new branch: pending. Provider credentials, live audio/media adapters, actual master-file QA, platform publishing and live analytics are not yet operationally verified.
 
 User explicitly deferred Blender-dependent work until Blender MCP is connected: Department 4 execution, 5 rigging/animation, 6 camera execution, 7 lighting/VFX implementation, 9 rendering/compositing. Department 3A real import/smoke-render validation remains pending. Do not start those execution departments before the required connection/gate.
+
+### CI verification update — 2026-12-05
+
+PR #8 head fa3551ffa44a8119ab3811dcba675eba7d5ec6ff triggered the non-Blender department workflow and all four workflows associated with the stacked PR completed successfully:
+- Non-Blender Department Tests: run 47508790062 — success.
+- Pre-production Department Tests: run 47508790063 — success.
+- topic-script-tests: run 47508790090 — success.
+- Topic Script Department Tests: run 47508790133 — success.
+
+The non-Blender workflow ran the new postproduction unit tests and validated the schema/evaluation JSON. These checks validate code contracts only; they do not constitute live audio mixing, rendered-master QA, social publishing, or platform analytics. PR #8 remains open and unmerged.
