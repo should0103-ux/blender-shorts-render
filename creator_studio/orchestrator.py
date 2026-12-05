@@ -119,12 +119,17 @@ def execute_agent(
 
 def readiness_snapshot() -> dict[str, Any]:
     agents = list_agents()
+    counts = {a["status"]: 0 for a in agents}
+    for agent in agents:
+        counts[agent["status"]] += 1
     return {
         "registered": len(agents),
-        "execution_contracts": sum(a["status"] in {"implemented_contract", "policy_gate", "draft_only"} for a in agents),
-        "partial_or_limited": sum(a["status"] in {"blender_runtime_partial", "toolkit_partial", "motion_qa_only"} for a in agents),
-        "not_yet_executable": sum(a["status"] in {"planned", "plan_only", "skill_reference_only", "scaffold_only",
-                                                  "metadata_only", "candidate_only", "rights_gated"} for a in agents),
+        "implemented_contracts": counts.get("implemented_contract", 0),
+        "partial_execution": sum(counts.get(s, 0) for s in
+                                 ("blender_runtime_partial", "toolkit_partial", "motion_qa_only")),
+        "not_ready_or_restricted": len(agents) - counts.get("implemented_contract", 0)
+                                   - sum(counts.get(s, 0) for s in
+                                         ("blender_runtime_partial", "toolkit_partial", "motion_qa_only")),
         "provider_execution_required": True,
         "all_agents_live": False,
     }
