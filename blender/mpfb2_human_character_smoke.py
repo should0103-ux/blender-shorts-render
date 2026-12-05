@@ -65,9 +65,13 @@ def main():
         for kp in fc.keyframe_points: kp.interpolation="BEZIER"
     scene=bpy.context.scene; scene.frame_start=1; scene.frame_end=48; scene.frame_set(1)
     # Studio environment
-    floor_mat=bpy.data.materials.new("ZF_Studio_Matte"); floor_mat.diffuse_color=(.12,.14,.17,1); floor_mat.use_nodes=True
-    floor_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value=(.12,.14,.17,1)
-    bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.01)); floor=bpy.context.object; floor.name="ZF_Studio_Floor"; floor.data.materials.append(floor_mat)
+    # Neutral world background only; keep the floor out of the camera ray path
+    # until the character's exact world-space placement is visually confirmed.
+    if scene.world is None: scene.world=bpy.data.worlds.new("ZF_Studio_World")
+    scene.world.use_nodes=True
+    bg=scene.world.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value=(.055,.065,.08,1)
+    bg.inputs["Strength"].default_value=.35
     # Find evaluated bounds for reliable framing.
     bpy.context.view_layer.update()
     corners=[basemesh.matrix_world @ Vector(corner) for corner in basemesh.bound_box]
