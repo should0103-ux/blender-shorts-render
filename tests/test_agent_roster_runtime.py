@@ -26,9 +26,9 @@ class AgentRosterRuntimeTests(unittest.TestCase):
         self.assertEqual(len(list_agents("Topic & Script")), 5)
         self.assertEqual(sum(sum(v.values()) for v in department_readiness().values()), 50)
 
-    def test_planned_agents_are_not_executable(self):
+    def test_rights_gated_agents_are_not_executable(self):
         self.assertTrue(can_execute_contract("ZF-04"))
-        self.assertFalse(can_execute_contract("ZF-48"))
+        self.assertFalse(can_execute_contract("ZF-02"))
         self.assertTrue(can_execute_contract("ZF-06"))
 
 
