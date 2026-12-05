@@ -132,3 +132,15 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - The inspected preview is a primitive blockout only. This is runtime proof, **not** a realistic human character or photorealistic quality claim.
 - Human character generation, rigging, animation and close-up visual QA remain the next production tasks.
 
+
+
+## MPFB2 + Rigify runtime gate update (2026-12-05)
+
+- Department 3 Blender runtime foundation: **passed** on official Blender 4.2.3 LTS in GitHub Actions.
+- MPFB2 v2.0.18 pinned source installed as a Blender extension and executed successfully.
+- Verified CC0 base mesh: 19,158 vertices / 18,486 polygons.
+- Rigify generated control rig: 1,090 bones; mesh has 361 vertex groups.
+- Smoke idle action, Cycles PNG, saved .blend and JSON report all generated; artifact visually inspected.
+- Successful run: 47515270020. Workflow: MPFB2 Free Human Generator Runtime.
+- This is base-mesh + Rigify integration proof, not photorealistic acceptance or completed animation.
+- Remaining: licensed skin/eye/hair/clothing asset intake, close-up lookdev, deformation/weight-paint QA, proper animation and final visual sign-off.
