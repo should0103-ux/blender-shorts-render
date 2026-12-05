@@ -59,7 +59,7 @@ Intelligence & Research → Topic & Script → Pre-production → Asset Sourcing
 | ZF-43 | Editorial Assembler | Audio & Editorial | implemented_contract |
 | ZF-44 | Caption & Accessibility Editor | Audio & Editorial | implemented_contract |
 | ZF-45 | Final Master QA | Audio & Editorial | implemented_contract |
-| ZF-46 | Publishing Manager | Publishing & Learning | draft_only |
+| ZF-46 | Publishing Manager | Publishing & Learning | implemented_contract |
 | ZF-47 | Channel Analytics Analyst | Publishing & Learning | implemented_contract |
 | ZF-48 | Performance Learning Agent | Publishing & Learning | planned |
 | ZF-49 | Workflow Orchestrator | Publishing & Learning | implemented_contract |
