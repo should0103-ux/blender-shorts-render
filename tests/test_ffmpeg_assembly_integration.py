@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from creator_studio.video_assembly import assemble_approved_edl
+from creator_studio.master_qa import inspect_master
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg/FFprobe not installed")
@@ -33,6 +34,8 @@ class FFmpegAssemblyIntegrationTests(unittest.TestCase):
             ], check=True, capture_output=True, text=True)
             self.assertEqual(probe.stdout.strip(), "180x320")
             self.assertGreater(output.stat().st_size, 1000)
+            qa = inspect_master(str(output), width=180, height=320, fps=24, require_audio=False)
+            self.assertEqual(qa.status, "pass", qa.errors)
 
 
 if __name__ == "__main__":
