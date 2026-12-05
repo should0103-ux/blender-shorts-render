@@ -1,8 +1,5 @@
 name: Asset sourcing tests
 on:
-  push:
-    branches:
-      - feature/production-asset-sourcing-v1
   pull_request:
     branches:
       - feature/blender-asset-scene-production-v1
