@@ -429,3 +429,5 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added isolated CI workflow `.github/workflows/production-manifest-tests.yml` so this subsystem can be verified without running a full Blender human build.
 - This is now an implemented incremental-build foundation; it does not yet claim that every Blender scene renderer consumes the manifest. The next integration step is wiring Blender shot rendering and final assembly to the same manifest/output hashes.
 - Implementation commits: `ae0341824fa16ecdd6c324906e0a545aa796be57`, `fced71975dc8828c9dc1ba9c7d6f2fd6b9ca5456`; dedicated CI workflow commit: `b326e149692cc76a74fbfea6a7df9f14c64cecdb`.
+
+- Extended repeat-run caching to the standalone MPFB2 runtime: its pinned Blender 4.2.3 binary, MPFB2 source at commit `d9648f3257a0b9712281d466245f30d656250154`, and extension ZIP are now cached together under a versioned key. The extension is still installed/verified at runtime; only the expensive downloads/checkout are skipped on cache hits. Workflow change: `.github/workflows/mpfb2-human-runtime.yml`, commit `a6a8c802d1f74521937bba24fe9d9e5aa54e45d1`.
