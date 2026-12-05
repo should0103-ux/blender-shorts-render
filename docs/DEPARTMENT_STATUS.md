@@ -343,3 +343,10 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Existing `master_qa.py` supplies the machine-readable final render/export checks for H.264, vertical dimensions, frame rate, duration and audio codec.
 - Promoted ZF-38 Render QA, ZF-40 Export Validator, ZF-42 Voice & Narration Editor and ZF-44 Caption & Accessibility Editor to implemented contracts. They operate on supplied media/cues; they do not synthesize speech or invent captions.
 - Updated exact roster totals to 29 implemented contracts, 7 partial-execution roles and 14 not-ready/restricted roles. Provider execution and real production inputs remain required.
+
+
+### Latest post-production integration verification — 2026-12-05
+- FFmpeg Video Assembly Runtime run 47528407962: **success, 24 tests passed**.
+- Real FFmpeg integration created a two-shot vertical MP4, verified its dimensions with FFprobe, mixed synthetic voice/music stems to AAC/48 kHz, and ran final-master QA against the generated output.
+- Caption SRT generation/validation and voiceover loudness-normalization contracts also passed their unit tests.
+- This confirms the local post-production toolchain; a real Zackdfilms episode still requires its own rendered shots, supplied/licensed voice and music, and approved edit/caption cues.
