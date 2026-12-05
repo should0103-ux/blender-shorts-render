@@ -88,11 +88,11 @@ def add_custom_sneakers(body_world, center, height, rig):
         xmin=min(v.x for v in pts); xmax=max(v.x for v in pts)
         ymin=min(v.y for v in pts); ymax=max(v.y for v in pts)
         foot_low=min(v.z for v in pts)
-        width=max(xmax-xmin,.075)*1.18
-        length=max(ymax-ymin,.18)*1.12
-        x=(xmin+xmax)*.5; y=(ymin+ymax)*.5
-        sole_h=max(height*.018,.018); upper_h=max(height*.052,.052)
-        sole_bottom=foot_low-.006
+        width=max(xmax-xmin,.085)*1.30
+        length=max(ymax-ymin,.22)*1.30
+        x=(xmin+xmax)*.5; y=(ymin+ymax)*.5-length*.12
+        sole_h=max(height*.024,.024); upper_h=max(height*.085,.085)
+        sole_bottom=foot_low-.004
         # Rubber outsole with rounded perimeter and a small raised heel.
         bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,sole_bottom+sole_h*.5))
         sole=bpy.context.object; sole.name="ZF_Custom_Sneaker_"+side+"_Sole"
