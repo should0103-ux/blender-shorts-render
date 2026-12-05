@@ -1,0 +1,63 @@
+{
+  "project": "zackdfilms_free_human_v1",
+  "cost_policy": {
+    "paid_apis": false,
+    "credits": false,
+    "subscriptions": false,
+    "cloud_rendering": false,
+    "offline_after_setup": true
+  },
+  "character": {
+    "type": "fictional_adult_human",
+    "identity_reference": null,
+    "base_mesh_provider": "MPFB2",
+    "fallback_provider": "MakeHuman Community",
+    "style_target": "grounded_photorealistic",
+    "wardrobe": "neutral_casual",
+    "expressions": [
+      "neutral",
+      "focused"
+    ],
+    "required_views": [
+      "front",
+      "side",
+      "three_quarter",
+      "face_closeup",
+      "hands_closeup"
+    ]
+  },
+  "rig": {
+    "provider": "Blender Rigify",
+    "required": true
+  },
+  "animation": {
+    "actions": [
+      "idle",
+      "walk"
+    ],
+    "fps": 24,
+    "preview_frame_samples": [
+      1,
+      12,
+      24,
+      36,
+      48
+    ]
+  },
+  "render": {
+    "engine": "CYCLES",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "percentage": 50,
+    "preview_only": true
+  },
+  "qa": {
+    "require_missing_texture_check": true,
+    "require_weight_paint_pose_check": true,
+    "require_turntable_render": true,
+    "require_save_reopen": true
+  },
+  "status": "configuration_only_until_blender_runtime_validation"
+}
