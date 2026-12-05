@@ -11,7 +11,7 @@ def cli():
     av=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     p=argparse.ArgumentParser()
     p.add_argument("--assets-root",required=True)
-    p.add_argument("--render",required=True); p.add_argument("--blend",required=True); p.add_argument("--report",required=True)
+    p.add_argument("--render",required=True); p.add_argument("--face-render",required=True); p.add_argument("--blend",required=True); p.add_argument("--report",required=True)
     return p.parse_args(av)
 
 def dyn(mod_suffix,symbol):
@@ -62,6 +62,21 @@ def add_area(name, location, target, energy, size, color):
     o=bpy.context.object; o.name=name; o.data.energy=energy; o.data.shape="DISK"; o.data.size=size; o.data.color=color
     o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
     return o
+
+def add_skin_microdetail(material):
+    if not material or not material.use_nodes: return
+    nodes=material.node_tree.nodes; links=material.node_tree.links
+    bs=next((n for n in nodes if n.type=="BSDF_PRINCIPLED"),None)
+    if bs is None: return
+    noise=nodes.new("ShaderNodeTexNoise"); noise.name="ZF_Skin_Microtexture_Noise"
+    noise.inputs["Scale"].default_value=320.0; noise.inputs["Detail"].default_value=2.0
+    noise.inputs["Roughness"].default_value=.72
+    bump=nodes.new("ShaderNodeBump"); bump.name="ZF_Skin_Microtexture_Bump"
+    bump.inputs["Strength"].default_value=.055; bump.inputs["Distance"].default_value=.00012
+    existing=bs.inputs["Normal"].links[0].from_socket if bs.inputs["Normal"].is_linked else None
+    if existing: links.new(existing,bump.inputs["Normal"])
+    links.new(noise.outputs["Fac"],bump.inputs["Height"])
+    links.new(bump.outputs["Normal"],bs.inputs["Normal"])
 
 def main():
     a=cli()
@@ -140,6 +155,7 @@ def main():
     # Preserve MPFB enhanced skin group and subtly tune any exposed Principled layers.
     for slot in basemesh.material_slots:
         principled_tune(slot.material,roughness=.43,subsurface=.07)
+        add_skin_microdetail(slot.material)
     # A controlled neutral studio world and a full-body portrait composition.
     scene=bpy.context.scene
     if scene.world is None: scene.world=bpy.data.worlds.new("ZF_Cinematic_Studio_World")
@@ -217,6 +233,22 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(a.render)),exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
     bpy.ops.render.render(write_still=True)
+    # Separate face close-up QA render: inspect skin response, eyes, brows, lashes and hairline.
+    face_target=Vector((center.x,center.y,hi-height*.115))
+    face_dir=Vector((.10,-1.0,.015)).normalized()
+    bpy.ops.object.camera_add(location=face_target+face_dir*1.15)
+    face_cam=bpy.context.object; face_cam.name="ZF_Hero_Face_Closeup_Camera"
+    face_cam.data.lens=85; face_cam.data.sensor_fit="AUTO"
+    face_cam.rotation_euler=(face_target-face_cam.location).to_track_quat("-Z","Y").to_euler()
+    face_cam.data.dof.use_dof=True; face_cam.data.dof.focus_distance=1.15; face_cam.data.dof.aperture_fstop=8.0
+    scene.camera=face_cam
+    scene.render.resolution_x=768; scene.render.resolution_y=1024; scene.render.resolution_percentage=100
+    scene.render.filepath=os.path.abspath(a.face_render)
+    os.makedirs(os.path.dirname(os.path.abspath(a.face_render)),exist_ok=True)
+    bpy.ops.render.render(write_still=True)
+    scene.camera=cam
+    scene.render.resolution_x=1024; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
+    scene.render.filepath=os.path.abspath(a.render)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
     report={
       "status":"pass","blender_version":bpy.app.version_string,"mpfb_version":"2.0.18","mpfb_commit":MPFB_COMMIT,
@@ -225,7 +257,7 @@ def main():
       "rig_bones":len(rig.data.bones),"rig_type":"MPFB Rigify generated control rig",
       "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
-      "blend_bytes":os.path.getsize(a.blend),"bounds_height":round(height,4),
+      "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"bounds_height":round(height,4),
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
         "camera_framed_all_character_mesh_bounds":True,"camera_distance":round(distance,4),
@@ -234,7 +266,7 @@ def main():
       "limitations":["preview is a first-pass MPFB hero asset, not final film VFX photorealism",
        "no hand-sculpted facial expression blendshape set","no bespoke quad retopology pass or wrinkle sculpt layers",
        "no close-up skin pore/eye specular review or animation deformation sweep","asset pack includes core CC0 assets; all non-core assets require separate licence review"]}
-    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000 or missing_lower or not report["full_body_validation"]["shoes_asset_present"]:
+    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000 or report["face_render_bytes"]<10000 or missing_lower or not report["full_body_validation"]["shoes_asset_present"]:
         report["status"]="fail"
     os.makedirs(os.path.dirname(os.path.abspath(a.report)),exist_ok=True)
     with open(a.report,"w",encoding="utf-8") as f: json.dump(report,f,indent=2)
