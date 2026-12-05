@@ -1,0 +1,193 @@
+"""Detailed free photoreal-human assembly using MPFB2, CC0 system assets and Rigify.
+Runs only in official Blender inside GitHub Actions. Never uses a metered generator.
+"""
+import bpy, os, sys, json, argparse, shutil, math, importlib
+from pathlib import Path
+from mathutils import Vector
+
+MPFB_COMMIT="d9648f3257a0b9712281d466245f30d656250154"
+def cli():
+    av=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    p=argparse.ArgumentParser()
+    p.add_argument("--assets-root",required=True)
+    p.add_argument("--render",required=True); p.add_argument("--blend",required=True); p.add_argument("--report",required=True)
+    return p.parse_args(av)
+
+def dyn(mod_suffix,symbol):
+    for name in list(sys.modules):
+        if name.endswith(mod_suffix):
+            mod=importlib.import_module(name)
+            if hasattr(mod,symbol): return getattr(mod,symbol)
+    raise RuntimeError("MPFB API unavailable: "+mod_suffix+"."+symbol)
+
+def ensure_asset_root(asset_root):
+    LocationService=dyn("mpfb.services.locationservice","LocationService")
+    LocationService.ensure_relevant_directories_exist()
+    target=Path(LocationService.get_user_data())
+    source=Path(asset_root)
+    copied={}
+    for section in ("skins","eyes","eyebrows","eyelashes","teeth","tongue","hair","clothes","poses"):
+        src=source/section
+        if src.exists():
+            dst=target/section
+            shutil.copytree(src,dst,dirs_exist_ok=True)
+            copied[section]=sum(1 for p in dst.rglob("*") if p.is_file())
+    return str(target),copied
+
+def principled_tune(material, roughness=None, subsurface=None):
+    if not material or not material.use_nodes: return
+    for node in material.node_tree.nodes:
+        if node.type=="BSDF_PRINCIPLED":
+            if roughness is not None: node.inputs["Roughness"].default_value=roughness
+            if subsurface is not None and "Subsurface Weight" in node.inputs:
+                node.inputs["Subsurface Weight"].default_value=subsurface
+
+def make_fabric(name, base, rough=.68, sheen=.25, noise_scale=240):
+    m=bpy.data.materials.new(name); m.use_nodes=True
+    nt=m.node_tree; nodes=nt.nodes; links=nt.links
+    bs=nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value=(*base,1)
+    bs.inputs["Roughness"].default_value=rough
+    if "Sheen Weight" in bs.inputs: bs.inputs["Sheen Weight"].default_value=sheen
+    if "Sheen Roughness" in bs.inputs: bs.inputs["Sheen Roughness"].default_value=.55
+    noise=nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value=noise_scale
+    noise.inputs["Detail"].default_value=3.0; noise.inputs["Roughness"].default_value=.78
+    bump=nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value=.16; bump.inputs["Distance"].default_value=.0008
+    links.new(noise.outputs["Fac"],bump.inputs["Height"]); links.new(bump.outputs["Normal"],bs.inputs["Normal"])
+    return m
+
+def add_area(name, location, target, energy, size, color):
+    bpy.ops.object.light_add(type="AREA",location=location)
+    o=bpy.context.object; o.name=name; o.data.energy=energy; o.data.shape="DISK"; o.data.size=size; o.data.color=color
+    o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
+    return o
+
+def main():
+    a=cli()
+    # Fresh CI scene; this file is generated in a disposable runner, never overwrites user .blend.
+    bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
+    for c in list(bpy.data.collections):
+        if c.name!="Collection": bpy.data.collections.remove(c)
+    if bpy.app.version < (4,2,0): raise RuntimeError("MPFB2 needs Blender 4.2+")
+    bpy.ops.preferences.addon_enable(module="rigify")
+    mpfb=dyn("mpfb","register")
+    mpfb()
+    HumanService=dyn("mpfb.services.humanservice","HumanService")
+    AssetService=dyn("mpfb.services.assetservice","AssetService")
+    TargetService=dyn("mpfb.services.targetservice","TargetService")
+    HumanProps=dyn("mpfb.entities.objectproperties","HumanObjectProperties")
+    RigService=dyn("mpfb.services.rigservice","RigService")
+    SystemService=dyn("mpfb.services.systemservice","SystemService")
+    if not SystemService.check_for_rigify(): raise RuntimeError("Rigify unavailable")
+    user_data,asset_counts=ensure_asset_root(a.assets_root)
+    # Build a fictional adult male phenotype with measured, non-stylized proportions.
+    basemesh=HumanService.create_human(mask_helpers=True,detailed_helpers=True,extra_vertex_groups=True,feet_on_ground=True,scale=.1)
+    HumanProps.set_value("gender",0.0,entity_reference=basemesh)
+    HumanProps.set_value("asian",.65,entity_reference=basemesh)
+    HumanProps.set_value("african",0.0,entity_reference=basemesh)
+    HumanProps.set_value("caucasian",.35,entity_reference=basemesh)
+    TargetService.reapply_macro_details(basemesh)
+    basemesh.name="ZF_HeroHuman_Basemesh"
+    # Apply bundled CC0 skin through MPFB's enhanced SSS material system.
+    skin_path=AssetService.find_asset_absolute_path("young_asian_male.mhmat",asset_subdir="skins")
+    if not skin_path: raise RuntimeError("CC0 skin asset missing: young_asian_male.mhmat")
+    HumanService.set_character_skin(skin_path,basemesh,skin_type="ENHANCED_SSS",material_instances=True)
+    # Attach correctly fitted MPFB Rigify metarig and generate production control rig.
+    metarig=HumanService.add_builtin_rig(basemesh,"rigify.human_toes",import_weights=True)
+    rig=RigService.generate_rigify_rig(metarig,meta_rig_action="delete")
+    if not rig or rig.type!="ARMATURE": raise RuntimeError("Rigify control rig generation failed")
+    rig.name="ZF_HeroHuman_Rigify_Control"
+    # Real MPFB body-part and clothing assets. AssetService resolves only from the verified CC0 pack.
+    equip=[
+      ("eyes","high-poly.mhclo","Eyes","MAKESKIN"),
+      ("eyebrows","eyebrow001.mhclo","Eyebrows","MAKESKIN"),
+      ("eyelashes","eyelashes01.mhclo","Eyelashes","MAKESKIN"),
+      ("teeth","teeth_base.mhclo","Teeth","MAKESKIN"),
+      ("hair","short02.mhclo","Hair","MAKESKIN"),
+      ("clothes","male_casualsuit01.mhclo","Clothes","MAKESKIN"),
+      ("clothes","shoes01.mhclo","Clothes","MAKESKIN")
+    ]
+    equipped=[]
+    for subdir,filename,atype,mat_type in equip:
+        path=AssetService.find_asset_absolute_path(filename,asset_subdir=subdir)
+        if not path: raise RuntimeError("Required CC0 asset missing: "+subdir+"/"+filename)
+        obj=HumanService.add_mhclo_asset(path,basemesh,asset_type=atype,subdiv_levels=1,material_type=mat_type,
+          set_up_rigging=True,interpolate_weights=True,import_subrig=True,import_weights=True)
+        if obj is None: raise RuntimeError("MPFB asset integration failed: "+filename)
+        obj.name="ZF_"+atype+"_"+Path(filename).stem
+        equipped.append({"file":filename,"type":atype,"vertices":len(obj.data.vertices) if obj.type=="MESH" else 0})
+    # Improve physical response of fabric assets without replacing MPFB's fitted topology/material slots.
+    for obj in bpy.data.objects:
+        if obj.type=="MESH" and any(k in obj.name.lower() for k in ("clothes","shoes")):
+            for slot in obj.material_slots:
+                principled_tune(slot.material,roughness=.58)
+    # Preserve MPFB enhanced skin group and subtly tune any exposed Principled layers.
+    for slot in basemesh.material_slots:
+        principled_tune(slot.material,roughness=.43,subsurface=.07)
+    # A controlled neutral studio world and a full-body portrait composition.
+    scene=bpy.context.scene
+    if scene.world is None: scene.world=bpy.data.worlds.new("ZF_Cinematic_Studio_World")
+    scene.world.use_nodes=True
+    bg=scene.world.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value=(.035,.045,.065,1); bg.inputs["Strength"].default_value=.28
+    bpy.context.view_layer.update()
+    corners=[basemesh.matrix_world @ Vector(c) for c in basemesh.bound_box]
+    lo=min(v.z for v in corners); hi=max(v.z for v in corners); height=hi-lo
+    center=sum(corners,Vector())/8
+    # Large matte floor, behind/under the feet; the camera is elevated enough to retain full silhouette.
+    floor_mat=make_fabric("ZF_Studio_Floor_Matte",(.035,.045,.06),.92,.0,90)
+    bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,lo-.012))
+    floor=bpy.context.object; floor.name="ZF_Studio_Floor"; floor.data.materials.append(floor_mat)
+    bpy.ops.object.camera_add(location=(2.25,-5.2,center.z+height*.52))
+    cam=bpy.context.object; cam.name="ZF_Hero_FullBody_Camera"
+    cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.lens=58; cam.data.dof.use_dof=True; cam.data.dof.focus_object=basemesh; cam.data.dof.aperture_fstop=8.0
+    scene.camera=cam
+    add_area("ZF_Key_Softbox",(2.8,-3.2,hi+1.0),center,850,3.0,(1.0,.82,.70))
+    add_area("ZF_Fill_Softbox",(-3.0,-2.0,center.z+.45),center,430,4.0,(.70,.82,1.0))
+    add_area("ZF_Rim_Strip",(0.5,2.6,hi+.35),center,1100,2.0,(.78,.86,1.0))
+    add_area("ZF_Front_EyeLight",(0,-3.8,center.z+.65),center,110,1.2,(1.0,.92,.82))
+    # High-quality but CPU-budget-aware preview; final quality can be raised after visual sign-off.
+    scene.render.engine="CYCLES"; scene.cycles.samples=48; scene.cycles.use_denoising=True
+    scene.cycles.preview_samples=16
+    scene.render.resolution_x=768; scene.render.resolution_y=1152; scene.render.resolution_percentage=100
+    scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
+    scene.render.filepath=os.path.abspath(a.render)
+    scene.view_settings.view_transform="AgX"
+    scene.render.image_settings.compression=15
+    scene.frame_start=1; scene.frame_end=48; scene.frame_set(1)
+    # A restrained breathing/idle test on a torso control if the generated rig exposes one.
+    rig.animation_data_create()
+    action=bpy.data.actions.new("ZF_HeroHuman_Breathing_Idle_QA"); rig.animation_data.action=action
+    torso=next((pb for pb in rig.pose.bones if "spine" in pb.name.lower() and "ik" not in pb.name.lower()),None)
+    if torso:
+        torso.rotation_mode="XYZ"
+        for frame,value in ((1,0.0),(13,.012),(25,0.0),(37,-.012),(49,0.0)):
+            scene.frame_set(frame); torso.rotation_euler[1]=value
+            torso.keyframe_insert(data_path="rotation_euler",frame=frame,group="Breathing_Idle")
+        for fc in action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation="BEZIER"
+    scene.frame_set(1)
+    os.makedirs(os.path.dirname(os.path.abspath(a.blend)),exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(a.render)),exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
+    bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
+    report={
+      "status":"pass","blender_version":bpy.app.version_string,"mpfb_version":"2.0.18","mpfb_commit":MPFB_COMMIT,
+      "asset_license":"MakeHuman system assets CC0 per official asset pack index",
+      "basemesh_vertices":len(basemesh.data.vertices),"basemesh_polygons":len(basemesh.data.polygons),
+      "rig_bones":len(rig.data.bones),"rig_type":"MPFB Rigify generated control rig",
+      "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
+      "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
+      "blend_bytes":os.path.getsize(a.blend),"bounds_height":round(height,4),
+      "limitations":["preview is a first-pass MPFB hero asset, not final film VFX photorealism",
+       "no hand-sculpted facial expression blendshape set","no bespoke quad retopology pass or wrinkle sculpt layers",
+       "no close-up skin pore/eye specular review or animation deformation sweep","asset pack includes core CC0 assets; all non-core assets require separate licence review"]}
+    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000:
+        report["status"]="fail"
+    os.makedirs(os.path.dirname(os.path.abspath(a.report)),exist_ok=True)
+    with open(a.report,"w",encoding="utf-8") as f: json.dump(report,f,indent=2)
+    print(json.dumps(report,indent=2))
+    if report["status"]!="pass": raise RuntimeError("Photoreal human assembly QA failed")
+if __name__=="__main__": main()
