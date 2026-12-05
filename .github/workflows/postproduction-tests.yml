@@ -4,7 +4,7 @@ on:
   push:
     branches: [feature/non-blender-departments-training-v1]
   pull_request:
-    branches: [feature/production-asset-sourcing-v1]
+    branches: [feature/multivideo-production-intelligence-v1]
 
 jobs:
   postproduction-tests:
