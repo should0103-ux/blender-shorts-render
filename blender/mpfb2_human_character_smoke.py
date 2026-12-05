@@ -21,6 +21,9 @@ def dynamic_import(suffix, symbol):
 
 def main():
     a=args()
+    # Remove factory-startup cube/camera/light so no default object contaminates the human preview.
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
     if bpy.app.version < (4,2,0): raise RuntimeError("MPFB2 requires Blender 4.2+")
     # Enable the official bundled Rigify add-on as an available optional rig route.
     try: bpy.ops.preferences.addon_enable(module="rigify")
