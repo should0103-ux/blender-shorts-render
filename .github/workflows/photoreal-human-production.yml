@@ -30,6 +30,7 @@ jobs:
             ${{ runner.temp }}/zackdfilms-blender-4.2.3
             ${{ github.workspace }}/.cache/mpfb2-extension
             ${{ runner.temp }}/mh-system-assets
+            ${{ runner.temp }}/makehuman_system_assets_cc0.zip
             ${{ runner.temp }}/blender-user-config/extensions/user_default/mpfb
           key: ${{ runner.os }}-zackdfilms-blender-4.2.3-mpfb-d9648f3257a0b9712281d466245f30d656250154-makehuman-cc0-v1
       - name: Install official Blender 4.2.3 LTS (cache miss only)
@@ -50,14 +51,16 @@ jobs:
           zip -qr "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" .
           mkdir -p "$RUNNER_TEMP/blender-user-config/extensions/user_default"
           BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --command extension install-file -r user_default -e "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
-          curl --fail --location --retry 3 "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o /tmp/makehuman_system_assets_cc0.zip
-          unzip -q /tmp/makehuman_system_assets_cc0.zip -d "$RUNNER_TEMP/mh-system-assets"
+          curl --fail --location --retry 3 "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o "$RUNNER_TEMP/makehuman_system_assets_cc0.zip"
+          unzip -q "$RUNNER_TEMP/makehuman_system_assets_cc0.zip" -d "$RUNNER_TEMP/mh-system-assets"
       - name: Validate restored toolchain and assets
         run: |
           set -euo pipefail
           BLENDER="$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender"
           test -x "$BLENDER"
           test -s "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
+          test -s "$RUNNER_TEMP/makehuman_system_assets_cc0.zip"
+          sha256sum "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" "$RUNNER_TEMP/makehuman_system_assets_cc0.zip" > output-input-hashes.txt
           test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'young_asian_male.mhmat' -print -quit)"
           test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'male_casualsuit01.mhclo' -print -quit)"
           "$BLENDER" --version
