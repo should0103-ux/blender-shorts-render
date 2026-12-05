@@ -22,7 +22,8 @@ jobs:
       - name: Compile Blender Python scripts without importing bpy
         run: python -m compileall -q blender
       - name: Validate example configuration JSON
-        run: python -m json.tool production/shot_config.example.json > /dev/null
+        run: |
+          python -m json.tool production/shot_config.example.json > /dev/null
           python -m json.tool production/blender_pipeline.example.json > /dev/null
       - name: Run static toolkit contract tests
         run: python tests/test_blender_toolkit_contracts.py
