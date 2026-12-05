@@ -335,3 +335,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - ZF-16 Asset Scout is now `implemented_contract`: the five-agent asset sourcing runtime, public catalogue adapters, candidate normalization, rights/format gates, tests and human-selection handoff are implemented.
 - This agent discovers and evaluates candidates; it does not independently approve licences or download assets without human selection. Binary hash/import validation remains a separate gate.
 - Exact readiness accounting is now 25 implemented contracts, 7 partial-execution roles, and 18 not-ready/restricted roles.
+
+
+### Audio, captions and export QA contracts — 2026-12-05
+- Added `creator_studio/voiceover.py` for supplied voice recordings: FFmpeg loudness normalization, AAC/48 kHz export and no-overwrite safeguards.
+- Added `creator_studio/captions.py` for SRT generation, cue timing/overlap/length validation and no-overwrite safeguards.
+- Existing `master_qa.py` supplies the machine-readable final render/export checks for H.264, vertical dimensions, frame rate, duration and audio codec.
+- Promoted ZF-38 Render QA, ZF-40 Export Validator, ZF-42 Voice & Narration Editor and ZF-44 Caption & Accessibility Editor to implemented contracts. They operate on supplied media/cues; they do not synthesize speech or invent captions.
+- Updated exact roster totals to 29 implemented contracts, 7 partial-execution roles and 14 not-ready/restricted roles. Provider execution and real production inputs remain required.
