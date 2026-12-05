@@ -147,6 +147,12 @@ def main():
         if obj is None: raise RuntimeError("MPFB asset integration failed: "+filename)
         obj.name="ZF_"+atype+"_"+Path(filename).stem
         equipped.append({"file":filename,"type":atype,"vertices":len(obj.data.vertices) if obj.type=="MESH" else 0})
+    # Compute the basemesh world bounds before using height/center in foot geometry checks.
+    bpy.context.view_layer.update()
+    early_corners=[basemesh.matrix_world @ Vector(c) for c in basemesh.bound_box]
+    early_lo=min(v.z for v in early_corners); early_hi=max(v.z for v in early_corners)
+    height=early_hi-early_lo
+    center=sum(early_corners,Vector())/8
     # Verify actual mesh geometry exists at both feet, not merely foot bones or a footwear filename.
     body_world=[basemesh.matrix_world @ v.co for v in basemesh.data.vertices]
     body_foot_z=min(v.z for v in body_world)+height*.06
