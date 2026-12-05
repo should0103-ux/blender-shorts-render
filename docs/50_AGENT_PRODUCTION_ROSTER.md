@@ -34,11 +34,11 @@ Intelligence & Research → Topic & Script → Pre-production → Asset Sourcing
 | ZF-18 | Model Technical Inspector | Asset Sourcing | implemented_contract |
 | ZF-19 | Visual Asset Matcher | Asset Sourcing | implemented_contract |
 | ZF-20 | Asset Intake Curator | Asset Sourcing | implemented_contract |
-| ZF-21 | Asset Specification | 3D Asset & Scene | plan_only |
-| ZF-22 | Character Build Planner | 3D Asset & Scene | plan_only |
-| ZF-23 | Environment & Prop Planner | 3D Asset & Scene | plan_only |
-| ZF-24 | Materials Lookdev Planner | 3D Asset & Scene | plan_only |
-| ZF-25 | Scene Assembly Validator | 3D Asset & Scene | plan_only |
+| ZF-21 | Asset Specification | 3D Asset & Scene | implemented_contract |
+| ZF-22 | Character Build Planner | 3D Asset & Scene | implemented_contract |
+| ZF-23 | Environment & Prop Planner | 3D Asset & Scene | implemented_contract |
+| ZF-24 | Materials Lookdev Planner | 3D Asset & Scene | implemented_contract |
+| ZF-25 | Scene Assembly Validator | 3D Asset & Scene | implemented_contract |
 | ZF-26 | Character Artist | Character & Rigging | blender_runtime_partial |
 | ZF-27 | Retopology Specialist | Character & Rigging | skill_reference_only |
 | ZF-28 | Rigging Specialist | Character & Rigging | blender_runtime_partial |
