@@ -13,7 +13,7 @@ on:
       - "evals/blender_department_workflow_cases.json"
       - ".github/workflows/blender-department-training-tests.yml"
 concurrency:
-  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  group: "${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}"
   cancel-in-progress: true
 
 jobs:
