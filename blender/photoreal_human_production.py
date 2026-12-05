@@ -134,23 +134,37 @@ def main():
     corners=[basemesh.matrix_world @ Vector(c) for c in basemesh.bound_box]
     lo=min(v.z for v in corners); hi=max(v.z for v in corners); height=hi-lo
     center=sum(corners,Vector())/8
-    # Large matte floor, behind/under the feet; the camera is elevated enough to retain full silhouette.
-    floor_mat=make_fabric("ZF_Studio_Floor_Matte",(.035,.045,.06),.92,.0,90)
-    bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,lo-.012))
-    floor=bpy.context.object; floor.name="ZF_Studio_Floor"; floor.data.materials.append(floor_mat)
-    bpy.ops.object.camera_add(location=(2.25,-5.2,center.z+height*.52))
+    # Seamless cyclorama: floor rolls into a curved wall so no hard horizon line crosses the portrait.
+    cyc_mat=make_fabric("ZF_Studio_Cyclorama_Matte",(.055,.065,.082),.88,.0,120)
+    profile=[]
+    floor_z=lo-.012
+    for yy in (-100,-40,-10,4,8): profile.append((yy,floor_z))
+    radius=8.0
+    for step in range(1,13):
+        ang=(math.pi*.5)*step/12
+        profile.append((8+radius*math.sin(ang),floor_z+radius*(1-math.cos(ang))))
+    profile.extend([(16,floor_z+radius+12),(16,floor_z+radius+40)])
+    verts=[]
+    for xx in (-100,100):
+        for yy,zz in profile: verts.append((xx,yy,zz))
+    n=len(profile); faces=[]
+    for j in range(n-1): faces.append((j,j+1,n+j+1,n+j))
+    mesh=bpy.data.meshes.new("ZF_Cyclorama_Mesh"); mesh.from_pydata(verts,[],faces); mesh.materials.append(cyc_mat); mesh.update()
+    cyc=bpy.data.objects.new("ZF_Studio_Cyclorama",mesh); scene.collection.objects.link(cyc)
+    for poly in mesh.polygons: poly.use_smooth=True
+    bpy.ops.object.camera_add(location=(1.75,-4.35,center.z+height*.50))
     cam=bpy.context.object; cam.name="ZF_Hero_FullBody_Camera"
     cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.lens=58; cam.data.dof.use_dof=True; cam.data.dof.focus_object=basemesh; cam.data.dof.aperture_fstop=8.0
+    cam.data.lens=70; cam.data.dof.use_dof=True; cam.data.dof.focus_object=basemesh; cam.data.dof.aperture_fstop=8.0
     scene.camera=cam
-    add_area("ZF_Key_Softbox",(2.8,-3.2,hi+1.0),center,850,3.0,(1.0,.82,.70))
-    add_area("ZF_Fill_Softbox",(-3.0,-2.0,center.z+.45),center,430,4.0,(.70,.82,1.0))
-    add_area("ZF_Rim_Strip",(0.5,2.6,hi+.35),center,1100,2.0,(.78,.86,1.0))
+    add_area("ZF_Key_Softbox",(2.8,-3.2,hi+1.0),center,560,3.0,(1.0,.86,.76))
+    add_area("ZF_Fill_Softbox",(-3.0,-2.0,center.z+.45),center,240,4.0,(.76,.84,1.0))
+    add_area("ZF_Rim_Strip",(0.5,2.6,hi+.35),center,650,2.0,(.82,.88,1.0))
     add_area("ZF_Front_EyeLight",(0,-3.8,center.z+.65),center,110,1.2,(1.0,.92,.82))
     # High-quality but CPU-budget-aware preview; final quality can be raised after visual sign-off.
-    scene.render.engine="CYCLES"; scene.cycles.samples=48; scene.cycles.use_denoising=True
+    scene.render.engine="CYCLES"; scene.cycles.samples=64; scene.cycles.use_denoising=True
     scene.cycles.preview_samples=16
-    scene.render.resolution_x=768; scene.render.resolution_y=1152; scene.render.resolution_percentage=100
+    scene.render.resolution_x=1024; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
     scene.render.filepath=os.path.abspath(a.render)
     scene.view_settings.view_transform="AgX"
