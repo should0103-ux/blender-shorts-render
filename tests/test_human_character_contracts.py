@@ -35,6 +35,7 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn('all(v["visible"] for v in full["shoe_visibility"].values())',workflow)
     def test_human_builder_creates_paired_visible_shoes(self):
         source=(ROOT/"blender/photoreal_human_production.py").read_text(encoding="utf-8")
+        workflow=(ROOT/".github/workflows/photoreal-human-production.yml").read_text(encoding="utf-8")
         ast.parse(source)
         self.assertIn("def add_custom_sneakers",source)
         self.assertIn('"Left"',source)
