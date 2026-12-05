@@ -168,6 +168,8 @@ def main():
     mesh=bpy.data.meshes.new("ZF_Cyclorama_Mesh"); mesh.from_pydata(verts,[],faces); mesh.materials.append(cyc_mat); mesh.update()
     cyc=bpy.data.objects.new("ZF_Studio_Cyclorama",mesh); scene.collection.objects.link(cyc)
     for poly in mesh.polygons: poly.use_smooth=True
+    # Set the final portrait aspect before solving camera framing.
+    scene.render.resolution_x=1024; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
     # Solve full-body framing from every character mesh bound rather than guessing a camera distance.
     character_meshes=[o for o in bpy.context.scene.objects if o.type=="MESH" and o.name!="ZF_Studio_Cyclorama"]
     character_corners=[o.matrix_world @ Vector(corner) for o in character_meshes for corner in o.bound_box]
