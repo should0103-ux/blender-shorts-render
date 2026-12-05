@@ -1,0 +1,7 @@
+# Local browser-desktop credentials
+.env.browser
+
+# Local Blender state and temporary output
+.blender/
+__pycache__/
+*.blend1
