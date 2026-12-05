@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output/photoreal-human
-          ASSET_ROOT="$(find /tmp/mh-system-assets -type f -name 'young_asian_male.mhmat' -printf '%h\n' | sed 's#/skins$##' | head -1)"
+          ASSET_ROOT="/tmp/mh-system-assets"
           "$HOME/blender/blender" --background --factory-startup --python blender/photoreal_human_production.py -- \
             --assets-root "$ASSET_ROOT" \
             --render output/photoreal-human/zackdfilms-human.png \
