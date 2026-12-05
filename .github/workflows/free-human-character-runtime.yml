@@ -1,0 +1,56 @@
+name: Free Human Character Blender Runtime
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/free-human-character-runtime.yml"
+  push:
+    branches:
+      - "feature/blender-human-realism-v1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  human-character-runtime:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+      - name: Install official Blender 4.2.3 LTS
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version
+      - name: Build rigged adult character, animate, save and render
+        run: |
+          set -euo pipefail
+          mkdir -p output/human-character
+          "$HOME/blender/blender" --background --factory-startup --python blender/free_human_character_smoke.py -- \
+            --render output/human-character/character-preview.png \
+            --blend output/human-character/character-preview.blend \
+            --report output/human-character/character-report.json
+      - name: Verify character deliverables
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open("output/human-character/character-report.json",encoding="utf-8"))
+          assert p["status"]=="pass",p
+          assert p["rig_bones"]>=10 and p["mesh_parts"]>=15,p
+          for f in ("output/human-character/character-preview.png","output/human-character/character-preview.blend"):
+              assert os.path.isfile(f) and os.path.getsize(f)>1000,f
+          print("Verified Blender character rig, animation, .blend and rendered preview.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zackdfilms-free-human-character-smoke
+          path: output/human-character/
+          if-no-files-found: warn
+          retention-days: 14
