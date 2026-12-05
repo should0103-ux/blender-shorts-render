@@ -16,7 +16,7 @@ class AssetSmokeContracts(unittest.TestCase):
         self.assertIn("stat().st_size < 10000",source)
         self.assertIn('"pixel_rgb_coverage":round(rgb_coverage,4)',source)
         self.assertIn("pixels = list(rendered.pixels)",source)
-        self.assertIn("rgb_coverage < .05",source)
+        self.assertIn("rgb_coverage < .02",source)
         self.assertIn("world_bg.inputs[\"Strength\"].default_value=0.0",source)
         self.assertIn("obj.hide_render=False",source)
         self.assertIn("ZF_AssetSmoke_Opaque",source)
