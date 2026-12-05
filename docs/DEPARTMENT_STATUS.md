@@ -420,3 +420,12 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Keep pinned dependency versions and cache keys stable. Only invalidate the cache when the pinned Blender/MPFB2/CC0 inputs change; do not rebuild the character merely to resume another department's work.
 - Durable production outputs must be attached to a versioned release/production artifact and linked from the department status record. The Git branch is the source of truth for code, tests, agent prompts, configuration and handoff; Actions artifacts are temporary (14-day retention) and must be promoted to a durable release before final approval.
 - Next milestone: create a single approved production manifest (shot config, character asset version/hash, animation action, render settings, audio/caption settings, QA gates) and use it to resume/render only changed shots. This is the mechanism that prevents repeating the entire build when one shot or department changes.
+
+
+## Incremental shot build manifest implementation — 2026-12-05
+
+- Added `creator_studio/production_manifest.py`: canonical config/input hashing, per-shot input signatures, SHA-256 output integrity checks, manifest persistence, and a selector that rebuilds only new/changed/missing/corrupt shots.
+- Added `tests/test_production_manifest.py` for unchanged-shot reuse, changed-shot invalidation, corrupt output detection, duplicate shot IDs, and durable manifest writing.
+- Added isolated CI workflow `.github/workflows/production-manifest-tests.yml` so this subsystem can be verified without running a full Blender human build.
+- This is now an implemented incremental-build foundation; it does not yet claim that every Blender scene renderer consumes the manifest. The next integration step is wiring Blender shot rendering and final assembly to the same manifest/output hashes.
+- Implementation commits: `ae0341824fa16ecdd6c324906e0a545aa796be57`, `fced71975dc8828c9dc1ba9c7d6f2fd6b9ca5456`; dedicated CI workflow commit: `b326e149692cc76a74fbfea6a7df9f14c64cecdb`.
