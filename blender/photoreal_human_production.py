@@ -269,11 +269,12 @@ def main():
     # Verify actual mesh geometry exists at both feet, not merely foot bones or a footwear filename.
     body_world=[basemesh.matrix_world @ v.co for v in basemesh.data.vertices]
     trouser_hem_adjustment=raise_trouser_hems(bpy.data.objects.get("ZF_Clothes_male_casualsuit01"),body_world,height)
-    custom_shoes=add_custom_sneakers(body_world,center,height,rig)
+    original_shoe_obj=bpy.data.objects.get("ZF_Clothes_shoes01")
+    if not original_shoe_obj or original_shoe_obj.type!="MESH": raise RuntimeError("Original MPFB CC0 shoe asset missing")
     body_foot_z=min(v.z for v in body_world)+height*.06
     body_left=sum(1 for v in body_world if v.z<=body_foot_z and v.x<center.x)
     body_right=sum(1 for v in body_world if v.z<=body_foot_z and v.x>=center.x)
-    shoe_objects=[o for o in bpy.context.scene.objects if o.type=="MESH" and ("shoe" in o.name.lower())]
+    shoe_objects=[original_shoe_obj]
     shoe_world=[o.matrix_world @ v.co for o in shoe_objects for v in o.data.vertices]
     shoe_left=shoe_right=0
     if shoe_world:
@@ -390,21 +391,22 @@ def main():
     # Independent shoe visibility audit and foot close-up render.
     shoe_visibility={}
     depsgraph=bpy.context.evaluated_depsgraph_get()
+    evaluated_shoes=original_shoe_obj.evaluated_get(depsgraph)
+    evaluated_mesh=evaluated_shoes.to_mesh()
+    shoe_world_eval=[evaluated_shoes.matrix_world @ v.co for v in evaluated_mesh.vertices]
+    evaluated_shoes.to_mesh_clear()
+    shoe_center=sum(shoe_world_eval,Vector())/len(shoe_world_eval)
     for side in ("Left","Right"):
-        toe_obj=bpy.data.objects.get("ZF_Custom_Sneaker_"+side+"_Toe")
-        upper_obj=bpy.data.objects.get("ZF_Custom_Sneaker_"+side+"_Upper")
-        targets=[o.matrix_world.translation.copy() for o in (toe_obj,upper_obj) if o]
-        hits=[]; hit_names=[]; target_points=[]
-        for target in targets:
-            target_points.append([round(v,5) for v in target])
-            direction=(target-cam.location).normalized()
-            hit,loc,normal,face_index,hit_obj,matrix=scene.ray_cast(depsgraph,cam.location,direction)
-            hits.append(bool(hit and hit_obj and ("sneaker" in hit_obj.name.lower() or "shoe" in hit_obj.name.lower())))
-            hit_names.append(hit_obj.name if hit and hit_obj else None)
-        shoe_visibility[side]={"visible":any(hits),"sample_hits":hits,"first_hit_objects":hit_names,"target_world":target_points}
-    shoe_objs=[o for o in character_meshes if "sneaker" in o.name.lower()]
-    shoe_corners=[o.matrix_world @ Vector(corner) for o in shoe_objs for corner in o.bound_box]
-    shoe_center=sum(shoe_corners,Vector())/len(shoe_corners)
+        suffix=".L" if side=="Left" else ".R"
+        foot_pose=rig.pose.bones["DEF-foot"+suffix]
+        foot_mid=rig.matrix_world @ ((foot_pose.head+foot_pose.tail)*.5)
+        side_points=[p for p in shoe_world_eval if abs(p.x-foot_mid.x)<.13 and p.z<min(v.z for v in body_world)+height*.18]
+        if len(side_points)<10: raise RuntimeError("Original shoe asset has insufficient "+side+" foot geometry")
+        target=sum(side_points,Vector())/len(side_points)
+        direction=(target-cam.location).normalized()
+        hit,loc,normal,face_index,hit_obj,matrix=scene.ray_cast(depsgraph,cam.location,direction)
+        visible=bool(hit and hit_obj and "shoe" in hit_obj.name.lower())
+        shoe_visibility[side]={"visible":visible,"sample_hits":[visible],"first_hit_objects":[hit_obj.name if hit and hit_obj else None],"target_world":[[round(v,5) for v in target]]}
     foot_cam_dir=Vector((.35,-1.0,.20)).normalized()
     bpy.ops.object.camera_add(location=shoe_center+foot_cam_dir*.78)
     foot_cam=bpy.context.object; foot_cam.name="ZF_Hero_Footwear_Closeup_Camera"
@@ -429,9 +431,7 @@ def main():
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"render_samples":{"full_body":full_body_samples,"face":face_samples,"feet":foot_samples},"bounds_height":round(height,4),
       "trouser_hem_adjustment":trouser_hem_adjustment,
-      "custom_shoe_objects":custom_shoes["objects"],
-      "custom_shoe_follow_bones":custom_shoes["foot_parent_bones"],
-      "custom_shoe_fit_diagnostics":custom_shoes["foot_fit_diagnostics"],
+      "original_shoe_asset":{"object":original_shoe_obj.name,"vertices":len(original_shoe_obj.data.vertices),"polygons":len(original_shoe_obj.data.polygons)},
       "shoe_visibility_diagnostics":shoe_visibility,
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
