@@ -29,7 +29,7 @@ Intelligence & Research → Topic & Script → Pre-production → Asset Sourcing
 | ZF-13 | Asset Breakdown | Pre-production | implemented_contract |
 | ZF-14 | Shot Planning | Pre-production | implemented_contract |
 | ZF-15 | Continuity Review | Pre-production | implemented_contract |
-| ZF-16 | Asset Scout | Asset Sourcing | candidate_only |
+| ZF-16 | Asset Scout | Asset Sourcing | implemented_contract |
 | ZF-17 | Asset License Reviewer | Asset Sourcing | implemented_contract |
 | ZF-18 | Model Technical Inspector | Asset Sourcing | implemented_contract |
 | ZF-19 | Visual Asset Matcher | Asset Sourcing | implemented_contract |
