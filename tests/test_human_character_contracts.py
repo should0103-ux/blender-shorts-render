@@ -17,6 +17,13 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn("angular_velocity_discontinuities",source)
         self.assertIn("not pops and not speed and not angular_speed",source)
         self.assertIn("Path(a.report).write_text",source)
+    def test_human_builder_creates_paired_visible_shoes(self):
+        source=(ROOT/"blender/photoreal_human_production.py").read_text(encoding="utf-8")
+        ast.parse(source)
+        self.assertIn("def add_custom_sneakers",source)
+        self.assertIn('"Left"',source)
+        self.assertIn('"Right"',source)
+        self.assertIn('"custom_shoe_objects":custom_shoes',source)
     def test_production_workflow_uses_machine_readable_motion_report(self):
         workflow=(ROOT/".github/workflows/photoreal-human-production.yml").read_text(encoding="utf-8")
         self.assertIn("--report output/photoreal-human/rig-motion-qa.json",workflow)
