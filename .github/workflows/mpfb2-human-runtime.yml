@@ -1,0 +1,64 @@
+name: MPFB2 Free Human Generator Runtime
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/mpfb2-human-runtime.yml"
+  push:
+    branches:
+      - "feature/blender-human-realism-v1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mpfb-human:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+      - name: Install official Blender 4.2.3 LTS
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version
+      - name: Fetch pinned open-source MPFB2
+        run: |
+          git clone --filter=blob:none https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          git -C /tmp/mpfb2 checkout d9648f3257a0b9712281d466245f30d656250154
+          test -f /tmp/mpfb2/src/mpfb/data/3dobjs/base.obj
+          test -f /tmp/mpfb2/src/mpfb/data/rigs/standard/weights.default.json
+      - name: Generate MPFB2 human, rig, idle, blend and Cycles preview
+        env:
+          MPFB_SRC: /tmp/mpfb2/src
+        run: |
+          set -euo pipefail
+          mkdir -p output/mpfb2-human
+          "$HOME/blender/blender" --background --factory-startup --python blender/mpfb2_human_character_smoke.py -- \
+            --render output/mpfb2-human/mpfb2-human-preview.png \
+            --blend output/mpfb2-human/mpfb2-human.blend \
+            --report output/mpfb2-human/mpfb2-human-report.json
+      - name: Verify MPFB2 deliverables
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open("output/mpfb2-human/mpfb2-human-report.json",encoding="utf-8"))
+          assert p["status"]=="pass",p
+          assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=20,p
+          for f in ("output/mpfb2-human/mpfb2-human-preview.png","output/mpfb2-human/mpfb2-human.blend"):
+              assert os.path.isfile(f) and os.path.getsize(f)>1000,f
+          print("Verified MPFB2 basemesh, weighted humanoid rig, animation, .blend and render.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zackdfilms-mpfb2-human-character
+          path: output/mpfb2-human/
+          if-no-files-found: warn
+          retention-days: 14
