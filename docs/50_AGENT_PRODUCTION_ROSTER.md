@@ -62,7 +62,7 @@ Intelligence & Research → Topic & Script → Pre-production → Asset Sourcing
 | ZF-46 | Publishing Manager | Publishing & Learning | draft_only |
 | ZF-47 | Channel Analytics Analyst | Publishing & Learning | implemented_contract |
 | ZF-48 | Performance Learning Agent | Publishing & Learning | planned |
-| ZF-49 | Workflow Orchestrator | Publishing & Learning | scaffold_only |
+| ZF-49 | Workflow Orchestrator | Publishing & Learning | implemented_contract |
 | ZF-50 | Production Safety & Rights Officer | Publishing & Learning | policy_gate |
 
 ## Mandatory handoff contract
