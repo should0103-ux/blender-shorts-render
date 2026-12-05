@@ -144,3 +144,12 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 ## Blender Skills Pack integration readiness — 2026-12-05
 
 A focused audit of `arjun988/blender-skills` is saved at `knowledge/blender_skills_pack_integration_audit_2026-12-05.md` on branch `feature/blender-skills-integration-readiness-v1`. The upstream repository supplies 94 specialist instruction packs and 175+ reference files (README claims v1.3.0/MIT); it is not itself a Blender runtime or MCP server. The audit maps its director, realistic-style, asset, materials, rigging, animation, camera, lighting, rendering and QA workflows to Zackdfilms and records the critical mismatch between the upstream expected MCP operations and the previously inspected Bldner tool inventory. Recheck live tool schemas after reconnection and implement a capability adapter before claiming full integration. Blender-dependent departments remain deferred. No Blender scene or project file was modified, and photorealistic output has not yet been proven by a real render.
+
+
+## 2026-12-05 — Blender Skills human-realism integration
+- PR branch: `feature/blender-human-realism-v1`; intended to stack on the modular Blender Python toolkit branch.
+- 16 human-realism/production skills from `arjun988/blender-skills` are vendored with MIT license and project instructions. Upstream snapshot audited: `904f095d8f36a6e72adaebb08d07f884a074743d`.
+- Character pipeline, manifest and technical QA adapter are authored. Static checks are separate from Blender runtime/visual QA.
+- Meshy balance read: 100 credits. Estimated pilot spend 33 credits; no spend made pending approval.
+- Next: verify PR and CI; approve generation budget; generate an original generic adult human in T-pose; texture, rig-check, rig and create one neutral motion; download with provenance; import in Blender; capture turnarounds and animation previews; pass QA before production use.
+- Do not mark human asset production complete until the GLB hash, licence/terms, Blender import, armature, motion and rendered visual review are all evidenced.
