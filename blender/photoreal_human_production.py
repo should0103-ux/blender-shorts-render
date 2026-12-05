@@ -110,16 +110,26 @@ def add_custom_sneakers(body_world, center, height, rig):
     lace_mat=make_sneaker_material("ZF_Sneaker_Laces",(.72,.74,.76),.62)
     created=[]; foot_parent_bones={}
     for side, predicate in (("Left",lambda v:v.x<center.x),("Right",lambda v:v.x>=center.x)):
-        pts=[v for v in body_world if v.z<=threshold and predicate(v)]
-        if len(pts)<10: raise RuntimeError("Cannot fit "+side+" sneaker: foot vertices missing")
+        suffix=".L" if side=="Left" else ".R"
+        candidates=[b.name for b in rig.data.bones if "foot" in b.name.lower() and b.name.endswith(suffix)]
+        bone_name=next((n for n in candidates if n.startswith("DEF-")),None) or next((n for n in candidates if not n.startswith(("ORG-","MCH-"))),None)
+        if not bone_name: raise RuntimeError("No deform/control foot bone available to fit "+side+" sneaker")
+        bpy.context.view_layer.update()
+        bone_world=rig.matrix_world @ rig.pose.bones[bone_name].matrix
+        foot_x=bone_world.translation.x
+        # Restrict fitting to vertices around the actual foot control. The prior
+        # half-body split included lower-shin vertices and pushed shoes too far apart.
+        radius=max(height*.085,.095)
+        pts=[v for v in body_world if v.z<=threshold and abs(v.x-foot_x)<=radius]
+        if len(pts)<10: raise RuntimeError("Cannot fit "+side+" sneaker: foot-local vertices missing")
         xmin=min(v.x for v in pts); xmax=max(v.x for v in pts)
         ymin=min(v.y for v in pts); ymax=max(v.y for v in pts)
         foot_low=min(v.z for v in pts)
-        width=max(xmax-xmin,.085)*1.38
-        length=max(ymax-ymin,.22)*1.48
-        x=(xmin+xmax)*.5
-        # Offset the toe toward the frontal camera (-Y) to clear the trouser silhouette.
-        y=(ymin+ymax)*.5-length*.30
+        width=max(min(xmax-xmin,.13),.085)*1.08
+        length=max(min(ymax-ymin,.28),.18)*1.12
+        x=foot_x
+        # Keep the toe only slightly forward of the foot's measured center.
+        y=(ymin+ymax)*.5-length*.08
         sole_h=max(height*.026,.026); upper_h=max(height*.095,.095)
         sole_bottom=foot_low+.004
         # Rubber outsole with rounded perimeter and a small raised heel.
@@ -154,10 +164,6 @@ def add_custom_sneakers(body_world, center, height, rig):
             lace.data.materials.append(lace_mat)
         side_objects=[sole,upper,toe,tongue]
         side_objects.extend([bpy.data.objects["ZF_Custom_Sneaker_"+side+"_Lace_"+str(i)] for i in (1,2,3)])
-        suffix=".L" if side=="Left" else ".R"
-        candidates=[b.name for b in rig.data.bones if "foot" in b.name.lower() and b.name.endswith(suffix)]
-        bone_name=next((n for n in candidates if n.startswith("DEF-")),None) or next((n for n in candidates if not n.startswith(("ORG-","MCH-"))),None)
-        if not bone_name: raise RuntimeError("No deform/control foot bone available to attach "+side+" sneaker")
         for obj in side_objects:
             # Child Of with an explicit inverse preserves the fitted world pose
             # while keeping the shoe attached to the corresponding Rigify foot.
