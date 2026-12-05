@@ -306,3 +306,8 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added `creator_studio/master_qa.py`: real FFprobe stream inspection for H.264 video, vertical resolution, FPS, duration and required audio codec, with evidence-backed pass/revision/block outcomes.
 - Extended the FFmpeg synthetic render integration test to run the new QA gate against the generated MP4. The FFmpeg workflow now tests assembly, audio mix and final-master QA together.
 - No production master has yet passed because there are no approved real story renders/audio stems assembled into a user video. Synthetic integration proves the toolchain only.
+
+
+### Exact 50-role readiness accounting — 2026-12-05
+- The roster now reports categories without counting policy/draft roles as executable: 50 registered; 19 with implemented runtime contracts; 7 with partial execution; 24 not-ready or restricted.
+- Added regression assertions for the exact 19/7/24 split. The 19 contracts still require a supplied provider/tool executor where applicable; this is not a claim of 50 deployed autonomous workers.
