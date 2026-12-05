@@ -256,3 +256,8 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - The inspected preview is a primitive blockout only. This is runtime proof, **not** a realistic human character or photorealistic quality claim.
 - Human character generation, rigging, animation and close-up visual QA remain the next production tasks.
 
+
+
+## Verified human-generation runtime (2026-12-05)
+
+Department 3 has a validated free human-generation runtime in GitHub Actions: official Blender 4.2.3 LTS + MPFB2 v2.0.18 (pinned upstream commit d9648f3257a0b9712281d466245f30d656250154) + Rigify. Latest successful run 47515270020 generated a 19,158-vertex CC0 base mesh, a 1,090-bone Rigify control rig, 361 vertex groups, an idle smoke action, Cycles PNG, .blend and JSON report. This is a runtime integration gate pass, not photorealistic or production-animation approval. Free/licence-verified textures, eyes, hair and clothing plus detailed QA remain pending.
