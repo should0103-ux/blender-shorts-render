@@ -105,7 +105,8 @@ def render_smoke(mesh_objects, output_path):
     if not output_path.exists() or output_path.stat().st_size < 10000:
         raise RuntimeError("Smoke render output is missing or implausibly small")
     rendered = bpy.data.images.load(str(output_path), check_existing=False)
-    alpha = rendered.pixels[3::4]
+    pixels = list(rendered.pixels)
+    alpha = pixels[3::4]
     alpha_coverage = sum(1 for value in alpha if value > .5) / max(len(alpha),1)
     bpy.data.images.remove(rendered)
     if alpha_coverage < .05:
