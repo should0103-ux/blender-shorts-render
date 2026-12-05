@@ -5,6 +5,9 @@ on:
       - 'creator_studio/video_assembly.py'
       - 'tests/test_video_assembly.py'
       - 'tests/test_ffmpeg_assembly_integration.py'
+      - 'creator_studio/audio_mix.py'
+      - 'tests/test_audio_mix.py'
+      - 'tests/test_ffmpeg_audio_integration.py'
       - '.github/workflows/ffmpeg-assembly-runtime.yml'
   push:
     branches: [feature/blender-human-realism-v1]
@@ -31,4 +34,4 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Run assembly contracts and real FFmpeg integration
         run: |
-          python -m unittest tests.test_video_assembly tests.test_ffmpeg_assembly_integration -v
+          python -m unittest tests.test_video_assembly tests.test_ffmpeg_assembly_integration tests.test_audio_mix tests.test_ffmpeg_audio_integration -v
