@@ -1,6 +1,7 @@
 """Headless Blender runtime smoke test for the Zackdfilms scene builder."""
 from __future__ import annotations
 import argparse, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from zackdfilms_scene_builder import load_config, build, validate_scene
 
