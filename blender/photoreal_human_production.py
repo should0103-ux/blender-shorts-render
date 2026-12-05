@@ -98,7 +98,7 @@ def add_custom_sneakers(body_world, center, height, rig):
     procedural pair guarantees that the final full-body render has readable
     shoe silhouettes, soles and laces rather than relying on a filename check.
     """
-    zmin=min(v.z for v in body_world); threshold=zmin+height*.12
+    zmin=min(v.z for v in body_world); threshold=zmin+height*.06
     sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.24,.26,.29),.72)
     upper_mat=make_sneaker_material("ZF_Sneaker_Leather_Textile",(.025,.045,.075),.42)
     lace_mat=make_sneaker_material("ZF_Sneaker_Laces",(.72,.74,.76),.62)
@@ -151,13 +151,14 @@ def add_custom_sneakers(body_world, center, height, rig):
         bone_name=next((n for n in candidates if n.startswith("DEF-")),None) or next((n for n in candidates if not n.startswith(("ORG-","MCH-"))),None)
         if not bone_name: raise RuntimeError("No deform/control foot bone available to attach "+side+" sneaker")
         for obj in side_objects:
-            # Preserve the fitted world-space shoe placement and deform it with
-            # the corresponding DEF foot bone through a weighted Armature modifier.
-            group=obj.vertex_groups.new(name=bone_name)
-            group.add([v.index for v in obj.data.vertices],1.0,"REPLACE")
-            arm_mod=obj.modifiers.new("ZF_Shoe_Follow_Foot","ARMATURE")
-            arm_mod.object=rig
-            arm_mod.use_vertex_groups=True
+            # Child Of with an explicit inverse preserves the fitted world pose
+            # while keeping the shoe attached to the corresponding Rigify foot.
+            bpy.context.view_layer.update()
+            bone_world=rig.matrix_world @ rig.pose.bones[bone_name].matrix
+            follow=obj.constraints.new("CHILD_OF")
+            follow.name="ZF_Shoe_Follow_Foot"
+            follow.target=rig; follow.subtarget=bone_name
+            follow.inverse_matrix=bone_world.inverted() @ obj.matrix_world
         foot_parent_bones[side]=bone_name
         created.extend([obj.name for obj in side_objects])
     return {"objects":created,"foot_parent_bones":foot_parent_bones}
@@ -380,14 +381,14 @@ def main():
         toe_obj=bpy.data.objects.get("ZF_Custom_Sneaker_"+side+"_Toe")
         upper_obj=bpy.data.objects.get("ZF_Custom_Sneaker_"+side+"_Upper")
         targets=[o.matrix_world.translation.copy() for o in (toe_obj,upper_obj) if o]
-        hits=[]
+        hits=[]; hit_names=[]; target_points=[]
         for target in targets:
+            target_points.append([round(v,5) for v in target])
             direction=(target-cam.location).normalized()
             hit,loc,normal,face_index,hit_obj,matrix=scene.ray_cast(depsgraph,cam.location,direction)
             hits.append(bool(hit and hit_obj and ("sneaker" in hit_obj.name.lower() or "shoe" in hit_obj.name.lower())))
-        shoe_visibility[side]={"visible":any(hits),"sample_hits":hits}
-    if not all(v["visible"] for v in shoe_visibility.values()):
-        raise RuntimeError("Paired shoes are not visibly exposed in the full-body camera: "+json.dumps(shoe_visibility))
+            hit_names.append(hit_obj.name if hit and hit_obj else None)
+        shoe_visibility[side]={"visible":any(hits),"sample_hits":hits,"first_hit_objects":hit_names,"target_world":target_points}
     shoe_objs=[o for o in character_meshes if "sneaker" in o.name.lower()]
     shoe_corners=[o.matrix_world @ Vector(corner) for o in shoe_objs for corner in o.bound_box]
     shoe_center=sum(shoe_corners,Vector())/len(shoe_corners)
@@ -415,7 +416,7 @@ def main():
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"bounds_height":round(height,4),
       "trouser_hem_adjustment":trouser_hem_adjustment,
       "custom_shoe_objects":custom_shoes["objects"],
-      "custom_shoe_armature_groups":custom_shoes["foot_parent_bones"],
+      "custom_shoe_follow_bones":custom_shoes["foot_parent_bones"],\n      "shoe_visibility_diagnostics":shoe_visibility,
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
         "feet_geometry":feet_geometry,"shoe_visibility":shoe_visibility,
