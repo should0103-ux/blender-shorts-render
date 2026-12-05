@@ -379,3 +379,10 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - ZF-46 Publishing Manager is now `implemented_contract`: the post-production runtime generates platform metadata/package drafts after QA passes, and tests enforce `publish_authorized=false` plus explicit human approval.
 - This is a ready-to-review publishing package, not automatic publishing or scheduling. Channel credentials and explicit authorization remain outside the runtime.
 - Updated readiness totals to 40 implemented contracts, 7 partial-execution roles and 3 restricted/not-ready roles.
+
+
+### Performance Learning Agent — 2026-12-05
+- Added `creator_studio/learning.py` for ZF-48. It requires real, source-linked platform metrics no older than 30 days and validates CTR, views, impressions and average view duration.
+- Outputs one-variable experiments with a primary metric, success criterion and sample window; causal claims from observational data are rejected.
+- Promoted ZF-48 to `implemented_contract`; it is dependency-gated behind ZF-47 analytics.
+- Current roster totals: 41 implemented contracts, 7 partial-execution roles and 2 intentionally restricted roles (ZF-02 rights gate, ZF-50 safety/rights policy gate).
