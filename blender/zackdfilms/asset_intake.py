@@ -52,11 +52,14 @@ def validate_manifest(path):
         data = json.load(stream)
     if not isinstance(data, list):
         raise ValueError("Asset manifest root must be a list")
-    required = {"asset_id", "local_path", "sha256", "source_url", "license"}
+    required = {"asset_id", "local_path", "sha256", "source_url", "license", "license_evidence_url"}
     for index, entry in enumerate(data):
         missing = required - set(entry)
         if missing:
             raise ValueError(f"Manifest entry {index} missing: {sorted(missing)}")
         if entry["license"] in {"", "UNKNOWN", "UNVERIFIED"}:
             raise ValueError(f"Manifest entry {index} has no verified license evidence")
+        for field in ("source_url", "license_evidence_url"):
+            if not str(entry[field]).startswith("https://"):
+                raise ValueError(f"Manifest entry {index} requires HTTPS for {field}")
     return data
