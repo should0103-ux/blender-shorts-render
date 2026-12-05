@@ -70,8 +70,8 @@ def main():
         if c.name!="Collection": bpy.data.collections.remove(c)
     if bpy.app.version < (4,2,0): raise RuntimeError("MPFB2 needs Blender 4.2+")
     bpy.ops.preferences.addon_enable(module="rigify")
-    mpfb=dyn("mpfb","register")
-    mpfb()
+    import addon_utils
+    addon_utils.enable("bl_ext.user_default.mpfb", default_set=True)
     HumanService=dyn("mpfb.services.humanservice","HumanService")
     AssetService=dyn("mpfb.services.assetservice","AssetService")
     TargetService=dyn("mpfb.services.targetservice","TargetService")
