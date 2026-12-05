@@ -144,3 +144,12 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Successful run: 47515270020. Workflow: MPFB2 Free Human Generator Runtime.
 - This is base-mesh + Rigify integration proof, not photorealistic acceptance or completed animation.
 - Remaining: licensed skin/eye/hair/clothing asset intake, close-up lookdev, deformation/weight-paint QA, proper animation and final visual sign-off.
+
+
+## Department 3 — first dressed human runtime build (2026-12-05)
+- Official Blender 4.2.3 LTS + MPFB2 + Rigify + CC0 MakeHuman system assets executed in GitHub Actions.
+- Workflow run `47516447744` passed all build, render and artifact verification steps.
+- Base mesh 19,158 vertices / 18,486 polygons; Rigify 1,090 bones; 363 weighted vertex groups.
+- Equipped eyes, eyebrows, eyelashes, teeth, short hair, casual suit and shoes; enhanced SSS skin material.
+- Cycles 1024×1536 PNG, .blend and JSON report downloaded and visually inspected.
+- Status: **first-pass character asset build passed**. Photorealism final acceptance remains pending face sculpt, skin detail, custom groom, clothing/pose QA and final approval.
