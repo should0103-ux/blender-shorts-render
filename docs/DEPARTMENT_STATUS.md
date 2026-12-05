@@ -441,3 +441,12 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - This is the key protection against repeating the long character-generation process after every unrelated project update. The gate itself still needs its first successful CI validation after the workflow change.
 
 - Incremental Production Manifest Tests passed on run `47534165285` (commit `b326e149692cc76a74fbfea6a7df9f14c64cecdb`). The new tests confirm shot reuse, changed-shot invalidation, corrupt-output rebuild, duplicate-ID rejection, and manifest persistence.
+
+
+## Reusable production environment and resume efficiency — 2026-12-05
+
+- Corrected the Blender 4.2.3 runtime cache path in `.github/workflows/free-human-character-runtime.yml` and `.github/workflows/blender-runtime-smoke.yml`.
+- Both workflows now install Blender into the exact `$RUNNER_TEMP/zackdfilms-blender-4.2.3` directory that Actions caches and restores, and invoke the executable from that same path. Previously they cached `$RUNNER_TEMP/...` while installing under `$HOME/blender`, so cache hits could not reuse the installed runtime.
+- The photoreal human workflow already uses the shared pinned Blender path and caches the MPFB2 source archive and CC0 MakeHuman assets. It reinstalls the extension from the cached archive and validates the actual Blender import each run; this reinstall is intentional to avoid stale extension state.
+- Keep heavy production jobs path-filtered and non-cancelling. Documentation-only changes should not trigger a full human render. Continue using artifact reports, hashes and acceptance gates rather than treating cache hits as proof of a valid toolchain.
+- Latest cache-path fix commits: `ac364d1d7ca60902c98a339c7babc0421b811b74` and `d38652ca3d30fb61216ae0e24d36a7709875a539`. Fresh workflow execution is required before marking the fix runtime-verified.
