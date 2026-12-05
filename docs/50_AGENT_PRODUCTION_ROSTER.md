@@ -51,13 +51,13 @@ Intelligence & Research → Topic & Script → Pre-production → Asset Sourcing
 | ZF-35 | Look Development Supervisor | Cinematography & VFX | plan_only |
 | ZF-36 | Render Pipeline Engineer | Rendering & Compositing | toolkit_partial |
 | ZF-37 | Compositing Artist | Rendering & Compositing | plan_only |
-| ZF-38 | Render QA Specialist | Rendering & Compositing | plan_only |
+| ZF-38 | Render QA Specialist | Rendering & Compositing | implemented_contract |
 | ZF-39 | Asset Pipeline Engineer | Rendering & Compositing | toolkit_partial |
-| ZF-40 | Export Validator | Rendering & Compositing | plan_only |
+| ZF-40 | Export Validator | Rendering & Compositing | implemented_contract |
 | ZF-41 | Audio & Sound Designer | Audio & Editorial | implemented_contract |
-| ZF-42 | Voice & Narration Editor | Audio & Editorial | plan_only |
+| ZF-42 | Voice & Narration Editor | Audio & Editorial | implemented_contract |
 | ZF-43 | Editorial Assembler | Audio & Editorial | implemented_contract |
-| ZF-44 | Caption & Accessibility Editor | Audio & Editorial | plan_only |
+| ZF-44 | Caption & Accessibility Editor | Audio & Editorial | implemented_contract |
 | ZF-45 | Final Master QA | Audio & Editorial | implemented_contract |
 | ZF-46 | Publishing Manager | Publishing & Learning | draft_only |
 | ZF-47 | Channel Analytics Analyst | Publishing & Learning | implemented_contract |
