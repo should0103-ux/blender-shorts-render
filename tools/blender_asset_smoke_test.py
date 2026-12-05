@@ -2,7 +2,8 @@
 import argparse, json, math, sys
 from pathlib import Path
 import bpy
-from mathutils import Vector\nfrom bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 
 def args_after_separator():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
