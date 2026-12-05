@@ -16,7 +16,9 @@ def reset_scene():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.cameras, bpy.data.lights, bpy.data.materials, bpy.data.actions):
-        pass
+        for datablock in list(datablocks):
+            if datablock.users == 0:
+                datablocks.remove(datablock)
 
 def render_smoke(mesh_objects, output_path):
     scene = bpy.context.scene
@@ -103,6 +105,7 @@ def render_smoke(mesh_objects, output_path):
     bpy.ops.render.render(write_still=True)
     if not output_path.exists() or output_path.stat().st_size < 10000:
         raise RuntimeError("Smoke render output is missing or implausibly small")
+    return round(span,4)
 
 def main():
     args = args_after_separator()
@@ -119,11 +122,12 @@ def main():
         if not meshes:
             raise RuntimeError(f"{asset_path.name}: no mesh objects imported")
         render_path = report_path.parent / (asset_path.stem + "_smoke.png")
-        render_smoke(meshes, render_path)
+        frame_occupancy = render_smoke(meshes, render_path)
         results.append({
             "file": asset_path.name, "status": "passed",
             "mesh_objects": len(meshes), "armatures": len(armatures),
-            "animation_actions": actions, "smoke_render": render_path.name
+            "animation_actions": actions, "smoke_render": render_path.name,
+            "projected_frame_occupancy": frame_occupancy
         })
         print(f"ASSET_IMPORT_PASS {asset_path.name}: meshes={len(meshes)} armatures={len(armatures)} actions={len(actions)}")
     if not results:
