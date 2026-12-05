@@ -74,6 +74,10 @@ jobs:
             --render output/photoreal-human/zackdfilms-human.png \
             --blend output/photoreal-human/zackdfilms-human.blend \
             --report output/photoreal-human/production-report.json
+      - name: Reopen saved blend and run independent rig and feet QA
+        run: |
+          set -euo pipefail
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background output/photoreal-human/zackdfilms-human.blend --python blender/zackdfilms_motion_qa.py -- --armature ZF_HeroHuman_Rigify_Control > output/photoreal-human/rig-motion-qa.json
       - name: Verify complete character deliverables
         run: |
           set -euo pipefail
@@ -89,6 +93,8 @@ jobs:
           assert not full["missing_required_bones"],full
           assert all(full["lower_body_bones"][k] for k in ("left_thigh","right_thigh","left_shin","right_shin","left_foot","right_foot")),full
           assert full["shoes_asset_present"] and full["camera_framed_all_character_mesh_bounds"],full
+          rigqa=json.load(open("output/photoreal-human/rig-motion-qa.json",encoding="utf-8"))
+          assert rigqa["rig"]["ok"],rigqa
           for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human.blend"):
               assert os.path.isfile(f) and os.path.getsize(f)>10000,f
           print("Verified MPFB2 character, CC0 assets, Rigify, .blend and Cycles render.")
