@@ -81,6 +81,7 @@ jobs:
             --assets-root "$RUNNER_TEMP/mh-system-assets" \
             --render output/photoreal-human/zackdfilms-human.png \
             --face-render output/photoreal-human/zackdfilms-human-face-closeup.png \
+            --foot-render output/photoreal-human/zackdfilms-human-feet-closeup.png \
             --blend output/photoreal-human/zackdfilms-human.blend \
             --report output/photoreal-human/production-report.json
       - name: Reopen saved blend and run independent rig and feet QA
@@ -103,10 +104,11 @@ jobs:
           assert all(full["lower_body_bones"][k] for k in ("left_thigh","right_thigh","left_shin","right_shin","left_foot","right_foot")),full
           assert full["shoes_asset_present"] and full["camera_framed_all_character_mesh_bounds"],full
           assert full["feet_geometry"]["body_feet_geometry_present"] and full["feet_geometry"]["paired_shoe_geometry_present"],full
+          assert all(v["visible"] for v in full["shoe_visibility"].values()),full
           rigqa=json.load(open("output/photoreal-human/rig-motion-qa.json",encoding="utf-8"))
           assert rigqa["rig"]["ok"],rigqa
           assert rigqa.get("loop",{}).get("ok",False),rigqa
-          for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human-face-closeup.png","output/photoreal-human/zackdfilms-human.blend"):
+          for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human-face-closeup.png","output/photoreal-human/zackdfilms-human-feet-closeup.png","output/photoreal-human/zackdfilms-human.blend"):
               assert os.path.isfile(f) and os.path.getsize(f)>10000,f
           print("Verified MPFB2 character, CC0 assets, Rigify, .blend and Cycles render.")
           PY
