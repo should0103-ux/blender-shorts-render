@@ -1,21 +1,5 @@
 name: Blender Department Training Contract Tests
 on:
-  push:
-    branches: [feature/blender-human-realism-v1]
-    paths:
-      - "agents/*blender*.md"
-      - "agents/rigging_animation_specialist.md"
-      - "agents/camera_cinematography_specialist.md"
-      - "agents/lighting_vfx_specialist.md"
-      - "agents/render_compositing_specialist.md"
-      - "knowledge/blender_production_workflow_intelligence_2026-12-05.md"
-      - "creator_studio/production.py"
-      - "tests/test_production.py"
-      - "evals/blender_department_workflow_cases.json"
-      - "knowledge/animation_motion_department_training_2026-12-05.md"
-      - "evals/animation_motion_department_cases.json"
-      - "third_party/el4cteo-blender-skills/**"
-      - ".github/workflows/blender-department-training-tests.yml"
   pull_request:
     paths:
       - "agents/*blender*.md"
@@ -28,6 +12,10 @@ on:
       - "tests/test_production.py"
       - "evals/blender_department_workflow_cases.json"
       - ".github/workflows/blender-department-training-tests.yml"
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
 jobs:
   contracts:
     runs-on: ubuntu-latest
