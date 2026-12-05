@@ -1,0 +1,22 @@
+name: Incremental Production Manifest Tests
+on:
+  pull_request:
+    paths:
+      - "creator_studio/production_manifest.py"
+      - "tests/test_production_manifest.py"
+      - ".github/workflows/production-manifest-tests.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  manifest-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile manifest module
+        run: python -m py_compile creator_studio/production_manifest.py
+      - name: Run incremental render reuse tests
+        run: python -m unittest tests.test_production_manifest -v
