@@ -61,7 +61,7 @@ Intelligence & Research → Topic & Script → Pre-production → Asset Sourcing
 | ZF-45 | Final Master QA | Audio & Editorial | implemented_contract |
 | ZF-46 | Publishing Manager | Publishing & Learning | implemented_contract |
 | ZF-47 | Channel Analytics Analyst | Publishing & Learning | implemented_contract |
-| ZF-48 | Performance Learning Agent | Publishing & Learning | planned |
+| ZF-48 | Performance Learning Agent | Publishing & Learning | implemented_contract |
 | ZF-49 | Workflow Orchestrator | Publishing & Learning | implemented_contract |
 | ZF-50 | Production Safety & Rights Officer | Publishing & Learning | policy_gate |
 
