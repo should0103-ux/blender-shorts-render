@@ -177,3 +177,10 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added knowledge/animation_motion_department_training_2026-12-05.md and evals/animation_motion_department_cases.json. Updated Department 3 character planner, scene validator and Department 5 rigging/animation specialist with mandatory full-body, foot-contact, mocap-cleanup and pose-sweep requirements.
 - Motion strategy: Blender-authored blocking and IK foot-lock are the free baseline. Mocap is optional input only after rights/consent and export compatibility checks; raw phone-video mocap is not guaranteed realistic. No paid add-ons, credit services or cloud motion dependency.
 - Current validation status: previous human build run 47516447744 remains successful for its earlier script. The newly changed lower-body checks, full-body camera and independent reopen QA require a fresh successful Blender Actions run plus visual inspection before the missing-feet issue can be marked fixed. No polished walk cycle or mocap retarget has been executed/approved yet.
+
+
+### Additional face-detail QA output — 2026-12-05
+- Added subtle procedural micro-normal variation to the existing MPFB skin Principled materials while preserving any prior normal input chain.
+- Added a dedicated 85 mm face close-up camera and separate face-closeup PNG render to inspect skin response, eyes, brows, lashes and hairline independently of the full-body frame.
+- The updated workflow now verifies both the full-body PNG and face close-up PNG, reopens the saved .blend, and runs the independent Blender 4.2 rig/feet audit.
+- This is a procedural look-development improvement and an additional QA view, not a claim that pore-level skin, bespoke facial sculpting, custom groom or final film-VFX photorealism is complete. The new output awaits its fresh Actions run and visual review.
