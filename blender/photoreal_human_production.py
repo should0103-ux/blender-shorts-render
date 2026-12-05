@@ -4,6 +4,7 @@ Runs only in official Blender inside GitHub Actions. Never uses a metered genera
 import bpy, os, sys, json, argparse, shutil, math, importlib
 from pathlib import Path
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 
 MPFB_COMMIT="d9648f3257a0b9712281d466245f30d656250154"
 def cli():
@@ -97,6 +98,21 @@ def main():
     rig=RigService.generate_rigify_rig(metarig,meta_rig_action="delete")
     if not rig or rig.type!="ARMATURE": raise RuntimeError("Rigify control rig generation failed")
     rig.name="ZF_HeroHuman_Rigify_Control"
+    # Verify both complete legs and feet exist in the generated rig before wardrobe.
+    rig_bone_names=[b.name for b in rig.data.bones]
+    lower_bones={
+      "left_thigh":any("thigh" in n.lower() and (".l" in n.lower() or "left" in n.lower()) for n in rig_bone_names),
+      "right_thigh":any("thigh" in n.lower() and (".r" in n.lower() or "right" in n.lower()) for n in rig_bone_names),
+      "left_shin":any(("shin" in n.lower() or "calf" in n.lower()) and (".l" in n.lower() or "left" in n.lower()) for n in rig_bone_names),
+      "right_shin":any(("shin" in n.lower() or "calf" in n.lower()) and (".r" in n.lower() or "right" in n.lower()) for n in rig_bone_names),
+      "left_foot":any("foot" in n.lower() and (".l" in n.lower() or "left" in n.lower()) for n in rig_bone_names),
+      "right_foot":any("foot" in n.lower() and (".r" in n.lower() or "right" in n.lower()) for n in rig_bone_names),
+      "left_toe":any("toe" in n.lower() and (".l" in n.lower() or "left" in n.lower()) for n in rig_bone_names),
+      "right_toe":any("toe" in n.lower() and (".r" in n.lower() or "right" in n.lower()) for n in rig_bone_names)
+    }
+    missing_lower=[k for k,v in lower_bones.items() if not v]
+    if any(not lower_bones[k] for k in ("left_thigh","right_thigh","left_shin","right_shin","left_foot","right_foot")):
+        raise RuntimeError("Full lower-body rig validation failed: "+", ".join(missing_lower))
     # Real MPFB body-part and clothing assets. AssetService resolves only from the verified CC0 pack.
     equip=[
       ("eyes","high-poly.mhclo","Eyes","MAKESKIN"),
@@ -152,11 +168,24 @@ def main():
     mesh=bpy.data.meshes.new("ZF_Cyclorama_Mesh"); mesh.from_pydata(verts,[],faces); mesh.materials.append(cyc_mat); mesh.update()
     cyc=bpy.data.objects.new("ZF_Studio_Cyclorama",mesh); scene.collection.objects.link(cyc)
     for poly in mesh.polygons: poly.use_smooth=True
-    bpy.ops.object.camera_add(location=(1.75,-4.35,center.z+height*.50))
+    # Solve full-body framing from every character mesh bound rather than guessing a camera distance.
+    character_meshes=[o for o in bpy.context.scene.objects if o.type=="MESH" and o.name!="ZF_Studio_Cyclorama"]
+    character_corners=[o.matrix_world @ Vector(corner) for o in character_meshes for corner in o.bound_box]
+    view_dir=Vector((.22,-1.0,.10)).normalized()
+    bpy.ops.object.camera_add(location=center+view_dir*max(height*3.8,4.5))
     cam=bpy.context.object; cam.name="ZF_Hero_FullBody_Camera"
-    cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.lens=70; cam.data.dof.use_dof=True; cam.data.dof.focus_object=basemesh; cam.data.dof.aperture_fstop=8.0
+    cam.data.lens=50; cam.data.sensor_fit="AUTO"
+    cam.data.dof.use_dof=True; cam.data.dof.focus_object=basemesh; cam.data.dof.aperture_fstop=8.0
     scene.camera=cam
+    distance=max(height*3.8,4.5)
+    for _ in range(30):
+        cam.location=center+view_dir*distance
+        cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
+        bpy.context.view_layer.update()
+        projected=[world_to_camera_view(scene,cam,p) for p in character_corners]
+        if all(p.z>0 and .07<=p.x<=.93 and .06<=p.y<=.94 for p in projected): break
+        distance*=1.12
+    else: raise RuntimeError("Full-body camera could not frame all character geometry")
     add_area("ZF_Key_Softbox",(2.8,-3.2,hi+1.0),center,560,3.0,(1.0,.86,.76))
     add_area("ZF_Fill_Softbox",(-3.0,-2.0,center.z+.45),center,240,4.0,(.76,.84,1.0))
     add_area("ZF_Rim_Strip",(0.5,2.6,hi+.35),center,650,2.0,(.82,.88,1.0))
@@ -195,10 +224,15 @@ def main():
       "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
       "blend_bytes":os.path.getsize(a.blend),"bounds_height":round(height,4),
+      "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
+        "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
+        "camera_framed_all_character_mesh_bounds":True,"camera_distance":round(distance,4),
+        "character_meshes_in_frame":[o.name for o in character_meshes]},
+      "rig_bone_names":rig_bone_names,
       "limitations":["preview is a first-pass MPFB hero asset, not final film VFX photorealism",
        "no hand-sculpted facial expression blendshape set","no bespoke quad retopology pass or wrinkle sculpt layers",
        "no close-up skin pore/eye specular review or animation deformation sweep","asset pack includes core CC0 assets; all non-core assets require separate licence review"]}
-    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000:
+    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000 or missing_lower or not report["full_body_validation"]["shoes_asset_present"]:
         report["status"]="fail"
     os.makedirs(os.path.dirname(os.path.abspath(a.report)),exist_ok=True)
     with open(a.report,"w",encoding="utf-8") as f: json.dump(report,f,indent=2)
