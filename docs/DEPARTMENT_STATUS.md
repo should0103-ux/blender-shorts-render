@@ -270,3 +270,10 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - The MPFB2 smoke preview is an undressed base mesh and explicitly reports no final grooming/skin close-up QA; it is a generator/runtime proof, not a production-ready hero character.
 - Free Photoreal Human Blender Production run 47526558338 was still pending with no job exposed at the time of this note. Shoe visibility and dressed hero render remain unverified.
 - These checks do not validate final animation, full video assembly, audio mix, final master QA, or publishing. PR #11 remains open/unmerged.
+
+
+### 50-agent orchestration contract — 2026-12-05
+- Added `creator_studio/orchestrator.py` with provider-neutral dispatch, strict JSON handoff validation, fail-closed dependency gates, evidence requirements, and SHA256 idempotency keys.
+- Added `tests/test_orchestrator.py` for valid/invalid evidence handoffs, plan-only blocking, dependency blocking, idempotent retries, and honest readiness reporting.
+- ZF-49 Workflow Orchestrator is now `implemented_contract`; this means its orchestration contract and tests exist, not that a live LLM provider is connected or 50 independent workers are deployed.
+- Current registry readiness remains explicit: 50 roles registered; live provider execution still requires an injected executor; plan-only/skill-reference/partial roles cannot bypass their gates.
