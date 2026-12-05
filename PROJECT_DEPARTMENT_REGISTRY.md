@@ -245,3 +245,14 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - This is a project-level skill installation, not an installation into Blender or a claim that all 94 upstream skills were copied.
 - Meshy balance check returned 100 credits. Proposed adult-character generation/texture/rig-check/rig/one-animation path estimates 33 credits; no credits spent pending explicit spend approval.
 - Blender runtime import, rig, animation and visual QA remain pending live Blender access and generated asset.
+
+
+## Official Blender GitHub Actions runtime proof (2026-12-05)
+
+- BlenderCloud is not part of the Zackdfilms production execution plan.
+- GitHub Actions downloads and runs the official Blender 4.2.3 LTS Linux build on its hosted runner.
+- Workflow run `47513815261` passed: actual `bpy` scene build, `.blend` save, Cycles PNG render, artifact verification and artifact upload.
+- Artifact: `zackdfilms-blender-runtime-smoke` (14-day retention); contains `blender-smoke.blend`, `blender-smoke.png`, and `blender-smoke-report.json`.
+- The inspected preview is a primitive blockout only. This is runtime proof, **not** a realistic human character or photorealistic quality claim.
+- Human character generation, rigging, animation and close-up visual QA remain the next production tasks.
+
