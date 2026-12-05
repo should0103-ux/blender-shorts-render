@@ -74,3 +74,10 @@ The free human pipeline now has a real headless Blender runtime path:
 - Research and skill mapping: `knowledge/photoreal_human_skill_research_2026-12-05.md`.
 
 **Quality gate:** This is a successful first-pass dressed and rigged human render, not final film-VFX photorealism. Facial sculpt/shape keys, skin pore close-up, bespoke hair groom, wardrobe clipping, pose deformation sweep and final visual sign-off remain open.
+
+
+### Additional face-detail QA output — 2026-12-05
+- Added subtle procedural micro-normal variation to the existing MPFB skin Principled materials while preserving any prior normal input chain.
+- Added a dedicated 85 mm face close-up camera and separate face-closeup PNG render to inspect skin response, eyes, brows, lashes and hairline independently of the full-body frame.
+- The updated workflow now verifies both the full-body PNG and face close-up PNG, reopens the saved .blend, and runs the independent Blender 4.2 rig/feet audit.
+- This is a procedural look-development improvement and an additional QA view, not a claim that pore-level skin, bespoke facial sculpting, custom groom or final film-VFX photorealism is complete. The new output awaits its fresh Actions run and visual review.
