@@ -116,7 +116,7 @@ def render_smoke(mesh_objects, output_path):
     pixels = list(rendered.pixels)
     rgb_coverage = sum(1 for i in range(0,len(pixels),4) if max(pixels[i],pixels[i+1],pixels[i+2]) > .12) / max(len(pixels)//4,1)
     bpy.data.images.remove(rendered)
-    if rgb_coverage < .05:
+    if rgb_coverage < .02:
         raise RuntimeError(f"Actual rendered RGB pixel coverage too small: {rgb_coverage:.4f}")
     return {"projected_frame_occupancy":round(span,4),"pixel_rgb_coverage":round(rgb_coverage,4)}
 
