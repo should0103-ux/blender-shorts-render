@@ -42,3 +42,22 @@ The baseline should work with locally installed Blender and locally available ad
 
 ## Current status
 This document defines the free production contract. It does not claim Blender runtime execution or a finished character. Those gates remain pending until a Blender runtime is available and a preview render is inspected.
+
+
+## Verified GitHub Actions runtime update (2026-12-05)
+
+The free human pipeline now has a real headless Blender runtime path:
+- Official Blender 4.2.3 LTS is downloaded by GitHub Actions from blender.org and executed on the hosted runner. No BlenderCloud, metered API, or generation credits are used.
+- MPFB2 v2.0.18 is fetched from pinned upstream commit `d9648f3257a0b9712281d466245f30d656250154`, installed as a Blender extension, and invoked through its supported `HumanService` API.
+- MPFB2 creates a CC0 base mesh with 19,158 vertices and 18,486 polygons.
+- MPFB creates a Rigify metarig; Rigify generates a control rig with 1,090 bones. The mesh has 361 vertex groups.
+- A procedural skin shader, short idle test action, Cycles preview, and versioned `.blend` are generated.
+- Latest successful workflow: `47515270020`; report and artifact name: `zackdfilms-mpfb2-human-character`.
+- Static validation and runtime validation both passed. The rendered preview was downloaded and visually inspected.
+
+### Remaining gates
+- The current render is a neutral base-mesh lookdev preview, not photorealistic approval.
+- No MPFB skin/eye/hair/clothing asset packs have been installed yet.
+- No close-up face/hand texture QA, grooming QA, clothing fit/clipping QA, weight-paint pose sweep, or polished walk cycle has passed.
+- The idle action is only a smoke animation. Production motion needs shot-specific blocking and review.
+- Asset packs must be individually checked for licence and downloaded only when required. MPFB source and bundled basemesh have separate code/asset licences; the base mesh is explicitly marked CC0 in its source header.
