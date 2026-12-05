@@ -439,3 +439,5 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added a lightweight per-commit change detector to the four expensive Blender workflows. Each checks only `git diff HEAD^ HEAD` and runs the heavy job only when Blender source or production configuration changed. Documentation, roster, tests, and workflow-maintenance-only commits skip the expensive build while keeping the workflow visible.
 - The detector checks out the exact PR head with depth 2, so it can reliably inspect the latest commit's own changed paths. Manual dispatch remains available for an intentional full rebuild.
 - This is the key protection against repeating the long character-generation process after every unrelated project update. The gate itself still needs its first successful CI validation after the workflow change.
+
+- Incremental Production Manifest Tests passed on run `47534165285` (commit `b326e149692cc76a74fbfea6a7df9f14c64cecdb`). The new tests confirm shot reuse, changed-shot invalidation, corrupt-output rebuild, duplicate-ID rejection, and manifest persistence.
