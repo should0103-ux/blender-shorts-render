@@ -206,3 +206,9 @@ The exact upstream Character Artist skill and related Blender Skills were applie
 - Added a dedicated 85 mm face close-up camera and separate face-closeup PNG render to inspect skin response, eyes, brows, lashes and hairline independently of the full-body frame.
 - The updated workflow now verifies both the full-body PNG and face close-up PNG, reopens the saved .blend, and runs the independent Blender 4.2 rig/feet audit.
 - This is a procedural look-development improvement and an additional QA view, not a claim that pore-level skin, bespoke facial sculpting, custom groom or final film-VFX photorealism is complete. The new output awaits its fresh Actions run and visual review.
+
+
+### Bilateral foot geometry gate — 2026-12-05
+- Strengthened the builder beyond bone-name checks: it now counts actual lower-body mesh vertices on both sides near the ground and verifies left/right shoe geometry in the footwear mesh.
+- CI fails if either side's foot geometry or paired shoe geometry is absent, even if the footwear asset file is present.
+- This is still awaiting the fresh Blender runtime job and visual review; no fix is declared until the job and image inspection pass.
