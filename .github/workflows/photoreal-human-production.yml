@@ -31,7 +31,6 @@ jobs:
             ${{ github.workspace }}/.cache/mpfb2-extension
             ${{ runner.temp }}/mh-system-assets
             ${{ runner.temp }}/makehuman_system_assets_cc0.zip
-            ${{ runner.temp }}/blender-user-config/extensions/user_default/mpfb
           key: ${{ runner.os }}-zackdfilms-blender-4.2.3-mpfb-d9648f3257a0b9712281d466245f30d656250154-makehuman-cc0-v1
       - name: Install official Blender 4.2.3 LTS (cache miss only)
         if: steps.production-cache.outputs.cache-hit != 'true'
