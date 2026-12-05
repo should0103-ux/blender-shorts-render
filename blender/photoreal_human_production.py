@@ -70,6 +70,27 @@ def make_sneaker_material(name, color, roughness):
     if "Coat Weight" in bs.inputs: bs.inputs["Coat Weight"].default_value=.12
     return mat
 
+def raise_trouser_hems(clothes_obj, body_world, height):
+    """Raise only the lowest trouser vertices to expose the shoe upper and toe."""
+    if not clothes_obj or clothes_obj.type!="MESH":
+        raise RuntimeError("Required trousers mesh unavailable for footwear visibility fit")
+    ground=min(v.z for v in body_world)
+    cutoff=ground+height*.14
+    max_raise=height*.075
+    inv=clothes_obj.matrix_world.inverted()
+    moved=0
+    for vertex in clothes_obj.data.vertices:
+        world=clothes_obj.matrix_world @ vertex.co
+        if world.z<cutoff:
+            weight=max(0.0,min(1.0,(cutoff-world.z)/max(cutoff-ground,1e-6)))
+            world.z+=max_raise*weight
+            vertex.co=inv @ world
+            moved+=1
+    clothes_obj.data.update()
+    if moved<10: raise RuntimeError("Trouser hem adjustment found too few lower-leg vertices")
+    return {"moved_vertices":moved,"max_raise_m":round(max_raise,4),"cutoff_height_m":round(cutoff-ground,4)}
+
+
 def add_custom_sneakers(body_world, center, height, rig):
     """Add visible, paired low-profile shoes around the actual foot geometry.
 
@@ -234,6 +255,7 @@ def main():
     center=sum(early_corners,Vector())/8
     # Verify actual mesh geometry exists at both feet, not merely foot bones or a footwear filename.
     body_world=[basemesh.matrix_world @ v.co for v in basemesh.data.vertices]
+    trouser_hem_adjustment=raise_trouser_hems(bpy.data.objects.get("ZF_Clothes_male_casualsuit01"),body_world,height)
     custom_shoes=add_custom_sneakers(body_world,center,height,rig)
     body_foot_z=min(v.z for v in body_world)+height*.06
     body_left=sum(1 for v in body_world if v.z<=body_foot_z and v.x<center.x)
@@ -391,6 +413,7 @@ def main():
       "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"bounds_height":round(height,4),
+      "trouser_hem_adjustment":trouser_hem_adjustment,
       "custom_shoe_objects":custom_shoes["objects"],
       "custom_shoe_armature_groups":custom_shoes["foot_parent_bones"],
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
