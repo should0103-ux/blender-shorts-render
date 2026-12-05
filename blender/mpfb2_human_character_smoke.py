@@ -73,10 +73,10 @@ def main():
     corners=[rig.matrix_world @ Vector(corner) for corner in basemesh.bound_box]
     center=sum(corners,Vector())/8
     height=max(v.z for v in corners)-min(v.z for v in corners)
-    bpy.ops.object.camera_add(location=(2.1,-4.6,center.z+.18))
+    bpy.ops.object.camera_add(location=(2.1,-4.6,center.z+height*.82))
     cam=bpy.context.object; cam.name="ZF_MPFB_ThreeQuarter_Camera"
     cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.lens=58; scene.camera=cam
+    cam.data.lens=50; scene.camera=cam
     def light(name,loc,power,size,color):
         bpy.ops.object.light_add(type="AREA",location=loc); o=bpy.context.object; o.name=name
         o.data.energy=power; o.data.shape="DISK"; o.data.size=size; o.data.color=color
@@ -94,7 +94,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
     report={"status":"pass","blender_version":bpy.app.version_string,"mpfb_version":str(mpfb_version),
       "source_commit":"d9648f3257a0b9712281d466245f30d656250154","basemesh_vertices":len(basemesh.data.vertices),
-      "basemesh_polygons":len(basemesh.data.polygons),"rig_bones":len(rig.data.bones),
+      "basemesh_polygons":len(basemesh.data.polygons),"world_bounds_z":[round(min(v.z for v in corners),4),round(max(v.z for v in corners),4)],"rig_bones":len(rig.data.bones),
       "weighted_vertex_groups":len(basemesh.vertex_groups),"animation_action":action.name,
       "render_bytes":os.path.getsize(a.render),"blend_bytes":os.path.getsize(a.blend),
       "limitations":["procedural skin shader only; no external skin/eye/hair/clothing packs","no close-up pore or grooming QA","idle is a runtime test, not final animation","Rigify generation not yet validated; MPFB weighted standard rig used"]}
