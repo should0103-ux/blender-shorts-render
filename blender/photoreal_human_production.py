@@ -147,6 +147,25 @@ def main():
         if obj is None: raise RuntimeError("MPFB asset integration failed: "+filename)
         obj.name="ZF_"+atype+"_"+Path(filename).stem
         equipped.append({"file":filename,"type":atype,"vertices":len(obj.data.vertices) if obj.type=="MESH" else 0})
+    # Verify actual mesh geometry exists at both feet, not merely foot bones or a footwear filename.
+    body_world=[basemesh.matrix_world @ v.co for v in basemesh.data.vertices]
+    body_foot_z=min(v.z for v in body_world)+height*.06
+    body_left=sum(1 for v in body_world if v.z<=body_foot_z and v.x<center.x)
+    body_right=sum(1 for v in body_world if v.z<=body_foot_z and v.x>=center.x)
+    shoe_objects=[o for o in bpy.context.scene.objects if o.type=="MESH" and ("shoe" in o.name.lower())]
+    shoe_world=[o.matrix_world @ v.co for o in shoe_objects for v in o.data.vertices]
+    shoe_left=shoe_right=0
+    if shoe_world:
+        shoe_mid=(min(v.x for v in shoe_world)+max(v.x for v in shoe_world))*.5
+        shoe_z=min(v.z for v in shoe_world)+.04
+        shoe_left=sum(1 for v in shoe_world if v.z<=shoe_z and v.x<shoe_mid)
+        shoe_right=sum(1 for v in shoe_world if v.z<=shoe_z and v.x>=shoe_mid)
+    feet_geometry={"body_left_foot_vertices":body_left,"body_right_foot_vertices":body_right,
+      "shoe_left_foot_vertices":shoe_left,"shoe_right_foot_vertices":shoe_right,
+      "body_feet_geometry_present":body_left>10 and body_right>10,
+      "paired_shoe_geometry_present":shoe_left>3 and shoe_right>3}
+    if not feet_geometry["body_feet_geometry_present"] or not feet_geometry["paired_shoe_geometry_present"]:
+        raise RuntimeError("Full-body foot geometry validation failed: "+json.dumps(feet_geometry))
     # Improve physical response of fabric assets without replacing MPFB's fitted topology/material slots.
     for obj in bpy.data.objects:
         if obj.type=="MESH" and any(k in obj.name.lower() for k in ("clothes","shoes")):
@@ -260,13 +279,14 @@ def main():
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"bounds_height":round(height,4),
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
+        "feet_geometry":feet_geometry,
         "camera_framed_all_character_mesh_bounds":True,"camera_distance":round(distance,4),
         "character_meshes_in_frame":[o.name for o in character_meshes]},
       "rig_bone_names":rig_bone_names,
       "limitations":["preview is a first-pass MPFB hero asset, not final film VFX photorealism",
        "no hand-sculpted facial expression blendshape set","no bespoke quad retopology pass or wrinkle sculpt layers",
        "no close-up skin pore/eye specular review or animation deformation sweep","asset pack includes core CC0 assets; all non-core assets require separate licence review"]}
-    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000 or report["face_render_bytes"]<10000 or missing_lower or not report["full_body_validation"]["shoes_asset_present"]:
+    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000 or report["face_render_bytes"]<10000 or missing_lower or not report["full_body_validation"]["shoes_asset_present"] or not feet_geometry["body_feet_geometry_present"] or not feet_geometry["paired_shoe_geometry_present"]:
         report["status"]="fail"
     os.makedirs(os.path.dirname(os.path.abspath(a.report)),exist_ok=True)
     with open(a.report,"w",encoding="utf-8") as f: json.dump(report,f,indent=2)
