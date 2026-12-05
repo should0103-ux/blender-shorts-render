@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zackdfilms Non-Blender Department Outputs",
+  "type": "object",
+  "properties": {
+    "audio_sound_design": {
+      "type": "object",
+      "required": [
+        "agent",
+        "cue_sheet",
+        "mix_plan",
+        "unknowns",
+        "rights_blockers",
+        "human_review_required"
+      ]
+    },
+    "editorial_assembly": {
+      "type": "object",
+      "required": [
+        "agent",
+        "timeline",
+        "total_duration_seconds",
+        "caption_plan",
+        "human_review_required"
+      ]
+    },
+    "postproduction_qa": {
+      "type": "object",
+      "required": [
+        "agent",
+        "status",
+        "checks",
+        "blockers",
+        "human_review_required"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "needs_revision",
+            "blocked"
+          ]
+        }
+      }
+    },
+    "publishing_distribution": {
+      "type": "object",
+      "required": [
+        "agent",
+        "package_status",
+        "platform_variants",
+        "publish_authorized",
+        "human_approval_required"
+      ],
+      "properties": {
+        "publish_authorized": {
+          "const": false
+        }
+      }
+    },
+    "performance_analytics": {
+      "type": "object",
+      "required": [
+        "agent",
+        "status",
+        "metrics_summary",
+        "retention_diagnosis",
+        "hypotheses",
+        "next_tests",
+        "human_review_required"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "analyzed",
+            "awaiting_metrics",
+            "insufficient_data"
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
