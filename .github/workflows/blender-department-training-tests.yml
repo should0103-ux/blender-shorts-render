@@ -1,0 +1,53 @@
+name: Blender Department Training Contract Tests
+on:
+  push:
+    branches: [feature/blender-human-realism-v1]
+    paths:
+      - "agents/*blender*.md"
+      - "agents/rigging_animation_specialist.md"
+      - "agents/camera_cinematography_specialist.md"
+      - "agents/lighting_vfx_specialist.md"
+      - "agents/render_compositing_specialist.md"
+      - "knowledge/blender_production_workflow_intelligence_2026-12-05.md"
+      - "creator_studio/production.py"
+      - "tests/test_production.py"
+      - "evals/blender_department_workflow_cases.json"
+      - ".github/workflows/blender-department-training-tests.yml"
+  pull_request:
+    paths:
+      - "agents/*blender*.md"
+      - "agents/rigging_animation_specialist.md"
+      - "agents/camera_cinematography_specialist.md"
+      - "agents/lighting_vfx_specialist.md"
+      - "agents/render_compositing_specialist.md"
+      - "knowledge/blender_production_workflow_intelligence_2026-12-05.md"
+      - "creator_studio/production.py"
+      - "tests/test_production.py"
+      - "evals/blender_department_workflow_cases.json"
+      - ".github/workflows/blender-department-training-tests.yml"
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python production scripts
+        run: python -m py_compile blender/photoreal_human_production.py blender/zackdfilms_scene_builder.py creator_studio/production.py
+      - name: Run Department 3 training injection tests
+        run: python -m unittest tests.test_production
+      - name: Validate training evaluation JSON
+        run: python -m json.tool evals/blender_department_workflow_cases.json > /dev/null
+      - name: Verify all Blender department prompts and knowledge exist
+        run: |
+          test -s knowledge/blender_production_workflow_intelligence_2026-12-05.md
+          test -s agents/character_build_planner.md
+          test -s agents/environment_prop_build_planner.md
+          test -s agents/materials_lookdev_planner.md
+          test -s agents/scene_assembly_validator.md
+          test -s agents/blender_execution_operator.md
+          test -s agents/rigging_animation_specialist.md
+          test -s agents/camera_cinematography_specialist.md
+          test -s agents/lighting_vfx_specialist.md
+          test -s agents/render_compositing_specialist.md
