@@ -2,7 +2,7 @@
 import argparse, json, math, sys
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Vector\nfrom bpy_extras.object_utils import world_to_camera_view
 
 def args_after_separator():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -25,14 +25,65 @@ def render_smoke(mesh_objects, output_path):
     mins = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     maxs = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     center = (mins + maxs) / 2
+    extent = max(maxs.x-mins.x, maxs.y-mins.y, maxs.z-mins.z)
+    if not math.isfinite(extent) or extent <= 1e-8:
+        raise RuntimeError("Imported mesh has invalid or zero-size bounds")
+
+    # Normalize the imported GLB's unit scale for a consistent visual smoke render.
+    # Keep the imported hierarchy intact by scaling only its top-level roots.
+    imported = [o for o in scene.objects if o.type in {"MESH", "ARMATURE", "EMPTY", "CURVE"}]
+    imported_set = set(imported)
+    roots = [o for o in imported if o.parent not in imported_set]
+    root = bpy.data.objects.new("AssetSmoke_NormalizationRoot", None)
+    scene.collection.objects.link(root)
+    root.location = center
+    for obj in roots:
+        world = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_world = world
+    scale_factor = 1.6 / extent
+    root.scale = (scale_factor, scale_factor, scale_factor)
+    bpy.context.view_layer.update()
+
+    points = [obj.matrix_world @ Vector(corner) for obj in mesh_objects for corner in obj.bound_box]
+    mins = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+    maxs = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+    center = (mins + maxs) / 2
     radius = max((maxs - mins).length / 2, 0.5)
+
     camera_data = bpy.data.cameras.new("AssetSmokeCamera")
     camera = bpy.data.objects.new("AssetSmokeCamera", camera_data)
     scene.collection.objects.link(camera)
-    camera.location = center + Vector((2.8, -4.2, 2.4)) * radius
+    direction = Vector((2.5, -3.5, 1.8)).normalized()
+    camera.location = center + direction * max(radius * 3.1, 3.0)
     camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera_data.lens = 50
     scene.camera = camera
+
+    # Ensure the complete asset is inside frame and occupies a useful portion of it.
+    for _ in range(20):
+        bpy.context.view_layer.update()
+        projected = [world_to_camera_view(scene, camera, p) for p in points]
+        if any(p.z <= 0 for p in projected):
+            camera.location = center + direction * (camera.location-center).length * 1.15
+            camera.rotation_euler = (center-camera.location).to_track_quat("-Z","Y").to_euler()
+            continue
+        span = max(max(p.x for p in projected)-min(p.x for p in projected),
+                   max(p.y for p in projected)-min(p.y for p in projected))
+        if .48 <= span <= .82:
+            break
+        factor = .82 if span > .82 else .82
+        camera.location = center + direction * (camera.location-center).length * factor
+        camera.rotation_euler = (center-camera.location).to_track_quat("-Z","Y").to_euler()
+    else:
+        raise RuntimeError("Asset smoke camera could not achieve useful framing")
+    bpy.context.view_layer.update()
+    projected = [world_to_camera_view(scene, camera, p) for p in points]
+    span = max(max(p.x for p in projected)-min(p.x for p in projected),
+               max(p.y for p in projected)-min(p.y for p in projected))
+    if span < .40 or min(p.x for p in projected) < .04 or max(p.x for p in projected) > .96 or min(p.y for p in projected) < .04 or max(p.y for p in projected) > .96:
+        raise RuntimeError(f"Asset framing QA failed: projected span={span:.3f}")
+
     light_data = bpy.data.lights.new("AssetSmokeKey", type="AREA")
     light = bpy.data.objects.new("AssetSmokeKey", light_data)
     scene.collection.objects.link(light)
@@ -42,15 +93,15 @@ def render_smoke(mesh_objects, output_path):
     light_data.size = max(radius * 3, 1)
     light.rotation_euler = (center - light.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-    scene.render.resolution_x = 320
-    scene.render.resolution_y = 320
+    scene.render.resolution_x = 512
+    scene.render.resolution_y = 512
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(output_path)
     scene.render.film_transparent = False
     bpy.ops.render.render(write_still=True)
-    if not output_path.exists() or output_path.stat().st_size == 0:
-        raise RuntimeError("Smoke render output was not created")
+    if not output_path.exists() or output_path.stat().st_size < 10000:
+        raise RuntimeError("Smoke render output is missing or implausibly small")
 
 def main():
     args = args_after_separator()
