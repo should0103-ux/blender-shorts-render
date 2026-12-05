@@ -121,3 +121,14 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added static contract tests and a dedicated GitHub Actions workflow.
 - Meshy credit balance: 100. Proposed end-to-end reference/model/texture/rig-check/rig/one-animation estimate: 33 credits. No generation or credits spent; explicit approval is required before this paid-credit pipeline.
 - No human model has yet been generated/imported. No Blender rig, animation, render or photorealistic result is claimed.
+
+
+## Official Blender GitHub Actions runtime proof (2026-12-05)
+
+- BlenderCloud is not part of the Zackdfilms production execution plan.
+- GitHub Actions downloads and runs the official Blender 4.2.3 LTS Linux build on its hosted runner.
+- Workflow run `47513815261` passed: actual `bpy` scene build, `.blend` save, Cycles PNG render, artifact verification and artifact upload.
+- Artifact: `zackdfilms-blender-runtime-smoke` (14-day retention); contains `blender-smoke.blend`, `blender-smoke.png`, and `blender-smoke-report.json`.
+- The inspected preview is a primitive blockout only. This is runtime proof, **not** a realistic human character or photorealistic quality claim.
+- Human character generation, rigging, animation and close-up visual QA remain the next production tasks.
+
