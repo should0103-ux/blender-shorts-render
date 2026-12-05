@@ -113,3 +113,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Reviewed upstream orchestration, realistic-style, modeling, PBR/texture, rigging, animation, camera, lighting, lookdev, rendering, QA and MCP integration references.
 - This is instruction/knowledge coverage, not proof of Blender execution. The Bldner connector must be re-inspected and mapped to the upstream skill expectations after reconnection. In particular, arbitrary `bpy` execution and general asset import were not present in the previously inspected tool inventory.
 - Photorealistic output remains unverified until representative scene and animation tests are rendered and reviewed.
+
+
+## Blender Skills and human-character pilot (2026-12-05)
+- Added 16 relevant upstream Blender Skills under `.claude/skills/` and preserved upstream MIT license/attribution.
+- Added `agents/human_character_production.md`, `blender/zackdfilms/human_character.py`, and an unapproved human-character manifest example.
+- Added static contract tests and a dedicated GitHub Actions workflow.
+- Meshy credit balance: 100. Proposed end-to-end reference/model/texture/rig-check/rig/one-animation estimate: 33 credits. No generation or credits spent; explicit approval is required before this paid-credit pipeline.
+- No human model has yet been generated/imported. No Blender rig, animation, render or photorealistic result is claimed.
