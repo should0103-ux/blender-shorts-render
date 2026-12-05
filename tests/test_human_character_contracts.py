@@ -29,6 +29,8 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn('not o.name.startswith("WGT-")',source)
         self.assertIn("scene.ray_cast(depsgraph,cam.location,direction)",source)
         self.assertIn('"shoe_visibility":shoe_visibility',source)
+        self.assertIn('"first_hit_objects":hit_names',source)
+        self.assertIn("threshold=zmin+height*.06",source)
         self.assertIn("--foot-render output/photoreal-human/zackdfilms-human-feet-closeup.png",workflow)
         self.assertIn('all(v["visible"] for v in full["shoe_visibility"].values())',workflow)
     def test_human_builder_creates_paired_visible_shoes(self):
@@ -38,8 +40,8 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn('"Left"',source)
         self.assertIn('"Right"',source)
         self.assertIn('"custom_shoe_objects":custom_shoes["objects"]',source)
-        self.assertIn("arm_mod.object=rig",source)
-        self.assertIn('"custom_shoe_armature_groups":custom_shoes["foot_parent_bones"]',source)
+        self.assertIn("follow.inverse_matrix=bone_world.inverted() @ obj.matrix_world",source)
+        self.assertIn('"custom_shoe_follow_bones":custom_shoes["foot_parent_bones"]',source)
     def test_production_workflow_uses_machine_readable_motion_report(self):
         workflow=(ROOT/".github/workflows/photoreal-human-production.yml").read_text(encoding="utf-8")
         self.assertIn("--report output/photoreal-human/rig-motion-qa.json",workflow)
