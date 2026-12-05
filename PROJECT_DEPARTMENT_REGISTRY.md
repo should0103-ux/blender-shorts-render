@@ -261,3 +261,7 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 ## Verified human-generation runtime (2026-12-05)
 
 Department 3 has a validated free human-generation runtime in GitHub Actions: official Blender 4.2.3 LTS + MPFB2 v2.0.18 (pinned upstream commit d9648f3257a0b9712281d466245f30d656250154) + Rigify. Latest successful run 47515270020 generated a 19,158-vertex CC0 base mesh, a 1,090-bone Rigify control rig, 361 vertex groups, an idle smoke action, Cycles PNG, .blend and JSON report. This is a runtime integration gate pass, not photorealistic or production-animation approval. Free/licence-verified textures, eyes, hair and clothing plus detailed QA remain pending.
+
+
+## Human character production runtime milestone (2026-12-05)
+Department 3 has now generated and rendered a dressed adult human with official Blender 4.2.3 LTS in GitHub Actions. Successful workflow `47516447744`; MPFB2 v2.0.18 pinned, CC0 system assets, enhanced SSS skin, eyes/eyebrows/eyelashes/teeth/hair/clothes/shoes, Rigify control rig (1,090 bones), 363 vertex groups, Cycles 1024×1536 PNG and saved .blend. This passes first-pass character assembly/render gate only; final photorealism, facial sculpt, bespoke groom, deformation and wardrobe QA remain pending. No paid credits or BlenderCloud used.
