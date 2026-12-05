@@ -129,3 +129,13 @@ Pipeline: audio cue sheet → editorial timeline → QA → publishing draft onl
 Deferred at the user's request until Blender MCP is connected: Department 4 Blender execution, Department 5 rigging/animation, Department 6 camera execution, Department 7 lighting/VFX implementation, Department 9 rendering/compositing, and Department 3A actual Blender import validation. Department 3A remains a gate; the earlier CI import job produced a false-positive success despite a Blender Python NumPy import error, so it must be corrected and rerun before acceptance.
 
 Fresh CI for this extension is pending. The branch is saved in Git; PR not yet opened at the time of this note. This is prompt/runtime/evaluation training, not model-weight fine-tuning or production deployment.
+
+### CI verification update — 2026-12-05
+
+PR #8 head fa3551ffa44a8119ab3811dcba675eba7d5ec6ff triggered the non-Blender department workflow and all four workflows associated with the stacked PR completed successfully:
+- Non-Blender Department Tests: run 47508790062 — success.
+- Pre-production Department Tests: run 47508790063 — success.
+- topic-script-tests: run 47508790090 — success.
+- Topic Script Department Tests: run 47508790133 — success.
+
+The non-Blender workflow ran the new postproduction unit tests and validated the schema/evaluation JSON. These checks validate code contracts only; they do not constitute live audio mixing, rendered-master QA, social publishing, or platform analytics. PR #8 remains open and unmerged.
