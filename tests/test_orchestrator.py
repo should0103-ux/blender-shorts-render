@@ -12,12 +12,12 @@ def good(agent_id):
 
 class OrchestratorTests(unittest.TestCase):
     def test_handoff_contract_accepts_evidence_backed_completion(self):
-        self.assertEqual(validate_handoff("ZF-06", good("ZF-01")), [])
+        self.assertEqual(validate_handoff("ZF-01", good("ZF-01")), [])
 
     def test_complete_without_evidence_is_rejected(self):
         value = good("ZF-01")
         value["evidence"] = []
-        self.assertTrue(any("evidence" in e for e in validate_handoff("ZF-06", value)))
+        self.assertTrue(any("evidence" in e for e in validate_handoff("ZF-01", value)))
 
     def test_unknown_or_plan_only_role_fails_closed(self):
         result = execute_agent("ZF-33", {"brief": "x"}, lambda *args: good("ZF-33"))
