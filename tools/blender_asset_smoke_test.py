@@ -72,7 +72,7 @@ def render_smoke(mesh_objects, output_path):
                    max(p.y for p in projected)-min(p.y for p in projected))
         if .48 <= span <= .82:
             break
-        factor = .82 if span > .82 else .82
+        factor = 1.15 if span > .82 else .82
         camera.location = center + direction * (camera.location-center).length * factor
         camera.rotation_euler = (center-camera.location).to_track_quat("-Z","Y").to_euler()
     else:
