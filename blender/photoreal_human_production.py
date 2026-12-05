@@ -11,7 +11,7 @@ def cli():
     av=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     p=argparse.ArgumentParser()
     p.add_argument("--assets-root",required=True)
-    p.add_argument("--render",required=True); p.add_argument("--face-render",required=True); p.add_argument("--blend",required=True); p.add_argument("--report",required=True)
+    p.add_argument("--render",required=True); p.add_argument("--face-render",required=True); p.add_argument("--foot-render",required=True); p.add_argument("--blend",required=True); p.add_argument("--report",required=True)
     return p.parse_args(av)
 
 def dyn(mod_suffix,symbol):
@@ -78,8 +78,8 @@ def add_custom_sneakers(body_world, center, height, rig):
     shoe silhouettes, soles and laces rather than relying on a filename check.
     """
     zmin=min(v.z for v in body_world); threshold=zmin+height*.12
-    sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.035,.042,.052),.78)
-    upper_mat=make_sneaker_material("ZF_Sneaker_Leather_Textile",(.075,.095,.12),.48)
+    sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.24,.26,.29),.72)
+    upper_mat=make_sneaker_material("ZF_Sneaker_Leather_Textile",(.025,.045,.075),.42)
     lace_mat=make_sneaker_material("ZF_Sneaker_Laces",(.72,.74,.76),.62)
     created=[]; foot_parent_bones={}
     for side, predicate in (("Left",lambda v:v.x<center.x),("Right",lambda v:v.x>=center.x)):
@@ -100,11 +100,17 @@ def add_custom_sneakers(body_world, center, height, rig):
         bevel=sole.modifiers.new("Rounded_Rubber_Edge","BEVEL"); bevel.width=min(sole_h*.32,width*.08,length*.08); bevel.segments=4
         sole.modifiers.new("Sole_Weighted_Normals","WEIGHTED_NORMAL"); sole.data.materials.append(sole_mat)
         # Rounded upper volume, slightly inset from the outsole.
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,location=(x,y,sole_bottom+sole_h*.48+upper_h*.48))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,location=(x,y,sole_bottom+sole_h*.48+upper_h*.50))
         upper=bpy.context.object; upper.name="ZF_Custom_Sneaker_"+side+"_Upper"
-        upper.scale=(width*.49,length*.48,upper_h*.50); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        upper.scale=(width*.50,length*.50,upper_h*.58); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
         for poly in upper.data.polygons: poly.use_smooth=True
         upper.data.materials.append(upper_mat)
+        # A forward toe cap breaks clear of the trouser cuff in the frontal camera.
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=28,ring_count=18,location=(x,y-length*.27,sole_bottom+sole_h*.5+upper_h*.34))
+        toe=bpy.context.object; toe.name="ZF_Custom_Sneaker_"+side+"_Toe"
+        toe.scale=(width*.46,length*.30,upper_h*.42); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        for poly in toe.data.polygons: poly.use_smooth=True
+        toe.data.materials.append(upper_mat)
         # Tongue and three transverse laces sit on the top surface.
         bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y+length*.08,sole_bottom+sole_h*.5+upper_h*.78))
         tongue=bpy.context.object; tongue.name="ZF_Custom_Sneaker_"+side+"_Tongue"
@@ -117,7 +123,7 @@ def add_custom_sneakers(body_world, center, height, rig):
             lace.dimensions=(width*.40,length*.026,upper_h*.045); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
             bevel=lace.modifiers.new("Lace_Roundover","BEVEL"); bevel.width=min(upper_h*.012,length*.01); bevel.segments=2
             lace.data.materials.append(lace_mat)
-        side_objects=[sole,upper,tongue]
+        side_objects=[sole,upper,toe,tongue]
         side_objects.extend([bpy.data.objects["ZF_Custom_Sneaker_"+side+"_Lace_"+str(i)] for i in (1,2,3)])
         suffix=".L" if side=="Left" else ".R"
         candidates=[b.name for b in rig.data.bones if "foot" in b.name.lower() and b.name.endswith(suffix)]
@@ -282,12 +288,12 @@ def main():
     # Set the final portrait aspect before solving camera framing.
     scene.render.resolution_x=1024; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
     # Solve full-body framing from every character mesh bound rather than guessing a camera distance.
-    character_meshes=[o for o in bpy.context.scene.objects if o.type=="MESH" and o.name!="ZF_Studio_Cyclorama"]
+    character_meshes=[o for o in bpy.context.scene.objects if o.type=="MESH" and o.name!="ZF_Studio_Cyclorama" and not o.name.startswith("WGT-") and not o.hide_render]
     character_corners=[o.matrix_world @ Vector(corner) for o in character_meshes for corner in o.bound_box]
     view_dir=Vector((.22,-1.0,.10)).normalized()
     bpy.ops.object.camera_add(location=center+view_dir*max(height*3.8,4.5))
     cam=bpy.context.object; cam.name="ZF_Hero_FullBody_Camera"
-    cam.data.lens=50; cam.data.sensor_fit="AUTO"
+    cam.data.lens=55; cam.data.sensor_fit="AUTO"
     cam.data.dof.use_dof=True; cam.data.dof.focus_object=basemesh; cam.data.dof.aperture_fstop=8.0
     scene.camera=cam
     distance=max(height*3.8,4.5)
@@ -341,6 +347,34 @@ def main():
     scene.render.filepath=os.path.abspath(a.face_render)
     os.makedirs(os.path.dirname(os.path.abspath(a.face_render)),exist_ok=True)
     bpy.ops.render.render(write_still=True)
+    # Independent shoe visibility audit and foot close-up render.
+    shoe_visibility={}
+    depsgraph=bpy.context.evaluated_depsgraph_get()
+    for side in ("Left","Right"):
+        toe_obj=bpy.data.objects.get("ZF_Custom_Sneaker_"+side+"_Toe")
+        upper_obj=bpy.data.objects.get("ZF_Custom_Sneaker_"+side+"_Upper")
+        targets=[o.matrix_world.translation.copy() for o in (toe_obj,upper_obj) if o]
+        hits=[]
+        for target in targets:
+            direction=(target-cam.location).normalized()
+            hit,loc,normal,face_index,hit_obj,matrix=scene.ray_cast(depsgraph,cam.location,direction)
+            hits.append(bool(hit and hit_obj and ("sneaker" in hit_obj.name.lower() or "shoe" in hit_obj.name.lower())))
+        shoe_visibility[side]={"visible":any(hits),"sample_hits":hits}
+    if not all(v["visible"] for v in shoe_visibility.values()):
+        raise RuntimeError("Paired shoes are not visibly exposed in the full-body camera: "+json.dumps(shoe_visibility))
+    shoe_objs=[o for o in character_meshes if "sneaker" in o.name.lower()]
+    shoe_corners=[o.matrix_world @ Vector(corner) for o in shoe_objs for corner in o.bound_box]
+    shoe_center=sum(shoe_corners,Vector())/len(shoe_corners)
+    foot_cam_dir=Vector((.35,-1.0,.20)).normalized()
+    bpy.ops.object.camera_add(location=shoe_center+foot_cam_dir*.78)
+    foot_cam=bpy.context.object; foot_cam.name="ZF_Hero_Footwear_Closeup_Camera"
+    foot_cam.data.lens=70; foot_cam.data.sensor_fit="AUTO"
+    foot_cam.rotation_euler=(shoe_center-foot_cam.location).to_track_quat("-Z","Y").to_euler()
+    scene.camera=foot_cam
+    scene.render.resolution_x=640; scene.render.resolution_y=640; scene.render.resolution_percentage=100
+    scene.render.filepath=os.path.abspath(a.foot_render)
+    os.makedirs(os.path.dirname(os.path.abspath(a.foot_render)),exist_ok=True)
+    bpy.ops.render.render(write_still=True)
     scene.camera=cam
     scene.render.resolution_x=1024; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
     scene.render.filepath=os.path.abspath(a.render)
@@ -352,19 +386,19 @@ def main():
       "rig_bones":len(rig.data.bones),"rig_type":"MPFB Rigify generated control rig",
       "weighted_vertex_groups":len(basemesh.vertex_groups),"equipped_assets":equipped,
       "asset_counts":asset_counts,"animation_action":action.name,"render_bytes":os.path.getsize(a.render),
-      "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"bounds_height":round(height,4),
+      "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"bounds_height":round(height,4),
       "custom_shoe_objects":custom_shoes["objects"],
       "custom_shoe_foot_parent_bones":custom_shoes["foot_parent_bones"],
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
-        "feet_geometry":feet_geometry,
+        "feet_geometry":feet_geometry,"shoe_visibility":shoe_visibility,
         "camera_framed_all_character_mesh_bounds":True,"camera_distance":round(distance,4),
         "character_meshes_in_frame":[o.name for o in character_meshes]},
       "rig_bone_names":rig_bone_names,
       "limitations":["preview is a first-pass MPFB hero asset, not final film VFX photorealism",
        "no hand-sculpted facial expression blendshape set","no bespoke quad retopology pass or wrinkle sculpt layers",
        "no close-up skin pore/eye specular review or animation deformation sweep","asset pack includes core CC0 assets; all non-core assets require separate licence review"]}
-    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000 or report["face_render_bytes"]<10000 or missing_lower or not report["full_body_validation"]["shoes_asset_present"] or not feet_geometry["body_feet_geometry_present"] or not feet_geometry["paired_shoe_geometry_present"]:
+    if report["basemesh_vertices"]<10000 or report["rig_bones"]<100 or len(equipped)<7 or report["render_bytes"]<10000 or report["blend_bytes"]<10000 or report["face_render_bytes"]<10000 or report["foot_render_bytes"]<10000 or not all(v["visible"] for v in shoe_visibility.values()) or missing_lower or not report["full_body_validation"]["shoes_asset_present"] or not feet_geometry["body_feet_geometry_present"] or not feet_geometry["paired_shoe_geometry_present"]:
         report["status"]="fail"
     os.makedirs(os.path.dirname(os.path.abspath(a.report)),exist_ok=True)
     with open(a.report,"w",encoding="utf-8") as f: json.dump(report,f,indent=2)
