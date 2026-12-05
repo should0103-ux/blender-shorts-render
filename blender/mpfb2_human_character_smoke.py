@@ -4,8 +4,6 @@ MPFB2 code and its bundled CC0 basemesh are fetched from a pinned upstream commi
 import bpy, os, sys, json, argparse, math
 from mathutils import Vector
 
-MPFB_SRC=os.environ.get("MPFB_SRC","/tmp/mpfb2/src")
-sys.path.insert(0, MPFB_SRC)
 
 def args():
     av=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
@@ -27,8 +25,9 @@ def main():
     # Enable the official bundled Rigify add-on as an available optional rig route.
     try: bpy.ops.preferences.addon_enable(module="rigify")
     except Exception as e: print("Rigify enable note:",e)
-    import mpfb
-    mpfb.register()
+    import addon_utils
+    addon_utils.enable("bl_ext.user_default.mpfb", default_set=True)
+    mpfb_version=dynamic_import("mpfb","VERSION")
     HumanService=dynamic_import("mpfb.services.humanservice","HumanService")
     basemesh=HumanService.create_human(mask_helpers=True,detailed_helpers=True,extra_vertex_groups=True,feet_on_ground=True,scale=0.1)
     if basemesh is None or basemesh.type!="MESH" or len(basemesh.data.vertices)<10000:
@@ -93,7 +92,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
     bpy.ops.render.render(write_still=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
-    report={"status":"pass","blender_version":bpy.app.version_string,"mpfb_version":str(mpfb.VERSION),
+    report={"status":"pass","blender_version":bpy.app.version_string,"mpfb_version":str(mpfb_version),
       "source_commit":"d9648f3257a0b9712281d466245f30d656250154","basemesh_vertices":len(basemesh.data.vertices),
       "basemesh_polygons":len(basemesh.data.polygons),"rig_bones":len(rig.data.bones),
       "weighted_vertex_groups":len(basemesh.vertex_groups),"animation_action":action.name,
