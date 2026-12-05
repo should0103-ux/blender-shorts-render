@@ -323,3 +323,9 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Topic Script Department Tests run 47527559663: success.
 - Blender 4.2.3 Headless Runtime Smoke Test run 47527559729: success.
 - The latest full photoreal build (47527559650), MPFB2 generator (47527559753) and free human character runtime (47527559696) were still in progress. Their final artifacts and visual inspection are not yet approved.
+
+
+### Blender planning agent readiness promotion — 2026-12-05
+- Reclassified ZF-21 through ZF-25 as `implemented_contract` because their five specialist prompts, provider-injected runtime in `creator_studio/production.py`, structured output validation, tests and human-approval handoff are present.
+- Their execution scope remains production planning only; they do not autonomously build meshes or execute Blender. Blender execution is a separate runtime gate.
+- Updated exact roster accounting to 24 implemented contracts, 7 partial execution roles, and 19 not-ready/restricted roles. Live provider execution is still an injected dependency.
