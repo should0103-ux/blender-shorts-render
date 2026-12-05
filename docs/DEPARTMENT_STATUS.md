@@ -251,3 +251,12 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - The trouser-hem QA threshold is calibrated to the measured 6.09 cm adjustment in the verified build; it now requires at least 5 cm plus at least 10 moved vertices.
 - The full photoreal-human workflow no longer runs twice on push and pull_request events. It runs on the PR event or manual dispatch to conserve GitHub Actions usage. The separate Blender 4.2.3 runtime smoke and other lightweight contracts remain.
 - Latest source code has passed static contracts; the new bone-aligned MPFB2/Cycles render is pending. Previous detached-shoe artifact is not accepted as final.
+
+
+## 50-agent roster checkpoint — 2026-12-05
+
+- Canonical 50-role roster saved at `agents/AGENT_ROSTER_50.json` with human-readable routing/acceptance gates at `docs/50_AGENT_PRODUCTION_ROSTER.md`.
+- Regression coverage at `tests/test_agent_roster.py` enforces exactly 50 unique IDs/names and required department/status fields.
+- The 50 entries are role contracts, not 50 fully autonomous deployed workers. Current readiness states are explicitly recorded per role; plan-only and reference-only roles remain incomplete.
+- The production route is intelligence/research → topic/script → pre-production → asset sourcing → 3D scene → character/rigging → cinematography/VFX → rendering/compositing → audio/editorial → publishing/learning.
+- The current Blender human generation and animation validation gates remain separate from the roster count. A role is promoted only after its runtime adapter, tests and representative end-to-end evidence pass.
