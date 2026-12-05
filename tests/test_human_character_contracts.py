@@ -41,6 +41,9 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn('"Right"',source)
         self.assertIn('"custom_shoe_objects":custom_shoes["objects"]',source)
         self.assertIn("follow.inverse_matrix=bone_world.inverted() @ obj.matrix_world",source)
+        self.assertIn("bone_mid=Vector(((head.x+tail.x)*.5",source)
+        self.assertIn('"custom_shoe_fit_diagnostics":custom_shoes["foot_fit_diagnostics"]',source)
+        self.assertIn('x["horizontal_error_m"]<0.05',workflow)
         self.assertIn('"custom_shoe_follow_bones":custom_shoes["foot_parent_bones"]',source)
     def test_production_workflow_uses_machine_readable_motion_report(self):
         workflow=(ROOT/".github/workflows/photoreal-human-production.yml").read_text(encoding="utf-8")
