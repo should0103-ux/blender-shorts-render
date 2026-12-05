@@ -102,18 +102,23 @@ def render_smoke(mesh_objects, output_path):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(output_path)
-    scene.render.film_transparent = True
+    scene.render.film_transparent = False
+    scene.render.image_settings.color_mode = "RGBA"
+    if scene.world is None: scene.world=bpy.data.worlds.new("AssetSmokeWorld")
+    scene.world.use_nodes=True
+    world_bg=scene.world.node_tree.nodes.get("Background")
+    world_bg.inputs["Color"].default_value=(0,0,0,1)
+    world_bg.inputs["Strength"].default_value=0.0
     bpy.ops.render.render(write_still=True)
     if not output_path.exists() or output_path.stat().st_size < 10000:
         raise RuntimeError("Smoke render output is missing or implausibly small")
     rendered = bpy.data.images.load(str(output_path), check_existing=False)
     pixels = list(rendered.pixels)
-    alpha = pixels[3::4]
-    alpha_coverage = sum(1 for value in alpha if value > .5) / max(len(alpha),1)
+    rgb_coverage = sum(1 for i in range(0,len(pixels),4) if max(pixels[i],pixels[i+1],pixels[i+2]) > .12) / max(len(pixels)//4,1)
     bpy.data.images.remove(rendered)
-    if alpha_coverage < .05:
-        raise RuntimeError(f"Actual rendered pixel coverage too small: {alpha_coverage:.4f}")
-    return {"projected_frame_occupancy":round(span,4),"pixel_alpha_coverage":round(alpha_coverage,4)}
+    if rgb_coverage < .05:
+        raise RuntimeError(f"Actual rendered RGB pixel coverage too small: {rgb_coverage:.4f}")
+    return {"projected_frame_occupancy":round(span,4),"pixel_rgb_coverage":round(rgb_coverage,4)}
 
 def main():
     args = args_after_separator()
@@ -137,7 +142,7 @@ def main():
             "animation_actions": actions, "smoke_render": render_path.name,
             "projected_frame_occupancy": frame_occupancy["projected_frame_occupancy"],
             "material_override": "opaque geometry-only smoke shader",
-            "pixel_alpha_coverage": frame_occupancy["pixel_alpha_coverage"]
+            "pixel_rgb_coverage": frame_occupancy["pixel_rgb_coverage"]
         })
         print(f"ASSET_IMPORT_PASS {asset_path.name}: meshes={len(meshes)} armatures={len(armatures)} actions={len(actions)}")
     if not results:
