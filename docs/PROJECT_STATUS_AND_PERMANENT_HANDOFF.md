@@ -164,3 +164,10 @@ A focused audit of `arjun988/blender-skills` is saved at `knowledge/blender_skil
 - The inspected preview is a primitive blockout only. This is runtime proof, **not** a realistic human character or photorealistic quality claim.
 - Human character generation, rigging, animation and close-up visual QA remain the next production tasks.
 
+
+
+## Official Blender + MPFB2 progress (2026-12-05)
+
+BlenderCloud is not a project dependency. Official Blender 4.2.3 LTS runs directly on GitHub Actions hosted runners. The latest successful MPFB2 workflow run is 47515270020. It fetched MPFB2 v2.0.18 at pinned commit d9648f3257a0b9712281d466245f30d656250154, generated a 19,158-vertex CC0 base mesh, generated a 1,090-bone Rigify control rig with 361 vertex groups, authored a short idle smoke action, rendered a Cycles preview and saved a .blend plus JSON report. The artifact was downloaded and visually inspected.
+
+This validates the human base-mesh and Rigify execution path only. It does not certify photorealism, clothing/hair, detailed skin textures, or production animation. The next tasks are free/licence-verified MPFB asset packs, face/skin lookdev, hair and wardrobe, pose/deformation QA, and a proper shot animation. Do not use paid APIs, subscriptions, generation credits, or cloud rendering.
