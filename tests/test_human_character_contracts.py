@@ -17,6 +17,10 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn("angular_velocity_discontinuities",source)
         self.assertIn("not pops and not speed and not angular_speed",source)
         self.assertIn("Path(a.report).write_text",source)
+    def test_human_builder_uses_staged_cycles_qa_samples(self):
+        source=(ROOT/"blender/photoreal_human_production.py").read_text(encoding="utf-8")
+        self.assertIn("full_body_samples=48; face_samples=32; foot_samples=24",source)
+        self.assertIn('"render_samples":{"full_body":full_body_samples,"face":face_samples,"feet":foot_samples}',source)
     def test_human_builder_exposes_shoes_with_trouser_hem_adjustment(self):
         source=(ROOT/"blender/photoreal_human_production.py").read_text(encoding="utf-8")
         workflow=(ROOT/".github/workflows/photoreal-human-production.yml").read_text(encoding="utf-8")
