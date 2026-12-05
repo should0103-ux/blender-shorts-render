@@ -431,3 +431,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Implementation commits: `ae0341824fa16ecdd6c324906e0a545aa796be57`, `fced71975dc8828c9dc1ba9c7d6f2fd6b9ca5456`; dedicated CI workflow commit: `b326e149692cc76a74fbfea6a7df9f14c64cecdb`.
 
 - Extended repeat-run caching to the standalone MPFB2 runtime: its pinned Blender 4.2.3 binary, MPFB2 source at commit `d9648f3257a0b9712281d466245f30d656250154`, and extension ZIP are now cached together under a versioned key. The extension is still installed/verified at runtime; only the expensive downloads/checkout are skipped on cache hits. Workflow change: `.github/workflows/mpfb2-human-runtime.yml`, commit `a6a8c802d1f74521937bba24fe9d9e5aa54e45d1`.
+
+
+## Incremental CI execution gate — 2026-12-05
+
+- The PR event path filter evaluates the whole PR diff, so docs-only commits could previously retrigger long Blender/MPFB2 renders merely because earlier PR commits touched Blender files.
+- Added a lightweight per-commit change detector to the four expensive Blender workflows. Each checks only `git diff HEAD^ HEAD` and runs the heavy job only when Blender source or production configuration changed. Documentation, roster, tests, and workflow-maintenance-only commits skip the expensive build while keeping the workflow visible.
+- The detector checks out the exact PR head with depth 2, so it can reliably inspect the latest commit's own changed paths. Manual dispatch remains available for an intentional full rebuild.
+- This is the key protection against repeating the long character-generation process after every unrelated project update. The gate itself still needs its first successful CI validation after the workflow change.
