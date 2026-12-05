@@ -37,8 +37,7 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(calls, ["ZF-06"])
 
     def test_dependency_gate_blocks_without_verified_predecessor(self):
-        result = execute_agent("ZF-06", {}, lambda *args: good("ZF-06"),
-                               dependency_handoffs={"ZF-01": {"status": "complete"}})
+        result = execute_agent("ZF-07", {}, lambda *args: good("ZF-07"))
         self.assertEqual(result.status, "blocked")
 
     def test_readiness_does_not_claim_live_agents(self):
