@@ -78,7 +78,7 @@ jobs:
       - name: Reopen saved blend and run independent rig and feet QA
         run: |
           set -euo pipefail
-          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background output/photoreal-human/zackdfilms-human.blend --python blender/zackdfilms_motion_qa.py -- --armature ZF_HeroHuman_Rigify_Control --action ZF_HeroHuman_Breathing_Idle_QA --frames 1 49 > output/photoreal-human/rig-motion-qa.json
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background output/photoreal-human/zackdfilms-human.blend --python blender/zackdfilms_motion_qa.py -- --armature ZF_HeroHuman_Rigify_Control --action ZF_HeroHuman_Breathing_Idle_QA --frames 1 49 --report output/photoreal-human/rig-motion-qa.json
       - name: Verify complete character deliverables
         run: |
           set -euo pipefail
