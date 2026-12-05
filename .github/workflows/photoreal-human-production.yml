@@ -94,6 +94,7 @@ jobs:
           assert not full["missing_required_bones"],full
           assert all(full["lower_body_bones"][k] for k in ("left_thigh","right_thigh","left_shin","right_shin","left_foot","right_foot")),full
           assert full["shoes_asset_present"] and full["camera_framed_all_character_mesh_bounds"],full
+          assert full["feet_geometry"]["body_feet_geometry_present"] and full["feet_geometry"]["paired_shoe_geometry_present"],full
           rigqa=json.load(open("output/photoreal-human/rig-motion-qa.json",encoding="utf-8"))
           assert rigqa["rig"]["ok"],rigqa
           for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human-face-closeup.png","output/photoreal-human/zackdfilms-human.blend"):
