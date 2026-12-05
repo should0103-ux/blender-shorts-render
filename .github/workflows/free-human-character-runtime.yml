@@ -54,14 +54,14 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
-          mkdir -p "$HOME/blender"
-          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
-          "$HOME/blender/blender" --version
+          mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --version
       - name: Build rigged adult character, animate, save and render
         run: |
           set -euo pipefail
           mkdir -p output/human-character
-          "$HOME/blender/blender" --background --factory-startup --python blender/free_human_character_smoke.py -- \
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/free_human_character_smoke.py -- \
             --render output/human-character/character-preview.png \
             --blend output/human-character/character-preview.blend \
             --report output/human-character/character-report.json
