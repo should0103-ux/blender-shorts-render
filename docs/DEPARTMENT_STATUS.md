@@ -373,3 +373,9 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added tests for successful plan handoffs, unapproved-blueprint blocking and invalid shot references.
 - Promoted all six to `implemented_contract`. Their current execution mode is explicitly plan-only; they do not claim to run retopology, cloth simulation, VFX or compositing in Blender.
 - Updated readiness totals: 39 implemented contracts, 7 partial-execution roles and 4 not-ready/restricted roles.
+
+
+### Publishing Manager contract — 2026-12-05
+- ZF-46 Publishing Manager is now `implemented_contract`: the post-production runtime generates platform metadata/package drafts after QA passes, and tests enforce `publish_authorized=false` plus explicit human approval.
+- This is a ready-to-review publishing package, not automatic publishing or scheduling. Channel credentials and explicit authorization remain outside the runtime.
+- Updated readiness totals to 40 implemented contracts, 7 partial-execution roles and 3 restricted/not-ready roles.
