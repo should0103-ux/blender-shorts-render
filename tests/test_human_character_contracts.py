@@ -23,7 +23,9 @@ class HumanCharacterContracts(unittest.TestCase):
         self.assertIn("def add_custom_sneakers",source)
         self.assertIn('"Left"',source)
         self.assertIn('"Right"',source)
-        self.assertIn('"custom_shoe_objects":custom_shoes',source)
+        self.assertIn('"custom_shoe_objects":custom_shoes["objects"]',source)
+        self.assertIn('obj.parent_type="BONE"',source)
+        self.assertIn('"custom_shoe_foot_parent_bones":custom_shoes["foot_parent_bones"]',source)
     def test_production_workflow_uses_machine_readable_motion_report(self):
         workflow=(ROOT/".github/workflows/photoreal-human-production.yml").read_text(encoding="utf-8")
         self.assertIn("--report output/photoreal-human/rig-motion-qa.json",workflow)
