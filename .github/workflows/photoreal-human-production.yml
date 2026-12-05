@@ -82,7 +82,7 @@ jobs:
           p=json.load(open("output/photoreal-human/production-report.json",encoding="utf-8"))
           assert p["status"]=="pass",p
           import subprocess
-          subprocess.run(["sha256sum", "$RUNNER_TEMP/makehuman_system_assets_cc0.zip", "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"], check=True, stdout=open("output/photoreal-human/input-archives.sha256","w"))
+          subprocess.run(["sha256sum", os.path.join(os.environ["RUNNER_TEMP"],"makehuman_system_assets_cc0.zip"), os.path.join(os.environ["GITHUB_WORKSPACE"],".cache/mpfb2-extension/mpfb2-extension.zip")], check=True, stdout=open("output/photoreal-human/input-archives.sha256","w"))
           assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=100,p
           assert len(p["equipped_assets"])>=7,p
           for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human.blend"):
