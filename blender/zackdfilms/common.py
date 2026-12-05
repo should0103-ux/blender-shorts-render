@@ -40,3 +40,25 @@ def require_object(name):
     if obj is None:
         raise ValueError(f"Object not found: {name}")
     return obj
+
+
+def action_fcurves(obj):
+    """Return FCurves for legacy Actions and Blender 4.4+ layered Actions."""
+    action = obj.animation_data.action if obj.animation_data else None
+    if action is None:
+        return []
+    legacy = getattr(action, "fcurves", None)
+    if legacy is not None:
+        return list(legacy)
+    slot = getattr(obj.animation_data, "action_slot", None)
+    if slot is None:
+        raise RuntimeError("Layered Action has no active action slot")
+    curves = []
+    for layer in action.layers:
+        for strip in layer.strips:
+            channelbag = strip.channelbag(slot)
+            if channelbag is not None:
+                curves.extend(list(channelbag.fcurves))
+    if not curves:
+        raise RuntimeError("No FCurves found in the active Action slot")
+    return curves
