@@ -54,6 +54,7 @@ def build_ffmpeg_command(
     height: int = 1920,
     fps: int = 30,
     audio_path: str | None = None,
+    clip_ranges: Sequence[tuple[float, float]] | None = None,
 ) -> list[str]:
     if not clip_paths:
         raise ValueError("At least one rendered clip is required")
@@ -66,12 +67,20 @@ def build_ffmpeg_command(
     if audio_path:
         audio_index = len(clip_paths)
         args += ["-i", str(audio_path)]
+    if clip_ranges is not None and len(clip_ranges) != len(clip_paths):
+        raise ValueError("clip_ranges must match clip_paths length")
     filters: list[str] = []
     labels: list[str] = []
     for i in range(len(clip_paths)):
         label = f"v{i}"
+        trim = ""
+        if clip_ranges is not None:
+            start, end = clip_ranges[i]
+            if start < 0 or end <= start:
+                raise ValueError("Every clip range must have end > start >= 0")
+            trim = f"trim=start={start}:end={end},setpts=PTS-STARTPTS,"
         filters.append(
-            f"[{i}:v]scale={width}:{height}:force_original_aspect_ratio=decrease,"
+            f"[{i}:v]{trim}scale={width}:{height}:force_original_aspect_ratio=decrease,"
             f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,fps={fps},"
             f"setsar=1,format=yuv420p[{label}]"
         )
@@ -117,7 +126,8 @@ def assemble_approved_edl(
     if not executable:
         return AssemblyResult("blocked", errors=["FFmpeg executable is not installed"])
     command = build_ffmpeg_command([str(p) for p in clips], str(target),
-                                   width=width, height=height, fps=fps, audio_path=audio_path)
+                                   width=width, height=height, fps=fps, audio_path=audio_path,
+                                   clip_ranges=[(float(s.get("source_in", 0)), float(s["source_out"])) for s in edl["shots"]])
     command[0] = executable
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
