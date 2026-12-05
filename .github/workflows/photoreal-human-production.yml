@@ -9,6 +9,7 @@ on:
     branches:
       - "feature/blender-human-realism-v1"
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -21,34 +22,50 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xz-utils unzip libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
-      - name: Install official Blender 4.2.3 LTS
+      - name: Restore pinned Blender, MPFB2 and CC0 asset cache
+        id: production-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/zackdfilms-blender-4.2.3
+            ${{ github.workspace }}/.cache/mpfb2-extension
+            ${{ runner.temp }}/mh-system-assets
+          key: ${{ runner.os }}-zackdfilms-blender-4.2.3-mpfb-d9648f3257a0b9712281d466245f30d656250154-makehuman-cc0-v1
+      - name: Install official Blender 4.2.3 LTS (cache miss only)
+        if: steps.production-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
-          mkdir -p "$HOME/blender"
-          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
-          "$HOME/blender/blender" --version
-      - name: Fetch pinned MPFB2 and CC0 MakeHuman system asset pack
+          mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
+      - name: Install pinned MPFB2 and download CC0 MakeHuman assets (cache miss only)
+        if: steps.production-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/.cache/mpfb2-extension" "$RUNNER_TEMP/mh-system-assets"
           git clone --filter=blob:none https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
           git -C /tmp/mpfb2 checkout d9648f3257a0b9712281d466245f30d656250154
           cd /tmp/mpfb2/src/mpfb
-          zip -qr /tmp/mpfb2-extension.zip .
-          "$HOME/blender/blender" --background --command extension install-file -r user_default -e /tmp/mpfb2-extension.zip
+          zip -qr "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" .
           curl --fail --location --retry 3 "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o /tmp/makehuman_system_assets_cc0.zip
-          mkdir -p /tmp/mh-system-assets
-          unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh-system-assets
-          find /tmp/mh-system-assets -maxdepth 2 -type d | head -40
-          test -n "$(find /tmp/mh-system-assets -name 'young_asian_male.mhmat' -print -quit)"
-          test -n "$(find /tmp/mh-system-assets -name 'male_casualsuit01.mhclo' -print -quit)"
+          unzip -q /tmp/makehuman_system_assets_cc0.zip -d "$RUNNER_TEMP/mh-system-assets"
+      - name: Validate restored toolchain and assets
+        run: |
+          set -euo pipefail
+          BLENDER="$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender"
+          test -x "$BLENDER"
+          test -s "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
+          test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'young_asian_male.mhmat' -print -quit)"
+          test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'male_casualsuit01.mhclo' -print -quit)"
+          "$BLENDER" --version
+          mkdir -p "$HOME/.config/blender/4.2/extensions/user_default"
+          "$BLENDER" --background --command extension install-file -r user_default -e "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" || true
       - name: Generate dressed adult human, skin, hair, eyes, clothes, Rigify and Cycles render
         run: |
           set -euo pipefail
           mkdir -p output/photoreal-human
-          ASSET_ROOT="/tmp/mh-system-assets"
-          "$HOME/blender/blender" --background --factory-startup --python blender/photoreal_human_production.py -- \
-            --assets-root "$ASSET_ROOT" \
+          "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/photoreal_human_production.py -- \
+            --assets-root "$RUNNER_TEMP/mh-system-assets" \
             --render output/photoreal-human/zackdfilms-human.png \
             --blend output/photoreal-human/zackdfilms-human.blend \
             --report output/photoreal-human/production-report.json
@@ -63,7 +80,7 @@ jobs:
           assert len(p["equipped_assets"])>=7,p
           for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human.blend"):
               assert os.path.isfile(f) and os.path.getsize(f)>10000,f
-          print("Verified full MPFB2 character, CC0 skin/hair/eyes/clothing, Rigify, .blend and Cycles render.")
+          print("Verified MPFB2 character, CC0 assets, Rigify, .blend and Cycles render.")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
