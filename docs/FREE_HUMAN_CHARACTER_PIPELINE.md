@@ -1,0 +1,44 @@
+# Zackdfilms Free Human Character Pipeline
+
+## Non-negotiable cost policy
+- Production must not depend on Meshy, paid APIs, subscriptions, tokens, generation credits, or metered cloud rendering.
+- Prefer local Blender + Python + open-source add-ons and assets with explicit commercial-use-compatible licences.
+- No paid service is required for the baseline pipeline. Optional external services must never be a hard dependency.
+- Never claim a character is photorealistic until it has been rendered and visually reviewed in Blender.
+
+## Free stack
+1. Blender (GPL) is the scene, sculpt, material, rig, animation and render application.
+2. MPFB2 (MakeHuman community Blender add-on) can generate customizable human base meshes locally. Verify the add-on version against the installed Blender version before use.
+3. MakeHuman Community is an optional standalone base-mesh authoring route. Export/import formats and licence terms must be checked per asset.
+4. Rigify is distributed with Blender and provides a procedural humanoid rig workflow.
+5. Blender Python (bpy) provides repeatable scene setup, material assignment, camera, lighting, animation and QA.
+6. Poly Haven CC0 assets may be used for HDRIs/material textures after checking each asset's current licence metadata.
+7. Blender built-in sculpting, multiresolution, retopology tools, UV tools and geometry nodes provide local refinement.
+
+## Character production stages
+- Brief: define a fictional adult character, intended shot scale, wardrobe, silhouette and required expressions. Do not base the design on a private individual.
+- Base mesh: generate a neutral adult human with MPFB2 or MakeHuman. Save a new project copy.
+- Shape: refine proportions and facial planes using sculpting; preserve believable asymmetry and anatomy without copying a real person's identity.
+- Topology: inspect edge flow around eyes, mouth, shoulders, elbows, knees and hands. Retopologize where deformation requires it.
+- UV and textures: unwrap, create/assign skin, eye, mouth, hair and clothing materials. Use physically plausible roughness/specular/normal maps where legally sourced or authored locally.
+- Hair and clothing: use Blender curves/particle or geometry-node hair workflows and layered clothing meshes. Check clipping at extreme poses.
+- Rig: generate a Rigify human metarig, fit it to the mesh, generate rig, bind with weights, inspect deformation.
+- Animation: create a neutral idle and a short walk or gesture using keyframes and graph-editor curves. Add contact and foot-slide checks.
+- Lookdev: use a neutral colour-managed setup, large soft key/fill/rim lights and a calibrated camera. Avoid overclaiming skin realism from a flat base-colour shader.
+- QA: inspect front/side/three-quarter views, close-up face/hands, deformation poses, UVs, texture paths, missing assets and a rendered turntable.
+- Delivery: save to a new versioned .blend path and include asset/licence manifest, render settings, validation report and screenshots.
+
+## Free/offline guarantee
+The baseline should work with locally installed Blender and locally available add-ons/assets. Initial installation may require internet, but production execution should not require a paid remote service. Pin versions and cache installers/assets where licences permit.
+
+## Validation gates
+- Gate A: Blender executable and version confirmed.
+- Gate B: MPFB2 add-on enabled or MakeHuman export route tested.
+- Gate C: mesh contains expected geometry and material slots; no missing external textures.
+- Gate D: Rigify rig generated and bound; representative pose tests pass.
+- Gate E: animation range and action names validated; no obvious foot sliding/clipping in sampled frames.
+- Gate F: preview render produced and visually inspected.
+- Gate G: save/reopen succeeds and all dependencies resolve.
+
+## Current status
+This document defines the free production contract. It does not claim Blender runtime execution or a finished character. Those gates remain pending until a Blender runtime is available and a preview render is inspected.
