@@ -85,6 +85,10 @@ jobs:
           subprocess.run(["sha256sum", os.path.join(os.environ["RUNNER_TEMP"],"makehuman_system_assets_cc0.zip"), os.path.join(os.environ["GITHUB_WORKSPACE"],".cache/mpfb2-extension/mpfb2-extension.zip")], check=True, stdout=open("output/photoreal-human/input-archives.sha256","w"))
           assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=100,p
           assert len(p["equipped_assets"])>=7,p
+          full=p["full_body_validation"]
+          assert not full["missing_required_bones"],full
+          assert all(full["lower_body_bones"][k] for k in ("left_thigh","right_thigh","left_shin","right_shin","left_foot","right_foot")),full
+          assert full["shoes_asset_present"] and full["camera_framed_all_character_mesh_bounds"],full
           for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human.blend"):
               assert os.path.isfile(f) and os.path.getsize(f)>10000,f
           print("Verified MPFB2 character, CC0 assets, Rigify, .blend and Cycles render.")
