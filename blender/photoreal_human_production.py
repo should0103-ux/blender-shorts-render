@@ -64,6 +64,27 @@ def add_area(name, location, target, energy, size, color):
     return o
 
 
+
+def raise_trouser_hems(clothes_obj, body_world, height):
+    """Raise the lower trouser hem with a smooth taper to expose the original shoes."""
+    if not clothes_obj or clothes_obj.type!="MESH":
+        raise RuntimeError("Required trousers mesh unavailable for footwear visibility fit")
+    ground=min(v.z for v in body_world)
+    cutoff=ground+height*.20
+    max_raise=height*.11
+    inv=clothes_obj.matrix_world.inverted()
+    moved=0
+    for vertex in clothes_obj.data.vertices:
+        world=clothes_obj.matrix_world @ vertex.co
+        if world.z<cutoff:
+            weight=max(0.0,min(1.0,(cutoff-world.z)/max(cutoff-ground,1e-6)))
+            world.z+=max_raise*weight
+            vertex.co=inv @ world
+            moved+=1
+    clothes_obj.data.update()
+    if moved<10: raise RuntimeError("Trouser hem adjustment found too few lower-leg vertices")
+    return {"moved_vertices":moved,"max_raise_m":round(max_raise,4),"cutoff_height_m":round(cutoff-ground,4)}
+
 def add_skin_microdetail(material):
     if not material or not material.use_nodes: return
     nodes=material.node_tree.nodes; links=material.node_tree.links
