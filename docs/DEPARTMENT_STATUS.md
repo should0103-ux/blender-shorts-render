@@ -165,3 +165,15 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - The training is persistent agent instruction/knowledge/evaluation updates, not model-weight fine-tuning. Departments 4–7 and 9 have specialist contracts and reusable procedures, but their separate runtime adapters and end-to-end production validation remain outstanding. Department 3 remains plan-only until an approved Blender execution adapter is wired.
 - Free-only baseline retained: no BlenderCloud, Meshy, paid APIs, subscriptions, generation credits or metered cloud rendering. Local Blender or pinned free GitHub Actions execution only; note GitHub Actions availability/cache are subject to platform limits.
 - Latest cache-workflow change must pass its own Actions run before this workflow update is accepted. Do not claim the new cache restore path has been validated until that run completes successfully.
+
+
+## Full-body character correction and animation training — 2026-12-05
+
+- User identified that the first human presentation did not show complete feet. This is treated as a release-blocking QA issue, not dismissed as cosmetic.
+- Updated blender/photoreal_human_production.py: require bilateral thigh, shin and foot rig bones (toe bones reported); require the footwear asset; solve camera distance from all character mesh bounds using the final portrait aspect so head and both soles fit with margins.
+- Added blender/zackdfilms_motion_qa.py, a read-only Blender 4.2-compatible independent rig/feet audit. The production workflow reopens the saved .blend and runs this audit before accepting the artifact.
+- Added the MIT-licensed EL4CTEO/blender-skills reference subset under third_party/el4cteo-blender-skills: animation, character rigging, clothing, hair grooming, asset QA, retarget.py and loop_check.py, with upstream MIT licence preserved.
+- Important compatibility boundary: EL4CTEO currently targets Blender 5.2+ and its retarget/loop scripts use the 5.x slotted Action/channelbag API. They are vendored as references, not executed on our pinned Blender 4.2.3 runtime. Any port or baseline upgrade needs its own real Blender regression validation.
+- Added knowledge/animation_motion_department_training_2026-12-05.md and evals/animation_motion_department_cases.json. Updated Department 3 character planner, scene validator and Department 5 rigging/animation specialist with mandatory full-body, foot-contact, mocap-cleanup and pose-sweep requirements.
+- Motion strategy: Blender-authored blocking and IK foot-lock are the free baseline. Mocap is optional input only after rights/consent and export compatibility checks; raw phone-video mocap is not guaranteed realistic. No paid add-ons, credit services or cloud motion dependency.
+- Current validation status: previous human build run 47516447744 remains successful for its earlier script. The newly changed lower-body checks, full-body camera and independent reopen QA require a fresh successful Blender Actions run plus visual inspection before the missing-feet issue can be marked fixed. No polished walk cycle or mocap retarget has been executed/approved yet.
