@@ -329,3 +329,9 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Reclassified ZF-21 through ZF-25 as `implemented_contract` because their five specialist prompts, provider-injected runtime in `creator_studio/production.py`, structured output validation, tests and human-approval handoff are present.
 - Their execution scope remains production planning only; they do not autonomously build meshes or execute Blender. Blender execution is a separate runtime gate.
 - Updated exact roster accounting to 24 implemented contracts, 7 partial execution roles, and 19 not-ready/restricted roles. Live provider execution is still an injected dependency.
+
+
+### Asset Scout execution contract promotion — 2026-12-05
+- ZF-16 Asset Scout is now `implemented_contract`: the five-agent asset sourcing runtime, public catalogue adapters, candidate normalization, rights/format gates, tests and human-selection handoff are implemented.
+- This agent discovers and evaluates candidates; it does not independently approve licences or download assets without human selection. Binary hash/import validation remains a separate gate.
+- Exact readiness accounting is now 25 implemented contracts, 7 partial-execution roles, and 18 not-ready/restricted roles.
