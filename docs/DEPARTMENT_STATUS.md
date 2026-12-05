@@ -311,3 +311,15 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 ### Exact 50-role readiness accounting — 2026-12-05
 - The roster now reports categories without counting policy/draft roles as executable: 50 registered; 19 with implemented runtime contracts; 7 with partial execution; 24 not-ready or restricted.
 - Added regression assertions for the exact 19/7/24 split. The 19 contracts still require a supplied provider/tool executor where applicable; this is not a claim of 50 deployed autonomous workers.
+
+
+### Latest integrated verification — 2026-12-05
+- FFmpeg Video Assembly Runtime run 47527559699: **success** with assembly, audio mixing and FFprobe master-QA unit/integration coverage.
+- Blender Toolkit Static Validation run 47527559653: success.
+- Human Character Static Validation run 47527559690: success.
+- Blender Department Training Contract Tests run 47527559682: success.
+- Pre-production Department Tests run 47527559645: success.
+- Topic Script full suite run 47527559705: success.
+- Topic Script Department Tests run 47527559663: success.
+- Blender 4.2.3 Headless Runtime Smoke Test run 47527559729: success.
+- The latest full photoreal build (47527559650), MPFB2 generator (47527559753) and free human character runtime (47527559696) were still in progress. Their final artifacts and visual inspection are not yet approved.
