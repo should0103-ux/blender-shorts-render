@@ -103,7 +103,7 @@ def add_custom_sneakers(body_world, center, height, rig):
     sole_mat=make_sneaker_material("ZF_Sneaker_Rubber_Sole",(.055,.065,.08),.72)
     upper_mat=make_sneaker_material("ZF_Sneaker_Leather_Textile",(.025,.045,.075),.42)
     lace_mat=make_sneaker_material("ZF_Sneaker_Laces",(.72,.74,.76),.62)
-    created=[]; foot_parent_bones={}
+    created=[]; foot_parent_bones={}; foot_fit_diagnostics={}
     for side in ("Left","Right"):
         suffix=".L" if side=="Left" else ".R"
         bone_name="DEF-foot"+suffix
@@ -117,7 +117,10 @@ def add_custom_sneakers(body_world, center, height, rig):
         if foot_axis.y>0: foot_axis.negate()
         foot_axis.normalize()
         rotation=Vector((0,-1,0)).rotation_difference(foot_axis)
-        origin=Vector(((head.x+tail.x)*.5,(head.y+tail.y)*.5,min(head.z,tail.z)-.004))
+        bone_mid=Vector(((head.x+tail.x)*.5,(head.y+tail.y)*.5,(head.z+tail.z)*.5))
+        origin=Vector((bone_mid.x,bone_mid.y,min(head.z,tail.z)-.004))
+        horizontal_error=((origin.x-bone_mid.x)**2+(origin.y-bone_mid.y)**2)**.5
+        foot_fit_diagnostics[side]={"bone_midpoint":[round(v,5) for v in bone_mid],"shoe_origin":[round(v,5) for v in origin],"horizontal_error_m":round(horizontal_error,5),"foot_axis":[round(v,5) for v in foot_axis]}
         radius=max(height*.085,.095)
         pts=[v for v in body_world if v.z<=threshold and abs(v.x-origin.x)<=radius]
         if len(pts)<10: raise RuntimeError("Cannot fit "+side+" sneaker: foot-local vertices missing")
@@ -166,7 +169,7 @@ def add_custom_sneakers(body_world, center, height, rig):
             follow.inverse_matrix=bone_world.inverted() @ obj.matrix_world
         foot_parent_bones[side]=bone_name
         created.extend([obj.name for obj in side_objects])
-    return {"objects":created,"foot_parent_bones":foot_parent_bones}
+    return {"objects":created,"foot_parent_bones":foot_parent_bones,"foot_fit_diagnostics":foot_fit_diagnostics}
 
 def add_skin_microdetail(material):
     if not material or not material.use_nodes: return
@@ -420,7 +423,7 @@ def main():
       "blend_bytes":os.path.getsize(a.blend),"face_render_bytes":os.path.getsize(a.face_render),"foot_render_bytes":os.path.getsize(a.foot_render),"bounds_height":round(height,4),
       "trouser_hem_adjustment":trouser_hem_adjustment,
       "custom_shoe_objects":custom_shoes["objects"],
-      "custom_shoe_follow_bones":custom_shoes["foot_parent_bones"],
+      "custom_shoe_follow_bones":custom_shoes["foot_parent_bones"],\n      "custom_shoe_fit_diagnostics":custom_shoes["foot_fit_diagnostics"],
       "shoe_visibility_diagnostics":shoe_visibility,
       "full_body_validation":{"lower_body_bones":lower_bones,"missing_required_bones":missing_lower,
         "shoes_asset_present":any(x["file"]=="shoes01.mhclo" for x in equipped),
