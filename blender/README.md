@@ -1,6 +1,6 @@
 # Zackdfilms Blender Python Toolkit (v0.1)
 
-This folder contains reusable Blender-side automation authored and versioned in GitHub. GitHub is the development/source-control/CI layer; Blender is still required to execute `bpy` operations and produce real scene/render artifacts.
+This folder contains reusable Blender-side automation authored and versioned in GitHub. **The production execution target is official Blender running inside GitHub Actions runners**; there is no BlenderCloud dependency. The workflow downloads the official Blender 4.2.3 LTS Linux build, executes `bpy` scripts headlessly, saves a `.blend`, renders a PNG, validates both files, and uploads them as a GitHub Actions artifact.
 
 ## Quick start
 
@@ -39,5 +39,5 @@ These are separate modules on purpose. A single huge script is difficult to test
 ## Current proof level
 
 - Python syntax and JSON config can be checked in GitHub CI without Blender.
-- Actual `bpy` execution, Blender-version compatibility, scene visuals, camera animation, rendered output and save/reopen are **not yet validated**.
+- Official Blender 4.2.3 LTS has now executed in GitHub Actions. The headless smoke test created a scene, saved a `.blend`, rendered a PNG and verified both outputs (workflow run 47513815261). This validates the runtime foundation and blockout builder only; it does not validate a realistic human character or production-quality visuals.
 - This toolkit is a foundation/blockout builder, not a photorealistic asset generator by itself.

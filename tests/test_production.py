@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from creator_studio.production import run_production_department, validate_production_outputs
+from creator_studio.production import _load_instruction, run_production_department, validate_production_outputs
 
 
 class ProductionDepartmentTests(unittest.TestCase):
@@ -25,6 +25,11 @@ class ProductionDepartmentTests(unittest.TestCase):
                 {"scene_id": "scene_01", "shot_ids": ["shot_01"], "asset_ids": ["char_01", "set_01"], "frame_range": [1, 90], "fps": 30, "resolution": [1080, 1920]}
             ]},
         }
+
+    def test_blender_training_is_injected_into_department_three_prompts(self):
+        prompt = _load_instruction("character_build_planner")
+        self.assertIn("Verified reusable baseline", prompt)
+        self.assertIn("Department 4 — Blender Execution & Automation", prompt)
 
     def test_valid_outputs(self):
         self.assertEqual(validate_production_outputs(self.outputs(), self.blueprint), [])

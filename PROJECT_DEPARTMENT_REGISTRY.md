@@ -237,3 +237,99 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Key finding: this is an agent skill/knowledge pack, not a standalone Blender MCP server. It expects BlenderMCP execution capabilities, including arbitrary `bpy` execution and screenshot comparison. The previously inspected Bldner tool inventory did not expose a general Python execution or general asset-import operation; the live catalog must be rechecked after reconnection.
 - Photorealism/animation are well-covered at the instruction level, but no production claim is made until representative asset, rig, motion, camera, render, save/reopen and QA tests pass in Blender.
 - Blender-dependent departments remain deferred per user instruction. No existing `.blend` file was touched.
+
+
+## Blender Skills human-realism integration (2026-12-05)
+- Curated 16 upstream MIT specialist skills vendored under `.claude/skills/`, with license retained at `third_party/blender-skills/LICENSE`.
+- Added a human-character production specialist, skill-loading instructions, manifest and technical QA adapter.
+- This is a project-level skill installation, not an installation into Blender or a claim that all 94 upstream skills were copied.
+- Meshy balance check returned 100 credits. Proposed adult-character generation/texture/rig-check/rig/one-animation path estimates 33 credits; no credits spent pending explicit spend approval.
+- Blender runtime import, rig, animation and visual QA remain pending live Blender access and generated asset.
+
+
+## Official Blender GitHub Actions runtime proof (2026-12-05)
+
+- BlenderCloud is not part of the Zackdfilms production execution plan.
+- GitHub Actions downloads and runs the official Blender 4.2.3 LTS Linux build on its hosted runner.
+- Workflow run `47513815261` passed: actual `bpy` scene build, `.blend` save, Cycles PNG render, artifact verification and artifact upload.
+- Artifact: `zackdfilms-blender-runtime-smoke` (14-day retention); contains `blender-smoke.blend`, `blender-smoke.png`, and `blender-smoke-report.json`.
+- The inspected preview is a primitive blockout only. This is runtime proof, **not** a realistic human character or photorealistic quality claim.
+- Human character generation, rigging, animation and close-up visual QA remain the next production tasks.
+
+
+
+## Verified human-generation runtime (2026-12-05)
+
+Department 3 has a validated free human-generation runtime in GitHub Actions: official Blender 4.2.3 LTS + MPFB2 v2.0.18 (pinned upstream commit d9648f3257a0b9712281d466245f30d656250154) + Rigify. Latest successful run 47515270020 generated a 19,158-vertex CC0 base mesh, a 1,090-bone Rigify control rig, 361 vertex groups, an idle smoke action, Cycles PNG, .blend and JSON report. This is a runtime integration gate pass, not photorealistic or production-animation approval. Free/licence-verified textures, eyes, hair and clothing plus detailed QA remain pending.
+
+
+## Human character production runtime milestone (2026-12-05)
+Department 3 has now generated and rendered a dressed adult human with official Blender 4.2.3 LTS in GitHub Actions. Successful workflow `47516447744`; MPFB2 v2.0.18 pinned, CC0 system assets, enhanced SSS skin, eyes/eyebrows/eyelashes/teeth/hair/clothes/shoes, Rigify control rig (1,090 bones), 363 vertex groups, Cycles 1024×1536 PNG and saved .blend. This passes first-pass character assembly/render gate only; final photorealism, facial sculpt, bespoke groom, deformation and wardrobe QA remain pending. No paid credits or BlenderCloud used.
+
+
+## Reusable Blender production workflow and department training — 2026-12-05
+
+- Successful character build is the verified baseline: Blender 4.2.3 LTS, MPFB2 2.0.18 pinned at d9648f3257a0b9712281d466245f30d656250154, official MakeHuman system assets (CC0 core pack), Rigify and Cycles CPU. Evidence: GitHub Actions run 47516447744 and artifact inspected in the conversation.
+- Reusable workflow: .github/workflows/photoreal-human-production.yml. It now supports workflow_call and workflow_dispatch, and caches the pinned Blender distribution, MPFB2 extension archive and installed extension, and CC0 asset pack. Cache eviction is possible; pinned-source reinstall is the fallback. This avoids repeated setup when the cache is available, not a permanent guarantee that setup will never be needed.
+- The build still runs the detailed script blender/photoreal_human_production.py and produces a new .blend, PNG and JSON report in a fresh CI workspace. Existing user .blend files are not modified. GitHub Actions artifacts expire after 14 days; repository scripts/configuration are durable.
+- Added knowledge/blender_production_workflow_intelligence_2026-12-05.md, based on the real build, Blender Skills and production QA principles. Department 3 runtime now injects this pack into all five planning specialists.
+- Added Blender execution, rigging/animation, camera, lighting/VFX and rendering/compositing specialist prompts for Departments 4, 5, 6, 7 and 9, plus evals/blender_department_workflow_cases.json.
+- The training is persistent agent instruction/knowledge/evaluation updates, not model-weight fine-tuning. Departments 4–7 and 9 have specialist contracts and reusable procedures, but their separate runtime adapters and end-to-end production validation remain outstanding. Department 3 remains plan-only until an approved Blender execution adapter is wired.
+- Free-only baseline retained: no BlenderCloud, Meshy, paid APIs, subscriptions, generation credits or metered cloud rendering. Local Blender or pinned free GitHub Actions execution only; note GitHub Actions availability/cache are subject to platform limits.
+- Latest cache-workflow change must pass its own Actions run before this workflow update is accepted. Do not claim the new cache restore path has been validated until that run completes successfully.
+
+
+## Full-body character correction and animation training — 2026-12-05
+
+- User identified that the first human presentation did not show complete feet. This is treated as a release-blocking QA issue, not dismissed as cosmetic.
+- Updated blender/photoreal_human_production.py: require bilateral thigh, shin and foot rig bones (toe bones reported); require the footwear asset; solve camera distance from all character mesh bounds using the final portrait aspect so head and both soles fit with margins.
+- Added blender/zackdfilms_motion_qa.py, a read-only Blender 4.2-compatible independent rig/feet audit. The production workflow reopens the saved .blend and runs this audit before accepting the artifact.
+- Added the MIT-licensed EL4CTEO/blender-skills reference subset under third_party/el4cteo-blender-skills: animation, character rigging, clothing, hair grooming, asset QA, retarget.py and loop_check.py, with upstream MIT licence preserved.
+- Important compatibility boundary: EL4CTEO currently targets Blender 5.2+ and its retarget/loop scripts use the 5.x slotted Action/channelbag API. They are vendored as references, not executed on our pinned Blender 4.2.3 runtime. Any port or baseline upgrade needs its own real Blender regression validation.
+- Added knowledge/animation_motion_department_training_2026-12-05.md and evals/animation_motion_department_cases.json. Updated Department 3 character planner, scene validator and Department 5 rigging/animation specialist with mandatory full-body, foot-contact, mocap-cleanup and pose-sweep requirements.
+- Motion strategy: Blender-authored blocking and IK foot-lock are the free baseline. Mocap is optional input only after rights/consent and export compatibility checks; raw phone-video mocap is not guaranteed realistic. No paid add-ons, credit services or cloud motion dependency.
+- Current validation status: previous human build run 47516447744 remains successful for its earlier script. The newly changed lower-body checks, full-body camera and independent reopen QA require a fresh successful Blender Actions run plus visual inspection before the missing-feet issue can be marked fixed. No polished walk cycle or mocap retarget has been executed/approved yet.
+
+
+### CI repair follow-up — 2026-12-05
+- Fixed a real builder defect: bilateral foot-geometry QA referenced the character height/center before those bounds had been calculated. Bounds are now computed immediately after Rigify generation and before the foot vertex checks.
+- Replaced the brittle filesystem-only MPFB2 extension directory assertion with an actual Blender 4.2 extension enable/import smoke test.
+- Extended independent reopen QA to evaluate the generated breathing-idle action seam over frames 1–49, and made the workflow fail if the loop audit does not pass.
+- Latest verification triggered by commit 8d95d34f2137c50fd3e83e67a2321dddf9bfa4ba: photoreal-human run 47519494791; human static validation 47519494787; MPFB2 runtime 47519494786; Blender 4.2.3 smoke 47519494887; free human runtime 47519494836. All were queued when recorded. Do not mark the gate complete until results and image artifacts are inspected.
+- The EL4CTEO skills remain vendored knowledge/reference only; no 3D Animator or BlenderCloud connector is part of the production path. No polished walk-cycle or mocap-retarget pass has yet been validated.
+
+## Verification follow-up — 2026-12-05 (continued)
+
+### Department 3A live asset import
+- Official Blender 4.2.3 LTS downloaded three live Gobkit CC0 GLBs and recorded exact source URLs, licence evidence, file sizes and SHA-256 in artifact 15931874359 (run 47519564516).
+- Import evidence: TreeHigh_001 = 3 meshes; Corgi = 3 meshes + 1 armature + 4 actions; Cashier = 2 meshes + 1 armature + 7 actions. Both unit-test jobs and the Blender import/render job succeeded.
+- First smoke renders were visually too small in frame. A normalized-scale camera/framing gate was added, with projected-bounds assertions and standard-library regression tests. The source was syntax-corrected in commit f3102120a97508ca7cb3c8071045fdee2f18c72c. New asset workflow runs are queued; the improved smoke images still require visual inspection. Therefore Department 3A's binary/import/provenance gate passed, while visual acceptance remains pending.
+- The stacked Topic Script workflow exposed a missing OpenCV dependency in run 47520195126. The workflow now installs NumPy and OpenCV before running the full test suite; revalidation is queued.
+
+### Human model and Blender execution
+- A new official Blender 4.2.3 scene-builder smoke run passed: run 47520481283; artifact 15932791824. This verifies the base Blender executable, scene-builder invocation, .blend save, PNG render and artifact upload, not a full human production scene.
+- The fresh human build downloaded Blender, imported MPFB2 and downloaded the CC0 assets, but its first new run failed at the character script due to a literal escaped newline in the report dictionary. Fixed in commit b888c5b39a489018e961830f84db0f81ea8cdf9c.
+- The current human head also adds explicit paired procedural sneakers parented to the left/right Rigify foot bones; the independent loop audit now fails on pose, translation-velocity or angular-velocity discontinuities and writes JSON directly to a file.
+- Fresh human Blender build and static checks on the corrected head are queued. No claim is made that the corrected shoes, full-body render or face close-up have passed until the new artifact is inspected.
+- No polished walk cycle, foot-lock locomotion playback, pose/deformation sweep or film-VFX photorealism approval is complete.
+
+### Current release gate
+- BlenderCloud/3D Animator remains excluded. Free Blender 4.2.3 + GitHub Actions is the validation route.
+- PRs remain open and unmerged. Human approval is still required for merge and production publishing.
+
+## Visual footwear review correction — 2026-12-05
+
+- The first corrected MPFB2 build run 47520987171 passed code-level bilateral foot geometry, shoe geometry, camera bounds and breathing-loop seam QA. Artifact 15932922647 contains the .blend, full-body PNG, face close-up and JSON reports.
+- Manual image review then found the shoe meshes were still occluded by the trouser cuffs in the full-body render. Therefore that artifact is not accepted as proof of visibly complete footwear, despite the geometry counts and ray-independent checks.
+- Root cause also included Rigify WGT control meshes being included in camera framing, making the character unnecessarily small in frame. The production camera now excludes WGT control meshes and other non-rendering objects.
+- Updated paired sneakers: larger width/length/height, forward toe cap, brighter outsole and parenting to left/right DEF foot bones. Added camera-ray visibility checks for both shoes and a dedicated 640×640 footwear close-up render.
+- The workflow now requires the foot-close-up file and both shoe-visibility checks to pass before accepting the human artifact. Regression tests cover the visibility gate and new output.
+- Latest corrected human source/workflow is pending a fresh Blender build and visual inspection. Do not claim final feet/character approval until the new render visibly shows both shoes and the face/body/feet images are reviewed.
+
+## Trouser and footwear visibility gate — 2026-12-05
+
+- The latest full-body render revealed that the custom shoe meshes were still hidden by the long trouser hems. A camera-ray test correctly failed both sides; the model was not accepted.
+- The current builder adds a tapered lower-hem raise to the MPFB casual-suit trousers (minimum 10 lower-leg vertices, max raise 7.5% of body height) before fitting the shoes. This is recorded in the production report and asserted in CI.
+- Shoes remain fitted to the actual base-mesh foot bounds and are weighted to each Rigify DEF foot group through Armature modifiers, preserving world-space placement while following future foot animation.
+- A dedicated footwear close-up render and bilateral camera-ray visibility checks are mandatory outputs. The workflow also checks the production report, full-body PNG, face PNG, footwear PNG and .blend immediately after Blender returns.
+- Latest human code head da1a966d47bc953523e6927bef99be9b94ef3d47 passed static contracts; fresh Blender render and visual approval are still pending.

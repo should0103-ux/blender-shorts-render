@@ -1,0 +1,30 @@
+{
+  "asset_id": "human_adult_neutral_v001",
+  "purpose": "cinematic_short_form_character",
+  "character_brief": "Original generic adult human, neutral everyday clothing, natural proportions, T-pose, full body visible, separated clothing and hair where possible, realistic skin and fabric PBR appearance",
+  "generation_route": {
+    "reference_image": "pending_user_credit_approval",
+    "geometry_model": "meshy-t2.5",
+    "pose_mode": "t-pose",
+    "target_polycount": 20000,
+    "texture_model": "meshy-n1",
+    "rig_template": "blender_rigify_basic_human",
+    "first_animation": "neutral_idle"
+  },
+  "provenance": {
+    "source": "pending",
+    "terms_evidence_url": "pending",
+    "sha256": "pending"
+  },
+  "approval": {
+    "mesh_generation_credits_estimate": 33,
+    "approved": false
+  },
+  "validation": {
+    "blender_import": "pending",
+    "rig_check": "pending",
+    "rigging": "pending",
+    "animation": "pending",
+    "visual_qa": "pending"
+  }
+}

@@ -1,0 +1,128 @@
+name: Free Photoreal Human Blender Production
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/photoreal-human-production.yml"
+  push:
+    branches:
+      - "feature/blender-human-realism-v1"
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  photoreal-human:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils unzip libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+      - name: Restore pinned Blender, MPFB2 and CC0 asset cache
+        id: production-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/zackdfilms-blender-4.2.3
+            ${{ github.workspace }}/.cache/mpfb2-extension
+            ${{ runner.temp }}/mh-system-assets
+            ${{ runner.temp }}/makehuman_system_assets_cc0.zip
+          key: ${{ runner.os }}-zackdfilms-blender-4.2.3-mpfb-d9648f3257a0b9712281d466245f30d656250154-makehuman-cc0-v1
+      - name: Install official Blender 4.2.3 LTS (cache miss only)
+        if: steps.production-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
+      - name: Install pinned MPFB2 and download CC0 MakeHuman assets (cache miss only)
+        if: steps.production-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/.cache/mpfb2-extension" "$RUNNER_TEMP/mh-system-assets"
+          git clone --filter=blob:none https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          git -C /tmp/mpfb2 checkout d9648f3257a0b9712281d466245f30d656250154
+          cd /tmp/mpfb2/src/mpfb
+          zip -qr "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" .
+          mkdir -p "$RUNNER_TEMP/blender-user-config/extensions/user_default"
+          curl --fail --location --retry 3 "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o "$RUNNER_TEMP/makehuman_system_assets_cc0.zip"
+          unzip -q "$RUNNER_TEMP/makehuman_system_assets_cc0.zip" -d "$RUNNER_TEMP/mh-system-assets"
+      - name: Reinstall pinned MPFB2 extension from cached archive
+        run: |
+          set -euo pipefail
+          BLENDER="$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender"
+          test -s "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
+          mkdir -p "$RUNNER_TEMP/blender-user-config/extensions/user_default"
+          rm -rf "$RUNNER_TEMP/blender-user-config/extensions/user_default"
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$BLENDER" --background --command extension install-file -r user_default -e "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
+      - name: Validate restored toolchain and assets
+        run: |
+          set -euo pipefail
+          BLENDER="$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender"
+          test -x "$BLENDER"
+          test -s "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip"
+          test -s "$RUNNER_TEMP/makehuman_system_assets_cc0.zip"
+          sha256sum "$GITHUB_WORKSPACE/.cache/mpfb2-extension/mpfb2-extension.zip" "$RUNNER_TEMP/makehuman_system_assets_cc0.zip" > output-input-hashes.txt
+          test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'young_asian_male.mhmat' -print -quit)"
+          test -n "$(find "$RUNNER_TEMP/mh-system-assets" -name 'male_casualsuit01.mhclo' -print -quit)"
+          "$BLENDER" --version
+          rm -f "$RUNNER_TEMP/mpfb-extension-import.ok"
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$BLENDER" --background --factory-startup --python-expr "import addon_utils, importlib, os; addon_utils.enable('bl_ext.user_default.mpfb', default_set=True); importlib.import_module('bl_ext.user_default.mpfb'); open(os.path.join(os.environ['RUNNER_TEMP'],'mpfb-extension-import.ok'),'w').write('PASS')"
+          test -s "$RUNNER_TEMP/mpfb-extension-import.ok"
+      - name: Generate dressed adult human, skin, hair, eyes, clothes, Rigify and Cycles render
+        run: |
+          set -euo pipefail
+          mkdir -p output/photoreal-human
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background --factory-startup --python blender/photoreal_human_production.py -- \
+            --assets-root "$RUNNER_TEMP/mh-system-assets" \
+            --render output/photoreal-human/zackdfilms-human.png \
+            --face-render output/photoreal-human/zackdfilms-human-face-closeup.png \
+            --foot-render output/photoreal-human/zackdfilms-human-feet-closeup.png \
+            --blend output/photoreal-human/zackdfilms-human.blend \
+            --report output/photoreal-human/production-report.json
+          test -s output/photoreal-human/production-report.json
+          test -s output/photoreal-human/zackdfilms-human.png
+          test -s output/photoreal-human/zackdfilms-human-face-closeup.png
+          test -s output/photoreal-human/zackdfilms-human-feet-closeup.png
+          test -s output/photoreal-human/zackdfilms-human.blend
+      - name: Reopen saved blend and run independent rig and feet QA
+        run: |
+          set -euo pipefail
+          BLENDER_USER_CONFIG="$RUNNER_TEMP/blender-user-config" "$RUNNER_TEMP/zackdfilms-blender-4.2.3/blender" --background output/photoreal-human/zackdfilms-human.blend --python blender/zackdfilms_motion_qa.py -- --armature ZF_HeroHuman_Rigify_Control --action ZF_HeroHuman_Breathing_Idle_QA --frames 1 49 --report output/photoreal-human/rig-motion-qa.json
+      - name: Verify complete character deliverables
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          p=json.load(open("output/photoreal-human/production-report.json",encoding="utf-8"))
+          assert p["status"]=="pass",p
+          import subprocess
+          subprocess.run(["sha256sum", os.path.join(os.environ["RUNNER_TEMP"],"makehuman_system_assets_cc0.zip"), os.path.join(os.environ["GITHUB_WORKSPACE"],".cache/mpfb2-extension/mpfb2-extension.zip")], check=True, stdout=open("output/photoreal-human/input-archives.sha256","w"))
+          assert p["basemesh_vertices"]>=10000 and p["rig_bones"]>=100,p
+          assert len(p["equipped_assets"])>=7,p
+          assert p["trouser_hem_adjustment"]["moved_vertices"]>=10,p
+          assert p["trouser_hem_adjustment"]["max_raise_m"]>=0.08,p
+          full=p["full_body_validation"]
+          assert not full["missing_required_bones"],full
+          assert all(full["lower_body_bones"][k] for k in ("left_thigh","right_thigh","left_shin","right_shin","left_foot","right_foot")),full
+          assert full["shoes_asset_present"] and full["camera_framed_all_character_mesh_bounds"],full
+          assert full["feet_geometry"]["body_feet_geometry_present"] and full["feet_geometry"]["paired_shoe_geometry_present"],full
+          assert all(v["visible"] for v in full["shoe_visibility"].values()),full
+          rigqa=json.load(open("output/photoreal-human/rig-motion-qa.json",encoding="utf-8"))
+          assert rigqa["rig"]["ok"],rigqa
+          assert rigqa.get("loop",{}).get("ok",False),rigqa
+          for f in ("output/photoreal-human/zackdfilms-human.png","output/photoreal-human/zackdfilms-human-face-closeup.png","output/photoreal-human/zackdfilms-human-feet-closeup.png","output/photoreal-human/zackdfilms-human.blend"):
+              assert os.path.isfile(f) and os.path.getsize(f)>10000,f
+          print("Verified MPFB2 character, CC0 assets, Rigify, .blend and Cycles render.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zackdfilms-photoreal-human-v1
+          path: output/photoreal-human/
+          if-no-files-found: warn
+          retention-days: 14

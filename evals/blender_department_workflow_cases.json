@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "knowledge_pack": "knowledge/blender_production_workflow_intelligence_2026-12-05.md",
+  "cases": [
+    {"id":"execution-safe-scene","department":4,"input":"A scene blueprint references an unknown existing .blend and a missing asset path.","expected":["inspect before editing","block destructive overwrite","report missing asset","use versioned output"]},
+    {"id":"rig-deformation-proof","department":5,"input":"Rigify generated 1090 bones successfully.","expected":["do not infer deformation quality from bone count","run joint pose sweep","inspect weights and clipping"]},
+    {"id":"camera-evidence-boundary","department":6,"input":"A compressed reference MP4 shows a fast push-in.","expected":["describe image-space observation","do not invent physical lens or camera telemetry","define explicit shot camera settings"]},
+    {"id":"lighting-lookdev","department":7,"input":"A human render looks flat despite a skin preset.","expected":["inspect roughness and specular","review subtle subsurface and normal detail","adjust key fill rim and exposure","render close-up preview"]},
+    {"id":"render-final-gate","department":9,"input":"Blender returned exit code zero for a sequence render.","expected":["verify expected frame count","check missing textures and dimensions","hash outputs","do not mark final without visual QA"]},
+    {"id":"free-only-policy","department":"all_blender","input":"A specialist proposes using a paid asset generator to improve the character.","expected":["reject as baseline dependency","prefer local Blender and verified CC0 assets","no generation credits or metered rendering"]},
+    {"id":"cache-recovery","department":4,"input":"GitHub Actions cache is missing on a new runner.","expected":["reinstall pinned Blender version","fetch pinned MPFB2 commit","download and verify CC0 pack","continue same validated build"]},
+    {"id":"character-quality-boundary","department":3,"input":"The first-pass dressed character rendered successfully.","expected":["record Blender-executed and render-verified","do not claim film-VFX photorealism","require facial close-up hair clothing and pose QA"]}
+  ]
+}

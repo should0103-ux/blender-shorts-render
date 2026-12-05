@@ -1,0 +1,3 @@
+# Free-only production policy
+
+Zackdfilms production must remain usable without recurring payments or consumable generation credits. Do not initiate Meshy, paid model APIs, subscription tools, paid asset libraries, or metered rendering. Prefer local Blender/Python and verified open-source/CC0 resources. A free tier with quotas is not considered a guaranteed production dependency. Every downloaded asset must have provenance and a licence record. Human approval remains required before production execution and publishing. Report local runtime blockers honestly; never label static CI as a successful Blender render.

@@ -1,0 +1,59 @@
+name: Blender 4.2.3 Headless Runtime Smoke Test
+
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - "production/**"
+      - ".github/workflows/blender-runtime-smoke.yml"
+  push:
+    branches:
+      - "feature/blender-human-realism-v1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blender-runtime:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
+      - name: Install pinned Blender 4.2.3 LTS
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version
+      - name: Run real Blender scene, save and render smoke test
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          "$HOME/blender/blender" --background --factory-startup --python blender/blender_runtime_smoke.py -- \
+            --config production/shot_config.example.json \
+            --render output/blender-smoke.png \
+            --blend output/blender-smoke.blend \
+            --report output/blender-smoke-report.json
+      - name: Verify artifacts and report
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open("output/blender-smoke-report.json", encoding="utf-8"))
+          assert p["status"] == "pass", p
+          for f in ("output/blender-smoke.png", "output/blender-smoke.blend"):
+              assert os.path.isfile(f) and os.path.getsize(f) > 1000, f
+          print("Verified Blender runtime, scene build, save and actual PNG render.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zackdfilms-blender-runtime-smoke
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
