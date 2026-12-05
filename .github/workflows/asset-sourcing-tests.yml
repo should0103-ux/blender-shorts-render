@@ -34,7 +34,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libwayland-client0
-          curl --fail --location --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          BASE_URL="https://mirror.blender.org/release/Blender4.2"
+          curl --fail --location --retry 3 "$BASE_URL/blender-4.2.3-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          curl --fail --location --retry 3 "$BASE_URL/blender-4.2.3.sha256" -o /tmp/blender.sha256
+          grep "blender-4.2.3-linux-x64.tar.xz" /tmp/blender.sha256 | sha256sum --check -
           mkdir -p "$RUNNER_TEMP/zackdfilms-blender-4.2.3"
           tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/zackdfilms-blender-4.2.3" --strip-components=1
           echo "$RUNNER_TEMP/zackdfilms-blender-4.2.3" >> "$GITHUB_PATH"
