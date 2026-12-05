@@ -16,6 +16,8 @@ class AssetSmokeContracts(unittest.TestCase):
         self.assertIn("return round(span,4)",source)
         self.assertIn('"projected_frame_occupancy": frame_occupancy',source)
         self.assertIn("if datablock.users == 0:",source)
+        self.assertIn("if .52 <= span <= .68:",source)
+        self.assertIn("span > .75",source)
 
     def test_smoke_renderer_scales_imported_hierarchy_and_checks_all_bounds(self):
         source=(ROOT/"tools/blender_asset_smoke_test.py").read_text(encoding="utf-8")
