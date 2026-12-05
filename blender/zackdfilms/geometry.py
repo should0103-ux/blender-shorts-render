@@ -44,8 +44,8 @@ def create_cylinder_detail(spec, collection=None):
     obj["zf_role"] = str(spec.get("role", "secondary_detail"))
     return obj
 
-def create_environment_blockout(spec):
-    collection = ensure_collection(safe_name(spec.get("collection"), "COL_Environment"))
+def create_environment_blockout(spec, parent_collection=None):
+    collection = ensure_collection(safe_name(spec.get("collection"), "COL_Environment"), parent_collection)
     objects = []
     for item in spec.get("boxes", []):
         objects.append(create_beveled_box(item, collection))
