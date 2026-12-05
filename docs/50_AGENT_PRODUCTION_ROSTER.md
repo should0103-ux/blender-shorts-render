@@ -1,4 +1,4 @@
-# Zackdfilms — 50-agent production roster
+| ZF-05 | Trend Researcher | Intelligence & Research | implemented_contract || ZF-04 | Creator Brain | Intelligence & Research | implemented_contract || ZF-03 | Pattern Analyst | Intelligence & Research | implemented_contract || ZF-01 | Channel Scout | Intelligence & Research | implemented_contract |# Zackdfilms — 50-agent production roster
 
 Exactly 50 specialist roles are registered across ten production departments. This roster is a control document, not a claim that every role is already a deployed autonomous worker.
 
