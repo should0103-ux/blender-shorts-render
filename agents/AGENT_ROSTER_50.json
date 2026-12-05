@@ -1,0 +1,307 @@
+{
+  "version": "1.0.0",
+  "count": 50,
+  "policy": "Role registry is not proof of live execution. Status is the current verified implementation boundary.",
+  "agents": [
+    {
+      "id": "ZF-01",
+      "name": "Channel Scout",
+      "department": "Intelligence & Research",
+      "status": "metadata_only"
+    },
+    {
+      "id": "ZF-02",
+      "name": "Reference Analyst",
+      "department": "Intelligence & Research",
+      "status": "rights_gated"
+    },
+    {
+      "id": "ZF-03",
+      "name": "Pattern Analyst",
+      "department": "Intelligence & Research",
+      "status": "evidence_linked"
+    },
+    {
+      "id": "ZF-04",
+      "name": "Creator Brain",
+      "department": "Intelligence & Research",
+      "status": "planned"
+    },
+    {
+      "id": "ZF-05",
+      "name": "Trend Researcher",
+      "department": "Intelligence & Research",
+      "status": "planned"
+    },
+    {
+      "id": "ZF-06",
+      "name": "Topic Discovery",
+      "department": "Topic & Script",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-07",
+      "name": "Story Structure",
+      "department": "Topic & Script",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-08",
+      "name": "Hook Analysis",
+      "department": "Topic & Script",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-09",
+      "name": "Script Research",
+      "department": "Topic & Script",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-10",
+      "name": "Original Script Writer",
+      "department": "Topic & Script",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-11",
+      "name": "Script Breakdown",
+      "department": "Pre-production",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-12",
+      "name": "Visual Direction",
+      "department": "Pre-production",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-13",
+      "name": "Asset Breakdown",
+      "department": "Pre-production",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-14",
+      "name": "Shot Planning",
+      "department": "Pre-production",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-15",
+      "name": "Continuity Review",
+      "department": "Pre-production",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-16",
+      "name": "Asset Scout",
+      "department": "Asset Sourcing",
+      "status": "candidate_only"
+    },
+    {
+      "id": "ZF-17",
+      "name": "Asset License Reviewer",
+      "department": "Asset Sourcing",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-18",
+      "name": "Model Technical Inspector",
+      "department": "Asset Sourcing",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-19",
+      "name": "Visual Asset Matcher",
+      "department": "Asset Sourcing",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-20",
+      "name": "Asset Intake Curator",
+      "department": "Asset Sourcing",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-21",
+      "name": "Asset Specification",
+      "department": "3D Asset & Scene",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-22",
+      "name": "Character Build Planner",
+      "department": "3D Asset & Scene",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-23",
+      "name": "Environment & Prop Planner",
+      "department": "3D Asset & Scene",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-24",
+      "name": "Materials Lookdev Planner",
+      "department": "3D Asset & Scene",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-25",
+      "name": "Scene Assembly Validator",
+      "department": "3D Asset & Scene",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-26",
+      "name": "Character Artist",
+      "department": "Character & Rigging",
+      "status": "blender_runtime_partial"
+    },
+    {
+      "id": "ZF-27",
+      "name": "Retopology Specialist",
+      "department": "Character & Rigging",
+      "status": "skill_reference_only"
+    },
+    {
+      "id": "ZF-28",
+      "name": "Rigging Specialist",
+      "department": "Character & Rigging",
+      "status": "blender_runtime_partial"
+    },
+    {
+      "id": "ZF-29",
+      "name": "Motion Animator",
+      "department": "Character & Rigging",
+      "status": "motion_qa_only"
+    },
+    {
+      "id": "ZF-30",
+      "name": "Cloth & Hair Specialist",
+      "department": "Character & Rigging",
+      "status": "skill_reference_only"
+    },
+    {
+      "id": "ZF-31",
+      "name": "Camera Director",
+      "department": "Cinematography & VFX",
+      "status": "toolkit_partial"
+    },
+    {
+      "id": "ZF-32",
+      "name": "Lighting Artist",
+      "department": "Cinematography & VFX",
+      "status": "toolkit_partial"
+    },
+    {
+      "id": "ZF-33",
+      "name": "VFX Artist",
+      "department": "Cinematography & VFX",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-34",
+      "name": "Motion Graphics Artist",
+      "department": "Cinematography & VFX",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-35",
+      "name": "Look Development Supervisor",
+      "department": "Cinematography & VFX",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-36",
+      "name": "Render Pipeline Engineer",
+      "department": "Rendering & Compositing",
+      "status": "toolkit_partial"
+    },
+    {
+      "id": "ZF-37",
+      "name": "Compositing Artist",
+      "department": "Rendering & Compositing",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-38",
+      "name": "Render QA Specialist",
+      "department": "Rendering & Compositing",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-39",
+      "name": "Asset Pipeline Engineer",
+      "department": "Rendering & Compositing",
+      "status": "toolkit_partial"
+    },
+    {
+      "id": "ZF-40",
+      "name": "Export Validator",
+      "department": "Rendering & Compositing",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-41",
+      "name": "Audio & Sound Designer",
+      "department": "Audio & Editorial",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-42",
+      "name": "Voice & Narration Editor",
+      "department": "Audio & Editorial",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-43",
+      "name": "Editorial Assembler",
+      "department": "Audio & Editorial",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-44",
+      "name": "Caption & Accessibility Editor",
+      "department": "Audio & Editorial",
+      "status": "plan_only"
+    },
+    {
+      "id": "ZF-45",
+      "name": "Final Master QA",
+      "department": "Audio & Editorial",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-46",
+      "name": "Publishing Manager",
+      "department": "Publishing & Learning",
+      "status": "draft_only"
+    },
+    {
+      "id": "ZF-47",
+      "name": "Channel Analytics Analyst",
+      "department": "Publishing & Learning",
+      "status": "implemented_contract"
+    },
+    {
+      "id": "ZF-48",
+      "name": "Performance Learning Agent",
+      "department": "Publishing & Learning",
+      "status": "planned"
+    },
+    {
+      "id": "ZF-49",
+      "name": "Workflow Orchestrator",
+      "department": "Publishing & Learning",
+      "status": "scaffold_only"
+    },
+    {
+      "id": "ZF-50",
+      "name": "Production Safety & Rights Officer",
+      "department": "Publishing & Learning",
+      "status": "policy_gate"
+    }
+  ]
+}
