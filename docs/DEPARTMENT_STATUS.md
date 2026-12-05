@@ -410,3 +410,13 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Current registry distribution: 41 `implemented_contract`, 2 `blender_runtime_partial`, 1 `motion_qa_only`, 4 `toolkit_partial`, 1 `rights_gated`, 1 `policy_gate`.
 - The 41 implemented entries mean tested role contracts/modules, not 41 independently hosted autonomous model workers. A real executor/provider still must be configured for live multi-agent inference. ZF-02 remains rights-gated and ZF-50 remains a non-bypassable safety/policy gate.
 - Latest roster repair commit: `b74669c5f17f08774d62fc3d004cf9fd05c5db98`. CI for this commit is running; do not mark the repair fully verified until all triggered checks finish.
+
+
+## Repeat-run prevention and reusable production baseline — 2026-12-05
+
+- The photoreal-human workflow now restores a pinned cache containing Blender 4.2.3, the MPFB2 extension archive, and the CC0 MakeHuman asset pack. On run 47533429504, the cache restore succeeded; Blender/MPFB2/CC0 download/install steps were skipped, and the cached MPFB2 extension was reinstalled and verified. This is direct evidence that the expensive toolchain setup is reusable.
+- Added a shared Blender 4.2.3 runtime cache key (`ubuntu-22.04-zackdfilms-blender-4.2.3-runtime-v1`) to the general Blender headless smoke and free-human runtime workflows. After the first cache population, those workflows should skip the large Blender archive download. Their new workflow runs must still pass before this optimization is considered fully verified.
+- Expensive photoreal builds are PR/manual-dispatch only, not duplicated on every push. Concurrency is configured not to cancel in-progress production renders. This prevents docs-only commits from intentionally triggering a second full human render; the current photoreal workflow path filter is limited to Blender/production/workflow changes.
+- Keep pinned dependency versions and cache keys stable. Only invalidate the cache when the pinned Blender/MPFB2/CC0 inputs change; do not rebuild the character merely to resume another department's work.
+- Durable production outputs must be attached to a versioned release/production artifact and linked from the department status record. The Git branch is the source of truth for code, tests, agent prompts, configuration and handoff; Actions artifacts are temporary (14-day retention) and must be promoted to a durable release before final approval.
+- Next milestone: create a single approved production manifest (shot config, character asset version/hash, animation action, render settings, audio/caption settings, QA gates) and use it to resume/render only changed shots. This is the mechanism that prevents repeating the entire build when one shot or department changes.
