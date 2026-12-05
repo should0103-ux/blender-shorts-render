@@ -80,3 +80,18 @@ PR #7 branch `feature/multivideo-production-intelligence-v1` now includes a seco
 ### Department 3A verification correction — 2026-12-04
 
 Latest-head CI for PR #6 passed on `67020042ffaee10eef93601dc03f8eb902a78850`: [Asset sourcing tests](https://github.com/should0103-ux/blender-shorts-render/actions/runs/47242377927). The department is still not complete: real approved asset binaries, SHA256/provenance, Blender import and smoke render remain outstanding.
+
+
+## Non-Blender department training extension — 2026-12-05
+
+Saved on branch feature/non-blender-departments-training-v1 (based on PR #7 code head a2e58a56d0f6c0b5885679357a18fab9fecc2e6f).
+
+- Department 8 Audio & Sound Design: role prompt, eight-video training pack, cue-sheet/mix output contract.
+- Department 10 Editing & Final Assembly: role prompt and timeline/edit decision-list contract only; no actual assembly/render.
+- Department 11 Post-production QA: artifact-based pass/revision/block contract; missing evidence cannot pass.
+- Department 12 Publishing & Distribution: metadata/export packaging only; publish_authorized is hard-required false.
+- Department 13 Performance Analytics: requires real platform metrics; no invented metrics or causal claims.
+- Runtime: creator_studio/postproduction.py; tests: tests/test_postproduction.py; schema/evals/docs and CI workflow added.
+- CI on this new branch: pending. Provider credentials, live audio/media adapters, actual master-file QA, platform publishing and live analytics are not yet operationally verified.
+
+User explicitly deferred Blender-dependent work until Blender MCP is connected: Department 4 execution, 5 rigging/animation, 6 camera execution, 7 lighting/VFX implementation, 9 rendering/compositing. Department 3A real import/smoke-render validation remains pending. Do not start those execution departments before the required connection/gate.
