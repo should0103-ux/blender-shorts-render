@@ -34,3 +34,21 @@ A short deadline can start an approved draft only if an approved script, rendere
 - The orchestrator uses an injected executor. No persistent free/local model execution provider has been connected and end-to-end verified; therefore 50 live autonomous subagents must not be claimed.
 - The Blender human workflow's breathing-idle QA action is not a polished walk/action cycle.
 - A complete episode needs approved script/storyboard, shot-specific assets and renders, narration/audio, captions, edit assembly and final master QA.
+
+## User feedback and production acceptance bar (2026-12-06)
+
+The user explicitly said they are disappointed that, after extensive instruction and project setup, the assistant's demonstrated capability still appears limited to writing a good script and making a basic 3D animated character. Do not forget or minimize this feedback.
+
+A script plus a basic character render is not an acceptable representation of the Zackdfilms goal. Treat the recent 30-second airplane-window motion-graphics cut as a rough proof of the local edit/export path only, not as completion of the intended production pipeline. It used local 2D motion graphics and text-to-speech; it did not demonstrate photoreal Blender character animation, shot-specific 3D environments, cinematic camera movement, character acting, detailed lighting, or the target reference-video quality.
+
+### Required quality gates before calling a future episode production-ready
+
+- Translate the reference video's visual language into a shot-by-shot plan: framing, camera movement, pacing, cuts, character blocking, environment, lighting, motion, and sound design.
+- Produce actual 3D scenes and shot-specific assets, not only a script or static hero character.
+- Demonstrate character acting and usable motion (including walk/action cycles where the story requires them), with motion QA.
+- Demonstrate deliberate camera animation, lighting, compositing, and render settings on the actual episode shots.
+- Complete narration, sound design, captions, edit assembly, and master QA.
+- Compare representative rendered frames and motion against the reference analysis; record gaps honestly.
+- Label a basic animatic, 2D motion-graphics proof, or technical test as a draft/proof, never as the final Zackdfilms-quality result.
+
+Do not ask the user to repeat this feedback. Resume from this acceptance bar and prioritize closing the seven partial visual-production roles and the missing end-to-end execution path. Never claim a capability is ready until an actual artifact and its QA evidence demonstrate it.
