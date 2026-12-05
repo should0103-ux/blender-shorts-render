@@ -190,3 +190,11 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Strengthened the builder beyond bone-name checks: it now counts actual lower-body mesh vertices on both sides near the ground and verifies left/right shoe geometry in the footwear mesh.
 - CI fails if either side's foot geometry or paired shoe geometry is absent, even if the footwear asset file is present.
 - This is still awaiting the fresh Blender runtime job and visual review; no fix is declared until the job and image inspection pass.
+
+
+### CI repair follow-up — 2026-12-05
+- Fixed a real builder defect: bilateral foot-geometry QA referenced the character height/center before those bounds had been calculated. Bounds are now computed immediately after Rigify generation and before the foot vertex checks.
+- Replaced the brittle filesystem-only MPFB2 extension directory assertion with an actual Blender 4.2 extension enable/import smoke test.
+- Extended independent reopen QA to evaluate the generated breathing-idle action seam over frames 1–49, and made the workflow fail if the loop audit does not pass.
+- Latest verification triggered by commit 8d95d34f2137c50fd3e83e67a2321dddf9bfa4ba: photoreal-human run 47519494791; human static validation 47519494787; MPFB2 runtime 47519494786; Blender 4.2.3 smoke 47519494887; free human runtime 47519494836. All were queued when recorded. Do not mark the gate complete until results and image artifacts are inspected.
+- The EL4CTEO skills remain vendored knowledge/reference only; no 3D Animator or BlenderCloud connector is part of the production path. No polished walk-cycle or mocap-retarget pass has yet been validated.
