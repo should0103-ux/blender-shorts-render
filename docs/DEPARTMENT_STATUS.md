@@ -277,3 +277,9 @@ The non-Blender workflow ran the new postproduction unit tests and validated the
 - Added `tests/test_orchestrator.py` for valid/invalid evidence handoffs, plan-only blocking, dependency blocking, idempotent retries, and honest readiness reporting.
 - ZF-49 Workflow Orchestrator is now `implemented_contract`; this means its orchestration contract and tests exist, not that a live LLM provider is connected or 50 independent workers are deployed.
 - Current registry readiness remains explicit: 50 roles registered; live provider execution still requires an injected executor; plan-only/skill-reference/partial roles cannot bypass their gates.
+
+
+### Local FFmpeg final-assembly runtime — 2026-12-05
+- Added `creator_studio/video_assembly.py`: approved-EDL validation, source in/out trimming, vertical 1080×1920 normalization, H.264/AAC MP4 assembly, optional supplied audio, FFmpeg/FFprobe integration path, and strict no-overwrite behavior.
+- Added unit tests and a real synthetic two-shot FFmpeg integration test. GitHub Actions installs FFmpeg and verifies the assembled MP4 dimensions and non-empty output.
+- This is an executable assembly capability once rendered shot files and an audio mix exist. It does not generate those inputs, synthesize narration, burn captions, or publish.
