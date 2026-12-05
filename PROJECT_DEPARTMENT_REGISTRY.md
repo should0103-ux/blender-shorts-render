@@ -218,3 +218,13 @@ Runtime contract: audio plan → edit timeline → QA → publishing draft only 
 Deferred by user request until Blender MCP is operational (and the 3A gate is satisfied where applicable): Department 4 Blender execution, Department 5 rigging/animation, Department 6 camera execution, Department 7 lighting/VFX implementation, Department 9 rendering/compositing, and Department 3A actual Blender import validation. Their existing eight-video lessons remain knowledge-only, not operational completion.
 
 CI status: pending fresh workflow execution on this branch head. PR status: not yet created at this registry update. No model-weight fine-tuning, Blender execution, final video rendering, or publishing is claimed.
+
+### CI verification update — 2026-12-05
+
+PR #8 head fa3551ffa44a8119ab3811dcba675eba7d5ec6ff triggered the non-Blender department workflow and all four workflows associated with the stacked PR completed successfully:
+- Non-Blender Department Tests: run 47508790062 — success.
+- Pre-production Department Tests: run 47508790063 — success.
+- topic-script-tests: run 47508790090 — success.
+- Topic Script Department Tests: run 47508790133 — success.
+
+The non-Blender workflow ran the new postproduction unit tests and validated the schema/evaluation JSON. These checks validate code contracts only; they do not constitute live audio mixing, rendered-master QA, social publishing, or platform analytics. PR #8 remains open and unmerged.
