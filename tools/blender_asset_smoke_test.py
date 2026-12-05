@@ -73,9 +73,9 @@ def render_smoke(mesh_objects, output_path):
             continue
         span = max(max(p.x for p in projected)-min(p.x for p in projected),
                    max(p.y for p in projected)-min(p.y for p in projected))
-        if .48 <= span <= .82:
+        if .52 <= span <= .68:
             break
-        factor = 1.15 if span > .82 else .82
+        factor = 1.15 if span > .68 else .82
         camera.location = center + direction * (camera.location-center).length * factor
         camera.rotation_euler = (center-camera.location).to_track_quat("-Z","Y").to_euler()
     else:
@@ -84,7 +84,7 @@ def render_smoke(mesh_objects, output_path):
     projected = [world_to_camera_view(scene, camera, p) for p in points]
     span = max(max(p.x for p in projected)-min(p.x for p in projected),
                max(p.y for p in projected)-min(p.y for p in projected))
-    if span < .40 or min(p.x for p in projected) < .04 or max(p.x for p in projected) > .96 or min(p.y for p in projected) < .04 or max(p.y for p in projected) > .96:
+    if span < .45 or span > .75 or min(p.x for p in projected) < .01 or max(p.x for p in projected) > .99 or min(p.y for p in projected) < .01 or max(p.y for p in projected) > .99:
         raise RuntimeError(f"Asset framing QA failed: projected span={span:.3f}")
 
     light_data = bpy.data.lights.new("AssetSmokeKey", type="AREA")
