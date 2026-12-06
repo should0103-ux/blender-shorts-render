@@ -102,6 +102,8 @@ jobs:
             --preview-dir artifacts/dog-upright/previews \
             --report artifacts/dog-upright/import_report.json \
             --blend-output artifacts/dog-upright/Dog_Upright_Asset_Review.blend
+          test -s artifacts/dog-upright/import_report.json
+          test -s artifacts/dog-upright/Dog_Upright_Asset_Review.blend
 
       - name: Compose actual Blender render contact sheet
         if: always()
