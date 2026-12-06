@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "project": "Dog That Learned To Walk Upright",
+  "checked_at": "2026-12-06",
+  "policy": {
+    "quality": "Photorealistic/high-detail; no low-poly/stylized hero or close-up assets",
+    "search_free_online_first": true,
+    "model_from_scratch_only_if_no_suitable_downloadable_asset": true,
+    "blender_role": [
+      "import",
+      "cleanup",
+      "materials",
+      "rigging/adaptation",
+      "animation",
+      "render"
+    ],
+    "avoid_3d_animator": true
+  },
+  "candidates": [
+    {
+      "role": "hero_dog",
+      "name": "Grab3D High Detail Dog",
+      "url": "https://grab3d.com/models/animals/dog/",
+      "license": "CC0-1.0",
+      "triangles": 329190,
+      "textures": "4K PBR",
+      "format": [
+        "GLB",
+        "FBX",
+        "BLEND"
+      ],
+      "rigged": false,
+      "status": "candidate_not_downloaded_or_imported",
+      "notes": "Tan/black coat, folded ears, white chest; needs coat-match review and rigging."
+    },
+    {
+      "role": "hero_dog_alternate",
+      "name": "Grab3D Siberian Husky",
+      "url": "https://grab3d.com/models/animals/husky-dog/",
+      "license": "CC0-1.0",
+      "triangles": 800000,
+      "textures": "4K PBR",
+      "rigged": false,
+      "status": "rejected_reference_mismatch",
+      "notes": "Grey/white husky, upright ears."
+    },
+    {
+      "role": "woman",
+      "name": "Grab3D Woman in Sweater and Jeans",
+      "url": "https://grab3d.com/models/characters/woman-in-sweater/",
+      "license": "CC0-1.0",
+      "triangles": 799999,
+      "textures": "4K PBR",
+      "rigged_version": true,
+      "animations": [
+        "walk",
+        "run"
+      ],
+      "status": "candidate_not_downloaded_or_imported"
+    },
+    {
+      "role": "woman_alternate",
+      "name": "Grab3D Woman Base Mesh",
+      "url": "https://grab3d.com/models/characters/woman-base-character/",
+      "license": "CC0-1.0",
+      "triangles": 305702,
+      "textures": "4K PBR",
+      "rigged_version": true,
+      "animations": [
+        "walk",
+        "run"
+      ],
+      "status": "fallback_candidate_not_downloaded_or_imported"
+    },
+    {
+      "role": "doctor_vet",
+      "name": "Mint Veterinarian Character",
+      "url": "https://mint.gg/free-3d-models/veterinarian-character",
+      "license": "CC0-1.0",
+      "triangles": 19382,
+      "textures": 3,
+      "rigged": false,
+      "status": "rejected_for_hyperrealistic_closeups"
+    },
+    {
+      "role": "clinic",
+      "name": "Innerscene Complete Exam Room",
+      "url": "https://www.innerscene.com/tools/library/3d-parts/complete-exam-room-3-5-x-3-m-with-exam-table-9fd6c56e",
+      "license": "CC0-1.0",
+      "format": "GLB",
+      "file_size": "1.4 MB",
+      "status": "provisional_candidate_visual_inspection_required"
+    },
+    {
+      "role": "dog_anatomy",
+      "name": "Mint Dog Anatomy Model",
+      "url": "https://mint.gg/free-3d-models/dog-anatomy-model",
+      "license": "CC0-1.0",
+      "triangles": 18658,
+      "textures": 3,
+      "format": "GLB",
+      "rigged": false,
+      "status": "provisional_candidate_closeup_inspection_required"
+    },
+    {
+      "role": "mobility_support",
+      "name": "Mint Mobility Aids collection",
+      "url": "https://mint.gg/free-3d-models/collection/mobility-aids",
+      "license": "CC0-1.0",
+      "status": "not_approved_no_exact_dog_wheelchair",
+      "notes": "Realistic walker frame/rollator candidates; adapt only if fit is physically and visually credible."
+    },
+    {
+      "role": "cars",
+      "name": "Vinish Realistic Cars",
+      "url": "https://vinish.dev/free-3d-models/realistic-cars",
+      "license": "CC-BY-4.0",
+      "triangle_range": [
+        115393,
+        176380
+      ],
+      "notes": "Detailed vehicles with interiors and separate wheel/steering nodes; credit required; choose one sedan and create color variants.",
+      "status": "candidate_not_downloaded_or_imported"
+    },
+    {
+      "role": "car_fallback_red",
+      "name": "Mint Red Sedan Car",
+      "url": "https://mint.gg/free-3d-models/red-sedan-car",
+      "license": "CC0-1.0",
+      "triangles": 19696,
+      "textures": 3,
+      "status": "background_only_not_closeup"
+    },
+    {
+      "role": "car_fallback_blue",
+      "name": "Mint Blue Sedan Car",
+      "url": "https://mint.gg/free-3d-models/blue-sedan-car",
+      "license": "CC0-1.0",
+      "triangles": 19858,
+      "textures": 3,
+      "status": "background_only_not_closeup"
+    }
+  ],
+  "verification": {
+    "online_research": "started",
+    "binary_downloads": "not_verified",
+    "blender_import": "not_done",
+    "screenshot_contact_sheet": "not_generated",
+    "final_asset_approval": "none"
+  }
+}
