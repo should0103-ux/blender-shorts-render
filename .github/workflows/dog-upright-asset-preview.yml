@@ -95,7 +95,7 @@ jobs:
           print(json.dumps(rows,indent=2))
           PY
 
-      - name: Import downloaded models in Blender and render previews
+      - name: Import downloaded models in Blender and render textured Workbench previews
         run: |
           blender --background --factory-startup --python projects/dog-upright/tools/build_asset_review.py -- \
             --asset-dir artifacts/dog-upright/assets \
