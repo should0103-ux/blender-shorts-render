@@ -69,7 +69,7 @@ def setup_render(objects, output_path):
     mat.diffuse_color=(0.12,0.14,0.17,1)
     ground.data.materials.append(mat)
 
-    scene.render.engine="BLENDER_EEVEE_NEXT"
+    scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=768
     scene.render.resolution_y=768
     scene.render.resolution_percentage=100
@@ -126,7 +126,8 @@ def main():
         col_index=len(imported_collections)-1
         offset=Vector(((col_index%3)*5.0, (col_index//3)*5.0, 0.0))
         for obj in collection.objects:
-            obj.location += offset
+            if obj.parent is None:
+                obj.location += offset
             obj.hide_render=False
         records.append({
             "file":file.name,"status":"imported","preview":preview.name,
@@ -143,7 +144,7 @@ def main():
     report={
         "blender_version":bpy.app.version_string,
         "project":"Dog That Learned To Walk Upright",
-        "render_engine":"BLENDER_EEVEE_NEXT",
+        "render_engine":"BLENDER_EEVEE",
         "imported_asset_count":sum(r["status"]=="imported" for r in records),
         "results":records
     }
@@ -152,4 +153,8 @@ def main():
     print(json.dumps(report,indent=2))
 
 if __name__=="__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        print(f"ASSET_IMPORT_FATAL: {exc}", file=sys.stderr)
+        sys.exit(1)
