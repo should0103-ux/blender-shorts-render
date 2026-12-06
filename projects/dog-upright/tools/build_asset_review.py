@@ -69,10 +69,18 @@ def setup_render(objects, output_path):
     mat.diffuse_color=(0.12,0.14,0.17,1)
     ground.data.materials.append(mat)
 
-    scene.render.engine="BLENDER_EEVEE"
-    scene.render.resolution_x=768
-    scene.render.resolution_y=768
+    scene.render.engine="BLENDER_WORKBENCH"
+    scene.render.resolution_x=512
+    scene.render.resolution_y=512
     scene.render.resolution_percentage=100
+    scene.display.shading.light="STUDIO"
+    scene.display.shading.color_type="TEXTURE"
+    scene.display.shading.background_type="WORLD"
+    scene.display.shading.show_shadows=True
+    scene.display.shading.show_cavity=True
+    scene.display.shading.cavity_type="WORLD"
+    scene.display.shading.curvature_ridge_factor=1.1
+    scene.display.shading.curvature_valley_factor=1.0
     scene.render.image_settings.file_format="PNG"
     scene.render.image_settings.color_mode="RGBA"
     scene.render.film_transparent=False
@@ -144,7 +152,7 @@ def main():
     report={
         "blender_version":bpy.app.version_string,
         "project":"Dog That Learned To Walk Upright",
-        "render_engine":"BLENDER_EEVEE",
+        "render_engine":"BLENDER_WORKBENCH_TEXTURE",
         "imported_asset_count":sum(r["status"]=="imported" for r in records),
         "results":records
     }
