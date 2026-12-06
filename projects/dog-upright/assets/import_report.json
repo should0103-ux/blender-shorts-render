@@ -1,0 +1,119 @@
+{
+  "blender_version": "5.2.5 LTS",
+  "project": "Dog That Learned To Walk Upright",
+  "render_engine": "BLENDER_WORKBENCH_TEXTURE",
+  "imported_asset_count": 7,
+  "workflow_run_id": 47660167559,
+  "workflow_url": "https://github.com/should0103-ux/blender-shorts-render/actions/runs/47660167559",
+  "results": [
+    {
+      "file": "dog_anatomy.glb",
+      "status": "imported",
+      "preview": "dog_anatomy_blender.png",
+      "mesh_objects": 1,
+      "triangles": 18658,
+      "armatures": 0,
+      "dimensions_m": [
+        0.60543,
+        1.89528,
+        1.77027
+      ],
+      "source_sha256": "4f490680e03082119a7dd7ff7631104e7ef27cb993870d296bf1afd987b7ac0d",
+      "decision": "provisional cutaway only; not hero close-up"
+    },
+    {
+      "file": "executive_sedan.glb",
+      "status": "imported",
+      "preview": "executive_sedan_blender.png",
+      "mesh_objects": 6,
+      "triangles": 137812,
+      "armatures": 0,
+      "dimensions_m": [
+        2.16517,
+        5.00912,
+        1.49785
+      ],
+      "source_sha256": "ebee0b15f33ea53442b8f0b803cceacba636f935bdc89b78220f4d18671b408c",
+      "decision": "approved as detailed vehicle candidate; create red/blue material variants; CC BY 4.0 credit required"
+    },
+    {
+      "file": "hero_dog_high_detail.glb",
+      "status": "imported",
+      "preview": "hero_dog_high_detail_blender.png",
+      "mesh_objects": 1,
+      "triangles": 329190,
+      "armatures": 0,
+      "dimensions_m": [
+        0.52912,
+        0.94987,
+        0.7448
+      ],
+      "source_sha256": "d3b6e308c4fb5272c07111b5c63a72ea2c74aa4ab88edcc6fb7be07eba42d82b",
+      "decision": "approved as high-detail hero base candidate; static/unrigged; rigging and coat-match work required"
+    },
+    {
+      "file": "mobility_walker_adaptation_candidate.glb",
+      "status": "imported",
+      "preview": "mobility_walker_adaptation_candidate_blender.png",
+      "mesh_objects": 1,
+      "triangles": 18768,
+      "armatures": 0,
+      "dimensions_m": [
+        1.1779,
+        1.40339,
+        1.88201
+      ],
+      "source_sha256": "391f9bd4ded61f947af92e48d8edfa76d48e6b25b2b94a02248537645c2bd14b",
+      "decision": "rejected as final; generic human rollator, not dog-specific support"
+    },
+    {
+      "file": "veterinarian_character.glb",
+      "status": "imported",
+      "preview": "veterinarian_character_blender.png",
+      "mesh_objects": 1,
+      "triangles": 19382,
+      "armatures": 0,
+      "dimensions_m": [
+        0.70913,
+        0.45151,
+        1.90687
+      ],
+      "source_sha256": "683b3d7759ca4b53f06fe69b0440c57929eb9a3a4143770fe61102db7d76ba13",
+      "decision": "rejected as final hero/close-up; static and insufficient detail for hyperrealism"
+    },
+    {
+      "file": "veterinary_exam_room.glb",
+      "status": "imported",
+      "preview": "veterinary_exam_room_blender.png",
+      "mesh_objects": 46,
+      "triangles": 19960,
+      "armatures": 0,
+      "dimensions_m": [
+        3.62,
+        3.12,
+        2.75
+      ],
+      "source_sha256": "c0eef60179aeb711c9ab7a4dc2f9947b3c978b35b51d1e4d0efd38cd9b1f0a08",
+      "decision": "rejected as final close-up environment; low-detail room kit"
+    },
+    {
+      "file": "woman_rigged_high_detail.glb",
+      "status": "imported_with_visual_issue",
+      "preview": "woman_rigged_high_detail_blender.png",
+      "mesh_objects": 2,
+      "triangles": 300079,
+      "armatures": 1,
+      "dimensions_m": [
+        1.90212,
+        2,
+        2.6262
+      ],
+      "animations": [
+        "run",
+        "walk"
+      ],
+      "source_sha256": "6241e2c7e4cd75aa4f303919b1fe78407bb5d30baa2f6b874f6fb9054420dc83",
+      "decision": "rejected current rigged import variant; preview shows severe geometry/deformation issue; test static variant or alternate woman model"
+    }
+  ]
+}
