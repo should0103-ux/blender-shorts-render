@@ -144,6 +144,40 @@
       "triangles": 19858,
       "textures": 3,
       "status": "background_only_not_closeup"
+    },
+    {
+      "role": "woman_alternate_static",
+      "name": "Grab3D Woman Base Mesh",
+      "url": "https://grab3d.com/models/characters/woman-base-character/",
+      "download_url": "https://grab3d.com/dl/woman-base-character/woman-base-character.glb",
+      "license": "CC0-1.0",
+      "triangles": 305702,
+      "textures": "4K PBR",
+      "rigged": false,
+      "rigged_variant_available": true,
+      "animations": [
+        "walk",
+        "run"
+      ],
+      "status": "queued_for_blender_import_visual_qa",
+      "notes": "Static variant is the safer import test after rigged sweater character showed deformation. Needs wardrobe adaptation and Blender rigging if approved."
+    },
+    {
+      "role": "woman_alternate_static_2",
+      "name": "Grab3D Business Woman",
+      "url": "https://grab3d.com/models/characters/business-woman/",
+      "download_url": "https://grab3d.com/dl/business-woman/business-woman.glb",
+      "license": "CC0-1.0",
+      "triangles": 361500,
+      "textures": "4K PBR",
+      "rigged": false,
+      "rigged_variant_available": true,
+      "animations": [
+        "walk",
+        "run"
+      ],
+      "status": "queued_for_blender_import_visual_qa",
+      "notes": "High-detail static comparison candidate; suit wardrobe may not match reference."
     }
   ],
   "verification": {
@@ -162,6 +196,10 @@
       "generic_human_walker_not_dog_wheelchair",
       "clinic_room_low_detail",
       "dog_anatomy_only_provisional_cutaway"
+    ],
+    "next_batch": [
+      "woman_base_mesh_static",
+      "business_woman_static"
     ]
   }
 }
