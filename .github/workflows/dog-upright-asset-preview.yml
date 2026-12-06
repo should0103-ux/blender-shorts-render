@@ -1,0 +1,123 @@
+name: Dog Upright Blender asset import preview
+
+on:
+  push:
+    branches:
+      - project/dog-upright-assets-v1
+    paths:
+      - "projects/dog-upright/**"
+      - ".github/workflows/dog-upright-asset-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dog-upright-asset-preview
+  cancel-in-progress: true
+
+jobs:
+  import-and-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender runtime libraries and Python image support
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xz-utils libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6
+          python -m pip install --upgrade pillow
+
+      - name: Install official Blender 5.2.5
+        run: |
+          curl --fail --location --retry 3 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender/blender" --version
+
+      - name: Download free source models and record provenance
+        shell: bash
+        run: |
+          set -u
+          ROOT="artifacts/dog-upright"
+          mkdir -p "$ROOT/assets" "$ROOT/previews"
+          : > "$ROOT/download-status.tsv"
+          download_asset() {
+            local name="$1"
+            local url="$2"
+            local license="$3"
+            local source="$4"
+            local credit="$5"
+            if curl --fail --location --retry 3 --retry-delay 3 "$url" -o "$ROOT/assets/$name.glb"; then
+              if [ "$(head -c 4 "$ROOT/assets/$name.glb")" = "glTF" ]; then
+                printf "%s\tDOWNLOADED\t%s\t%s\t%s\n" "$name" "$license" "$source" "$credit" >> "$ROOT/download-status.tsv"
+              else
+                rm -f "$ROOT/assets/$name.glb"
+                printf "%s\tFAILED_INVALID_GLTF\t%s\t%s\t%s\n" "$name" "$license" "$source" "$credit" >> "$ROOT/download-status.tsv"
+              fi
+            else
+              rm -f "$ROOT/assets/$name.glb"
+              printf "%s\tFAILED_DOWNLOAD\t%s\t%s\t%s\n" "$name" "$license" "$source" "$credit" >> "$ROOT/download-status.tsv"
+            fi
+          }
+
+          download_asset "hero_dog_high_detail" "https://grab3d.com/dl/dog/dog.glb" "CC0-1.0" "https://grab3d.com/models/animals/dog/" "No attribution required"
+          download_asset "woman_rigged_high_detail" "https://grab3d.com/dl/woman-in-sweater-rigged/woman-in-sweater-rigged.glb" "CC0-1.0" "https://grab3d.com/models/characters/woman-in-sweater/" "No attribution required"
+          download_asset "veterinarian_character" "https://cdn.mint.gg/owned-artifacts/feb89be04e18345f184a587cc886bc2e73d289d4fcebea6142b2cc6426d2c4ee" "CC0-1.0" "https://mint.gg/free-3d-models/veterinarian-character" "No attribution required; static 19,382-triangle candidate, not hyperrealism-approved"
+          download_asset "dog_anatomy" "https://cdn.mint.gg/owned-artifacts/ae19f6009448ee0078a50ad83df374b79843d0fa4c874fb82149cb0e9372e8cc" "CC0-1.0" "https://mint.gg/free-3d-models/dog-anatomy-model" "No attribution required"
+          download_asset "mobility_walker_adaptation_candidate" "https://cdn.mint.gg/owned-artifacts/eb5f92d62ac22d5d3c7ed6253522a9982666c5d8b414ad1a06d99efdffe677d4" "CC0-1.0" "https://mint.gg/free-3d-models/mobility-walker-frame" "No attribution required; generic human walker, not a dog wheelchair"
+          download_asset "veterinary_exam_room" "https://www.innerscene.com/api/library/complete-exam-room-3-5-x-3-m-with-exam-table-9fd6c56e/download" "CC0-1.0" "https://www.innerscene.com/tools/library/3d-parts/complete-exam-room-3-5-x-3-m-with-exam-table-9fd6c56e" "No attribution required"
+          download_asset "executive_sedan" "https://models.vinish.dev/realistic-cars/executive-sedan.glb" "CC-BY-4.0" "https://vinish.dev/free-3d-models/realistic-cars" "Executive Sedan by Vinish.dev, CC BY 4.0"
+
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root=Path("artifacts/dog-upright")
+          rows=[]
+          for line in (root/"download-status.tsv").read_text().splitlines():
+              parts=line.split("\t")
+              if len(parts)==5:
+                  name,status,license_id,source,credit=parts
+                  f=root/"assets"/(name+".glb")
+                  rows.append({
+                      "asset_id":name,"download_status":status,"license":license_id,
+                      "source_url":source,"credit":credit,
+                      "bytes":f.stat().st_size if f.exists() else None,
+                      "sha256":hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None
+                  })
+          (root/"provenance.json").write_text(json.dumps({
+              "project":"Dog That Learned To Walk Upright",
+              "downloaded_at_utc":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+              "assets":rows
+          },indent=2))
+          print(json.dumps(rows,indent=2))
+          PY
+
+      - name: Import downloaded models in Blender and render previews
+        run: |
+          blender --background --factory-startup --python projects/dog-upright/tools/build_asset_review.py -- \
+            --asset-dir artifacts/dog-upright/assets \
+            --preview-dir artifacts/dog-upright/previews \
+            --report artifacts/dog-upright/import_report.json \
+            --blend-output artifacts/dog-upright/Dog_Upright_Asset_Review.blend
+
+      - name: Compose actual Blender render contact sheet
+        if: always()
+        run: |
+          if [ -s artifacts/dog-upright/import_report.json ]; then
+            python projects/dog-upright/tools/compose_contact_sheet.py \
+              artifacts/dog-upright/import_report.json \
+              artifacts/dog-upright/previews \
+              artifacts/dog-upright/asset_contact_sheet.png
+          fi
+
+      - name: Upload source models, Blender project, reports and preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dog-upright-blender-asset-import-preview
+          path: artifacts/dog-upright/
+          if-no-files-found: warn
+          retention-days: 30
