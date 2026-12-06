@@ -45,3 +45,18 @@ A candidate is not a final asset until its downloaded file is present, its exact
 - Do not create an asset from scratch while a suitable free downloadable model exists.
 - Preserve original downloads and exact licence/attribution text.
 - No candidate is marked final until the quality and shot-fit gates pass.
+
+## Second-pass woman alternatives queued
+
+The first rigged sweater-woman GLB imported with a severe visual geometry/deformation issue. Rather than accept it, the next Blender run downloads and tests two separate static 4K alternatives:
+
+- [Grab3D Woman Base Mesh](https://grab3d.com/models/characters/woman-base-character/) — 305,702 triangles, 4K PBR, CC0. Static version is queued; the separate rigged version has walk/run clips, but use a clean static import first. Outfit adaptation and a Blender rig will be required if accepted.
+- [Grab3D Business Woman](https://grab3d.com/models/characters/business-woman/) — 361,500 triangles, 4K PBR, CC0. Static version is queued as a visual/geometry comparison; the suit may not match the casual woman in the reference.
+
+The next workflow run will import both and render textured previews. Neither is approved until the Blender screenshots are inspected.
+
+## Other research notes
+
+- [CGTrader Realistic Contemporary Woman](https://www.cgtrader.com/free-3d-models/character/woman/realistic-contemporary-woman-3d-model-rigged-game-ready-female-character-fc1) advertises a full rig, 4K PBR maps and 775,570 polygons. It is marked free with a Royalty-Free licence (commercial project use allowed; raw-file redistribution prohibited), but download access and import have not been verified. Keep as a lead only, not a downloaded asset.
+- [3DAssets.dev Veterinary Clinic pack](https://3dassets.dev/demos/clinic-and-veterinary-practice) is CC0 and includes 121 models / 19.1 MB, but the pack is web-optimised and many props are only around 1–6k triangles. It may help as background blockout/props, but it does not meet the hero hyperrealism bar and is not approved as a final clinic environment.
+- [Vet Atlas](https://github.com/Ketbome/vet-atlas) provides dog anatomy layers and roughly 100 dog structures under a project with MIT code and CC BY-SA 4.0 content. It is an anatomy reference lead; individual model export format and content reuse compatibility need separate licence and file verification before use.
