@@ -34,10 +34,10 @@ for i in range(100):
 # acorn foreground
 bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=0.48,location=(-2.2,-1.0,0.42)); bpy.context.object.name="oak acorn"; bpy.context.object.scale=(0.72,0.72,1.25); bpy.context.object.data.materials.append(acorn)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=8,radius=0.26,location=(-2.2,-1.0,0.82)); bpy.context.object.name="acorn cap"; bpy.context.object.scale=(1.05,1.05,0.5); bpy.context.object.data.materials.append(brass)
-# distant modern steel ship silhouette
+# distant modern steel cargo-vessel silhouette
 cylinder_between("ship keel",(2.3,7.0,0.0),(5.4,7.0,0.0),0.38,0.15,steel,16)
-bpy.ops.mesh.primitive_cube_add(size=1,location=(3.8,7.0,0.55)); hull=bpy.context.object; hull.name="modern warship deck"; hull.scale=(2.5,0.55,0.34); hull.data.materials.append(steel)
-bpy.ops.mesh.primitive_cube_add(size=1,location=(3.8,7.0,1.0)); bridge=bpy.context.object; bridge.name="ship bridge"; bridge.scale=(0.75,0.38,0.55); bridge.data.materials.append(steel)
+bpy.ops.mesh.primitive_cube_add(size=1,location=(3.8,7.0,0.55)); hull=bpy.context.object; hull.name="steel cargo vessel deck"; hull.scale=(2.5,0.55,0.34); hull.data.materials.append(steel)
+bpy.ops.mesh.primitive_cube_add(size=1,location=(3.8,7.0,1.0)); bridge=bpy.context.object; bridge.name="cargo vessel bridge"; bridge.scale=(0.75,0.38,0.55); bridge.data.materials.append(steel)
 # camera
 bpy.ops.object.camera_add(location=(8,-13,8)); cam=bpy.context.object; cam.name="cinematic camera"
 target=Vector((0,1.2,2.3)); cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler(); cam.data.lens=48; bpy.context.scene.camera=cam
@@ -45,7 +45,7 @@ target=Vector((0,1.2,2.3)); cam.rotation_euler=(target-cam.location).to_track_qu
 bpy.ops.object.light_add(type="AREA", location=(-5,-7,10)); key=bpy.context.object; key.data.energy=1600; key.data.shape="DISK"; key.data.size=7
 bpy.ops.object.light_add(type="AREA", location=(4,3,7)); fill=bpy.context.object; fill.data.energy=900; fill.data.size=8
 world=bpy.context.scene.world; world.color=(0.12,0.12,0.12)
-scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE_NEXT"; scene.eevee.taa_render_samples=32
+scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE"; scene.eevee.taa_render_samples=32
 scene.render.resolution_x=512; scene.render.resolution_y=910; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"; scene.render.filepath=os.path.join(out,"denmark_smoke.png")
 scene.view_settings.view_transform="AgX"
