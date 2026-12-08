@@ -1,0 +1,32 @@
+name: ULTRA-RE Denmark cloud render smoke test
+on:
+  push:
+    branches: [ultra-re-denmark-cloud-test]
+    paths:
+      - "scripts/ultra_re_denmark_smoke.py"
+      - ".github/workflows/ultra_re_denmark_smoke.yml"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender runtime libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libglx-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 xz-utils
+      - name: Install Blender 5.2.5
+        run: |
+          curl -fL --retry 3 --retry-delay 5 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o blender.tar.xz
+          tar -xJf blender.tar.xz
+          echo "$PWD/blender-5.2.5-linux-x64" >> "$GITHUB_PATH"
+      - name: Build and render real Blender scene
+        run: |
+          mkdir -p ultra_re_smoke
+          blender -b -t 2 --python scripts/ultra_re_denmark_smoke.py -- ultra_re_smoke
+          test -s ultra_re_smoke/denmark_smoke.png
+          file ultra_re_smoke/denmark_smoke.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultra-re-denmark-blender-smoke
+          path: ultra_re_smoke/denmark_smoke.png
+          if-no-files-found: error
+          retention-days: 7
