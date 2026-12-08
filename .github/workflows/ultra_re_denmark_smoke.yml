@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/ultra_re_denmark_smoke.py"
       - "scripts/ultra_re_denmark_forest_shot.py"
+      - "scripts/qa_forest_mp4.py"
       - ".github/workflows/ultra_re_denmark_smoke.yml"
 jobs:
   render:
@@ -25,7 +26,7 @@ jobs:
           blender -b -t 2 --python scripts/ultra_re_denmark_forest_shot.py -- ultra_re_forest
           test "$(find ultra_re_forest -name 'frame_*.png' | wc -l)" -eq 150
           ffmpeg -y -framerate 30 -i ultra_re_forest/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart ultra_re_forest/denmark_oak_forest_reveal.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 ultra_re_forest/denmark_oak_forest_reveal.mp4
+          python scripts/qa_forest_mp4.py ultra_re_forest/denmark_oak_forest_reveal.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: ultra-re-denmark-forest-shot
