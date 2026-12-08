@@ -1,4 +1,4 @@
-"""ULTRA-RE: 5-second animated oak-forest reveal shot, Blender 5.2.
+"""ULTRA-RE: 5-second animated oak-forest reveal shot - cloud workflow v2, Blender 5.2.
 This is a real 3D shot milestone, not a full-video claim.
 """
 import bpy, math, os, sys, random
