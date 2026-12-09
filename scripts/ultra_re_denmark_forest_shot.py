@@ -53,7 +53,7 @@ bpy.ops.object.light_add(type="AREA",location=(4,-4,10)); fill=bpy.context.objec
 scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE"; scene.eevee.taa_render_samples=16
 scene.frame_start=1; scene.frame_end=150; scene.render.fps=30
 scene.render.resolution_x=512; scene.render.resolution_y=910; scene.render.resolution_percentage=100
-scene.render.image_settings.file_format="PNG"; scene.render.filepath=os.path.join(out,"frame_")
+scene.render.image_settings.file_format="PNG"; scene.render.filepath=os.path.join(out,"frame_####")
 scene.render.image_settings.color_mode="RGB"; scene.view_settings.view_transform="AgX"
 scene.world.color=(.22,.28,.34)
 for frame in range(1,151): scene.frame_set(frame); bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True)
