@@ -1,4 +1,5 @@
 name: ULTRA-RE Denmark cloud render test
+# Numbered PNG frames are required by the MP4 encoder and frame-count QA.
 on:
   push:
     branches: [ultra-re-denmark-cloud-test]
