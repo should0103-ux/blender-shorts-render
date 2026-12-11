@@ -27,6 +27,8 @@ jobs:
           done
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+      - name: Make Blender available to later steps
+        run: echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: |
-          "$RUNNER_TEMP/blender/blender" --background --factory-startup --version
+          blender --background --factory-startup --version
