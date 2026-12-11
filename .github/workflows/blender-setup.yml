@@ -1,0 +1,22 @@
+name: Run Blender
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/blender-setup.yml'
+
+jobs:
+  blender:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Blender 5.3.0
+        run: |
+          curl --fail --location --retry 3 \
+            https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz \
+            --output /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+      - name: Verify Blender
+        run: |
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --version
